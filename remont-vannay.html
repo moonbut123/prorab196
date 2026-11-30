@@ -186,6 +186,45 @@
     margin: 6px 0 2px;
     min-height: 65px;
   }
+
+  /* Адаптация меню для мобильных устройств */
+@media (max-width: 768px) {
+  /* Контейнер списка пунктов меню */
+  nav ul,
+  .nav-menu,
+  .header-menu {
+    display: flex;
+    flex-wrap: wrap; /* или nowrap, если меню горизонтально прокручивается */
+    gap: 10px 14px; /* Уменьшаем расстояние между разделами (вертикальное / горизонтальное) */
+    padding: 8px 12px;
+    margin: 0;
+  }
+
+  /* Сами ссылки / пункты меню */
+  nav ul li a,
+  .nav-menu a,
+  .header-menu a {
+    font-size: 13px; /* Чуть уменьшаем размер текста (обычно на десктопе 15–16px) */
+    line-height: 1.2;
+    padding: 4px 6px; /* Компактные внутренние отступы */
+  }
+}
+
+/* Дополнительная утяжка для узких экранов (iPhone SE / mini и стандартные 375–390px) */
+@media (max-width: 420px) {
+  nav ul,
+  .nav-menu,
+  .header-menu {
+    gap: 8px 10px;
+  }
+
+  nav ul li a,
+  .nav-menu a,
+  .header-menu a {
+    font-size: 12px;
+  }
+}
+  
 </style>
 
 <!-- Yandex.Metrika counter -->
