@@ -3,6 +3,169 @@
 <head>
 <noscript><style>.preloader{display:none !important;}</style></noscript>
 <style>
+  /* CAPTCHA & VPN NOTICE FOR LEAD FORM */
+  .lead-captcha-wrap {
+    margin: 6px 0 12px;
+    min-height: 65px;
+  }
+  .lead-captcha-hint {
+    font-size: 12.5px;
+    color: var(--muted);
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+    margin-top: 6px;
+  }
+  .lead-send-buttons {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+    animation: fadeInBtns .25s ease;
+  }
+  .lead-send-buttons.unlocked {
+    display: flex;
+  }
+  @keyframes fadeInBtns {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .vpn-btn-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .vpn-btn-wrap .btn {
+    width: 100%;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .vpn-btn-wrap::after {
+      content: "⚠️ Для перехода в мессенджер может понадобиться включение VPN";
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background: #1c2331;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.35;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(245, 166, 35, 0.55);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+      width: max-content;
+      max-width: 290px;
+      text-align: center;
+      white-space: normal;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+      z-index: 50;
+    }
+    .vpn-btn-wrap::before {
+      content: "";
+      position: absolute;
+      bottom: calc(100% + 2px);
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0 6px;
+      border-style: solid;
+      border-color: #1c2331 transparent transparent transparent;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .18s ease;
+      z-index: 51;
+    }
+    .vpn-btn-wrap:hover::after,
+    .vpn-btn-wrap:hover::before {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+  }
+
+  /* MOBILE VPN CONFIRM MODAL */
+  .vpn-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 26, 38, 0.78);
+    backdrop-filter: blur(5px);
+    z-index: 2700;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .vpn-modal-overlay.show {
+    display: flex;
+  }
+  .vpn-modal-box {
+    background: #fff;
+    color: var(--text);
+    border-radius: 16px;
+    max-width: 390px;
+    width: 100%;
+    padding: 24px 20px 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    text-align: center;
+  }
+  .vpn-modal-ico {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #fff8ec;
+    border: 1px solid rgba(245, 166, 35, 0.45);
+    color: var(--accent-dark);
+    font-size: 24px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 12px;
+  }
+  .vpn-modal-box h4 {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--dark);
+    margin-bottom: 8px;
+  }
+  .vpn-modal-box p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.45;
+    margin-bottom: 18px;
+  }
+  .vpn-modal-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .vpn-modal-cancel {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    color: var(--dark);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .vpn-modal-confirm {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: var(--dark);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+</style>
+<style>
   /* ANTI-SPAM & SMARTCAPTCHA FOR CALCULATOR */
   .bcalc-input.bcalc-error {
     border-color: #ef4444 !important;
@@ -137,7 +300,8 @@
     position: relative;
     overflow-x: hidden;
   }
-  a{color:inherit;text-decoration:none}
+  a{color:inherit;text-decoration:none;transition:color .2s ease}
+  a:not(.btn):not(.btn-tariff-solid):not(.btn-tariff-outline):not(.ms-btn):not(.icon-btn):not(.reviews-rating-card):not(.all-portfolio-item):hover{color:var(--accent)}
   img{max-width:100%;display:block}
   .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
   .btn{
@@ -967,8 +1131,112 @@
     .bath-strip-info { grid-template-columns: 1fr; gap: 14px; }
   }
   @media (max-width: 560px) {
-    .tariffs-grid { grid-template-columns: 1fr; gap: 18px; }
-    .tariff-head { min-height: auto; padding: 18px 16px 14px; }
+    .tariffs-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .tariff-card {
+      border-radius: 14px;
+    }
+    .tariff-fire-badge {
+      font-size: 9.5px;
+      padding: 3px 8px;
+      top: -10px;
+      right: 8px;
+    }
+    .tariff-head {
+      min-height: auto;
+      padding: 12px 8px 10px;
+    }
+    .tariff-name {
+      font-size: 13px;
+      min-height: 34px;
+      margin-bottom: 5px;
+    }
+    .tariff-desc {
+      font-size: 11px;
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .tariff-photo {
+      height: 105px;
+    }
+    .tariff-photo-tag {
+      bottom: 5px;
+      left: 5px;
+      right: 5px;
+      font-size: 8.5px;
+    }
+    .tariff-photo-tag span {
+      padding: 2px 5px;
+    }
+    .tariff-body {
+      padding: 10px 8px 12px;
+    }
+    .tariff-discount-row {
+      gap: 4px;
+      font-size: 10px;
+      height: auto;
+      flex-wrap: wrap;
+    }
+    .discount-badge {
+      font-size: 9.5px;
+      padding: 1px 5px;
+    }
+    .tariff-price {
+      font-size: 18px;
+      height: auto;
+      margin-bottom: 4px;
+    }
+    .tariff-price small {
+      font-size: 11px;
+    }
+    .tariff-note {
+      min-height: 20px;
+      margin-bottom: 8px;
+    }
+    .tariff-note-badge {
+      font-size: 9px;
+      padding: 2px 5px;
+      white-space: normal;
+      line-height: 1.15;
+    }
+    .tariff-actions {
+      gap: 6px;
+    }
+    .btn-tariff-outline,
+    .btn-tariff-solid {
+      height: 34px;
+      font-size: 10.5px;
+      padding: 0 6px;
+      border-radius: 8px;
+      white-space: normal;
+      line-height: 1.1;
+    }
+    .tariff-meta {
+      grid-template-columns: 1fr;
+      gap: 5px;
+      margin-top: 10px;
+      padding-top: 8px;
+    }
+    .meta-icon {
+      width: 20px;
+      height: 20px;
+      font-size: 10px;
+    }
+    .meta-text span {
+      font-size: 8px;
+    }
+    .meta-text strong {
+      font-size: 10px;
+    }
+    .tariff-fast-start {
+      font-size: 9.5px;
+      margin-top: 7px;
+    }
   }
 
   /* МОДАЛКА СОСТАВА ФОРМАТА */
@@ -1079,19 +1347,19 @@
   .about-photo {flex: 0 0 260px;height: 350px;border-radius: var(--radius);overflow: hidden;box-shadow: 0 20px 50px rgba(0,0,0,.15);background: var(--dark);}
   .about-photo img {width: 100%;height: 100%;object-fit: cover;transform: scale(1.15);object-position: center top;display: block;}
   .about-text {flex: 1;min-width: 280px;}
-  .about-text p {font-size: 16px;color: var(--text);margin-bottom: 16px;}
+  .about-text p {font-size: 14.5px;color: var(--text);margin-bottom: 14px;line-height: 1.55;}
   .about-facts{display:grid;grid-template-columns: repeat(4, 1fr);gap: 14px;margin-top: 22px;width: 100%;}
   .fact{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 20px;display: flex;flex-direction: column;justify-content: center;text-align: left;}
   .fact b{display:block;font-size:22px;color:var(--dark);line-height:1.2;margin-bottom: 4px;}
   .fact span{font-size:13px;color:var(--muted);line-height: 1.3;}
   .about-details {margin-top: 20px;border-top: 1px solid var(--border);padding-top: 15px;}
-  .about-details summary {cursor: pointer;font-weight: 700;font-size: 16px;color: var(--dark);list-style: none;display: flex;align-items: center;gap: 10px;}
+  .about-details summary {cursor: pointer;font-weight: 700;font-size: 15px;color: var(--dark);list-style: none;display: flex;align-items: center;gap: 10px;}
   .about-details summary::-webkit-details-marker {display: none;}
   .about-details summary::after {content: "▼";font-size: 12px;transition: transform 0.3s;color: var(--accent);}
   .about-details[open] summary::after {transform: rotate(180deg);}
   .about-details .about-text-content {
     background: #ffffff;color: var(--muted);border: 1px solid var(--border);border-left: 3px solid var(--accent);
-    border-radius: 10px;padding: 14px 16px;margin-top: 12px;font-size: 15px;line-height: 1.6;
+    border-radius: 10px;padding: 14px 16px;margin-top: 12px;font-size: 14px;line-height: 1.55;
   }
   @media(max-width: 960px){
     .about-flex {display: flow-root;gap: 0;}
@@ -1299,10 +1567,83 @@
   /* REVIEWS */
   .reviews{background:var(--bg-warm); position: relative;}
   .reviews-header{display: flex;justify-content: space-between;align-items: flex-end;gap: 20px;flex-wrap: wrap;margin-bottom: 28px;}
-  .reviews-rating-card{display: inline-flex;align-items: center;gap: 14px;background: #fff;border: 1px solid var(--border);border-radius: 14px;padding: 14px 18px;box-shadow: 0 6px 20px rgba(0,0,0,0.06);}
-  .reviews-rating-stars{font-size: 18px;color: #f5a623;letter-spacing: 1px;line-height: 1;}
-  .reviews-rating-info b{font-size: 20px;font-weight: 800;color: var(--dark);display:block;}
-  .reviews-rating-info span{font-size: 12px;color: var(--muted);}
+  .reviews-rating-card{
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    padding: 14px 22px;
+    box-shadow: 0 8px 24px rgba(28, 35, 49, 0.06);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    text-decoration: none;
+  }
+  .reviews-rating-card:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(28, 35, 49, 0.1);
+    border-color: rgba(245, 166, 35, 0.6);
+  }
+  .reviews-rating-stars{
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: #f5a623;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .reviews-rating-stars svg{
+    width: 19px;
+    height: 19px;
+    fill: #f5a623;
+    display: block;
+  }
+  .reviews-rating-info{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.2;
+  }
+  .reviews-rating-info b{
+    font-size: 23px;
+    font-weight: 800;
+    color: #1c2331;
+    display: block;
+    letter-spacing: -0.3px;
+  }
+  .reviews-rating-info span{
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+  .reviews-rating-arrow{
+    margin-left: 10px;
+    color: #f5a623;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .2s ease;
+    flex-shrink: 0;
+  }
+  .reviews-rating-card:hover .reviews-rating-arrow{
+    transform: translateX(4px);
+  }
+  @media (max-width: 480px){
+    .reviews-rating-card{
+      width: 100%;
+      justify-content: space-between;
+      padding: 14px 18px;
+      gap: 12px;
+    }
+    .reviews-rating-stars svg{
+      width: 17px;
+      height: 17px;
+    }
+    .reviews-rating-arrow{
+      margin-left: auto;
+    }
+  }
   .reviews-track{display:flex;align-items:flex-start;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 16px;scrollbar-width:none;cursor:grab;user-select:none;-webkit-overflow-scrolling:touch;}
   .reviews-track.dragging{cursor:grabbing;scroll-snap-type:none;}
   .reviews-track::-webkit-scrollbar{display:none}
@@ -1542,7 +1883,6 @@
       <div class="trust-item"><b>7–16</b> дней средний срок сдачи</div>
       <div class="trust-item"><b>40+</b> сданных санузлов в Екб</div>
       <div class="trust-item"><b>до 2х лет</b> гарантии на гидроизоляцию и трубы</div>
-      <div class="trust-item"><b>1-й день</b> временный унитаз если живёте в квартире</div>
     </div>
   </div>
 </section>
@@ -2304,10 +2644,22 @@
 
       <textarea id="comment" rows="2" placeholder="Новостройка или вторичка? Нужна ли инсталляция / тёплый пол?" aria-label="Комментарий"></textarea>
 
-      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
-        <button type="button" class="btn wa-btn" style="background: var(--wa); color:#fff;">Отправить в WhatsApp</button>
-        <button type="button" class="btn tg-btn" style="background: var(--tg); color:#fff;">Отправить в Telegram</button>
-        <button type="button" class="btn max-btn" style="background: var(--max); color:#fff;">Отправить в MAX</button>
+      <!-- Yandex SmartCaptcha перед появлением кнопок отправки -->
+      <div class="lead-captcha-wrap">
+        <div id="lead-captcha-container"></div>
+        <div class="lead-captcha-hint" id="lead-captcha-hint">🔒 Пройдите проверку «Я не робот», чтобы выбрать мессенджер для отправки</div>
+      </div>
+
+      <div class="lead-send-buttons" id="lead-send-buttons">
+        <div class="vpn-btn-wrap">
+          <button type="button" class="btn wa-btn" data-messenger="wa" style="background: var(--wa); color:#fff;">Отправить в WhatsApp</button>
+        </div>
+        <div class="vpn-btn-wrap">
+          <button type="button" class="btn tg-btn" data-messenger="tg" style="background: var(--tg); color:#fff;">Отправить в Telegram</button>
+        </div>
+        <div class="vpn-btn-wrap">
+          <button type="button" class="btn max-btn" data-messenger="max" style="background: var(--max); color:#fff;">Отправить в MAX</button>
+        </div>
       </div>
 
       <div class="form-note">Нажимая кнопку, вы соглашаетесь с политикой обработки персональных данных</div>
@@ -2325,11 +2677,20 @@
       </div>
 
       <a href="https://profi.ru/profile/KryuchkovAV38" target="_blank" rel="noopener" class="reviews-rating-card">
-        <div class="reviews-rating-stars">★★★★★</div>
+        <div class="reviews-rating-stars" aria-label="Рейтинг 4.9 из 5">
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
         <div class="reviews-rating-info">
           <b>4.9</b>
           <span>17 отзывов · Профи.ру</span>
         </div>
+        <span class="reviews-rating-arrow" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="13 6 19 12 13 18"></polyline></svg>
+        </span>
       </a>
     </div>
 
@@ -2437,6 +2798,19 @@
   </button>
 </div>
 
+<!-- ===== МОДАЛЬНОЕ ОКНО VPN ДЛЯ МОБИЛЬНЫХ ===== -->
+<div class="vpn-modal-overlay" id="vpnModalOverlay" role="dialog" aria-modal="true" aria-labelledby="vpnModalTitle">
+  <div class="vpn-modal-box">
+    <div class="vpn-modal-ico">🌐</div>
+    <h4 id="vpnModalTitle">Может понадобиться VPN</h4>
+    <p>Для корректного перехода в выбранный мессенджер и отправки заявки может потребоваться включение VPN. Продолжить отправку?</p>
+    <div class="vpn-modal-btns">
+      <button type="button" class="vpn-modal-cancel" id="vpnCancelBtn">Отмена</button>
+      <button type="button" class="vpn-modal-confirm" id="vpnContinueBtn">Продолжить</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== МОДАЛЬНОЕ ОКНО ДЛЯ MAX ===== -->
 <div class="max-modal-overlay" id="maxModalOverlay">
   <div class="max-modal">
@@ -2471,7 +2845,7 @@
     if (!heads.length) return;
     heads.forEach(function(h) { h.style.height = 'auto'; });
     names.forEach(function(n) { n.style.height = 'auto'; });
-    if (window.innerWidth <= 560) return;
+    // выравниваем высоту заголовков для 2-х столбиков на мобильных тоже
 
     var maxNameH = Math.max.apply(null, names.map(function(n) { return n.offsetHeight; }));
     names.forEach(function(n) { n.style.height = maxNameH + 'px'; });
@@ -2755,16 +3129,55 @@ document.querySelectorAll('.tariff-card').forEach(function(card) {
   recalc();
 })();
 
-/* ===== ОТПРАВКА ОСНОВНОЙ ФОРМЫ ===== */
+/* ===== ОТПРАВКА ОСНОВНОЙ ФОРМЫ С КАПЧЕЙ И VPN-УВЕДОМЛЕНИЕМ ===== */
 (function() {
   var MY_WA = '79221230234';
   var MY_TG = 'The_fabo';
+  var SITE_KEY = 'ysc1_ev3FDaCZrt5Gg0bZ2E5rZ4JL9WvD1nAAJxkEsalp71a1cc52';
   var NAMES = {
     cosmetic: 'Обновление санузла',
     combined: 'Совмещённый санузел под ключ',
     separate: 'Раздельный санузел (ванна + туалет)',
     designer: 'Дизайнерский санузел / керамогранит'
   };
+
+  var leadCaptchaVerified = false;
+  var sendButtonsWrap = document.getElementById('lead-send-buttons');
+  var captchaHint = document.getElementById('lead-captcha-hint');
+
+  function unlockSendButtons() {
+    leadCaptchaVerified = true;
+    if (sendButtonsWrap) sendButtonsWrap.classList.add('unlocked');
+    if (captchaHint) captchaHint.style.display = 'none';
+  }
+
+  function initLeadSmartCaptcha() {
+    var container = document.getElementById('lead-captcha-container');
+    if (!container) return;
+    if (window.smartCaptcha && typeof window.smartCaptcha.render === 'function') {
+      try {
+        var widgetId = window.smartCaptcha.render(container, {
+          sitekey: SITE_KEY,
+          callback: function(token) {
+            if (token) unlockSendButtons();
+          }
+        });
+        if (typeof window.smartCaptcha.subscribe === 'function') {
+          window.smartCaptcha.subscribe(widgetId, 'success', function() {
+            unlockSendButtons();
+          });
+          window.smartCaptcha.subscribe(widgetId, 'token-expired', function() {
+            leadCaptchaVerified = false;
+            if (sendButtonsWrap) sendButtonsWrap.classList.remove('unlocked');
+            if (captchaHint) captchaHint.style.display = 'block';
+          });
+        }
+      } catch (e) {}
+    } else {
+      setTimeout(initLeadSmartCaptcha, 250);
+    }
+  }
+  initLeadSmartCaptcha();
 
   function buildMsg() {
     var name = document.getElementById('name').value.trim();
@@ -2791,17 +3204,70 @@ document.querySelectorAll('.tariff-card').forEach(function(card) {
     return lines.join('\n');
   }
 
-  document.querySelector('.wa-btn').addEventListener('click', () => {
-    var t = buildMsg(); if (t) window.open('https://wa.me/' + MY_WA + '?text=' + encodeURIComponent(t), '_blank');
-  });
-  document.querySelector('.tg-btn').addEventListener('click', () => {
-    var t = buildMsg(); if (t) window.open('https://t.me/' + MY_TG + '?text=' + encodeURIComponent(t), '_blank');
-  });
-  document.querySelector('.max-btn').addEventListener('click', () => {
-    var t = buildMsg(); if (!t) return;
-    document.getElementById('maxTextarea').value = t;
-    document.getElementById('maxModalOverlay').classList.add('show');
-  });
+  function executeSend(messenger, msgText) {
+    if (messenger === 'wa') {
+      window.open('https://wa.me/' + MY_WA + '?text=' + encodeURIComponent(msgText), '_blank');
+    } else if (messenger === 'tg') {
+      window.open('https://t.me/' + MY_TG + '?text=' + encodeURIComponent(msgText), '_blank');
+    } else if (messenger === 'max') {
+      document.getElementById('maxTextarea').value = msgText;
+      document.getElementById('maxModalOverlay').classList.add('show');
+    }
+  }
+
+  function isMobileDevice() {
+    return window.matchMedia('(max-width: 900px)').matches || ('ontouchstart' in window && navigator.maxTouchPoints > 0 && window.innerWidth <= 1024);
+  }
+
+  var vpnModal = document.getElementById('vpnModalOverlay');
+  var vpnCancelBtn = document.getElementById('vpnCancelBtn');
+  var vpnContinueBtn = document.getElementById('vpnContinueBtn');
+  var pendingSend = null;
+
+  function handleMessengerClick(messenger) {
+    if (!leadCaptchaVerified) {
+      alert('Сначала пройдите проверку «Я не робот».');
+      return;
+    }
+    var msgText = buildMsg();
+    if (!msgText) return;
+
+    if (isMobileDevice() && vpnModal) {
+      pendingSend = { messenger: messenger, msgText: msgText };
+      vpnModal.classList.add('show');
+    } else {
+      executeSend(messenger, msgText);
+    }
+  }
+
+  if (vpnCancelBtn) {
+    vpnCancelBtn.addEventListener('click', function() {
+      pendingSend = null;
+      vpnModal.classList.remove('show');
+    });
+  }
+  if (vpnContinueBtn) {
+    vpnContinueBtn.addEventListener('click', function() {
+      vpnModal.classList.remove('show');
+      if (pendingSend) {
+        executeSend(pendingSend.messenger, pendingSend.msgText);
+        pendingSend = null;
+      }
+    });
+  }
+  if (vpnModal) {
+    vpnModal.addEventListener('click', function(e) {
+      if (e.target === vpnModal) {
+        pendingSend = null;
+        vpnModal.classList.remove('show');
+      }
+    });
+  }
+
+  document.querySelector('.wa-btn').addEventListener('click', function() { handleMessengerClick('wa'); });
+  document.querySelector('.tg-btn').addEventListener('click', function() { handleMessengerClick('tg'); });
+  document.querySelector('.max-btn').addEventListener('click', function() { handleMessengerClick('max'); });
+
   document.getElementById('copyMaxBtn').addEventListener('click', function() {
     var ta = document.getElementById('maxTextarea'); ta.select(); document.execCommand('copy');
     this.textContent = 'Скопировано!';
