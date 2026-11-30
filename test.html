@@ -1749,6 +1749,72 @@
   color: var(--dark);
 }
 
+/* Выпадающее меню для "Услуги" в шапке */
+.services-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  transform: translateY(6px);
+  background: #1c2331;
+  color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 8px;
+  min-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease, visibility .18s;
+  z-index: 120;
+}
+.services-dropdown::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 0;
+  right: 0;
+  height: 12px;
+}
+.nav-item-dropdown:hover .services-dropdown,
+.nav-item-dropdown.open .services-dropdown {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.services-dropdown a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #fff;
+  white-space: normal;
+  line-height: 1.3;
+  transition: background .18s, color .18s, transform .15s;
+  border: 1px solid transparent;
+}
+.services-dropdown a span {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #9ca3af;
+}
+.services-dropdown a:hover {
+  background: #252f42;
+  color: var(--accent);
+  border-color: rgba(245, 166, 35, 0.45);
+  transform: translateX(2px);
+}
+.services-dropdown a:hover span {
+  color: #cfd6e3;
+}
+
 /* ===== НОВЫЙ БЛОК ЦЕН (В СТИЛЕ САЙТА И С ФОНОМ КАК У ПОРТФОЛИО) ===== */
 .prices-section {
   padding: 70px 0;
@@ -2660,7 +2726,19 @@
     </div>
 
     <nav class="nav-links">
-      <a href="#about">Обо мне</a>
+      <div class="nav-item-dropdown" id="servicesNav">
+        <a href="#tariffs" aria-haspopup="true" aria-expanded="false">Услуги</a>
+        <div class="services-dropdown" role="menu">
+          <a href="https://prorab196.ru/" role="menuitem">
+            Ремонт квартир под ключ
+            <span>Главная страница · комплексный ремонт</span>
+          </a>
+          <a href="/remont-vannay.html" role="menuitem">
+            Ремонт ванной комнаты и санузла
+            <span>Плитка, сантехника, электрика под ключ</span>
+          </a>
+        </div>
+      </div>
       <a href="#tariffs">Цены</a>
 
 <div class="nav-item-dropdown" id="districtsNav">
@@ -2716,7 +2794,15 @@
   <a href="https://prorab196.ru/" class="mobile-logo mobile-link">
     ПРОРАБ<span class="logo-dot">.</span><span class="logo-ekb">ЕКБ</span>
   </a>
-  <a href="#about" class="mobile-link">Обо мне</a>
+
+  <details class="mobile-districts" open>
+    <summary>Услуги</summary>
+    <div class="mobile-districts-list" style="grid-template-columns: 1fr;">
+      <a href="https://prorab196.ru/" class="mobile-link" style="text-align: left; padding: 10px 12px;">Ремонт квартир под ключ</a>
+      <a href="/remont-vannay.html" class="mobile-link" style="text-align: left; padding: 10px 12px; background: rgba(245,166,35,0.14); color: var(--accent); border-color: rgba(245,166,35,0.4);">Ремонт ванной комнаты и санузла</a>
+    </div>
+  </details>
+
   <a href="#tariffs" class="mobile-link">Цены</a>
 
 <details class="mobile-districts">
@@ -3998,13 +4084,9 @@
       <div>
         <h4>Разделы</h4>
         <p>
-<div class="nav-item-dropdown" id="portfolioNav">
-        <a href="/portfolio.html" aria-haspopup="true" aria-expanded="false">Примеры работ</a>
-        <div class="portfolio-dropdown" role="menu">
-          <a href="#portfolio" role="menuitem">Избранное на странице</a>
-          <a href="/portfolio.html" class="all-portfolio-item" role="menuitem">Смотреть всё портфолио →</a>
-        </div>
-      </div>
+          <a href="https://prorab196.ru/">Ремонт квартир под ключ</a><br>
+          <a href="/remont-vannay.html">Ремонт ванной и санузла</a><br>
+          <a href="/portfolio.html">Примеры работ</a><br>
           <a href="#reviews">Отзывы</a><br>
           <a href="#form">Замер и смета</a><br>
           <a href="#form">Задать вопрос</a>
@@ -4606,7 +4688,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   // 3. Выпадающие меню в шапке (Районы и Примеры работ) для тач-устройств
-  ['districtsNav', 'portfolioNav'].forEach(function(navId) {
+  ['servicesNav', 'districtsNav', 'portfolioNav'].forEach(function(navId) {
     var navItem = document.getElementById(navId);
     if (!navItem) return;
     var trigger = navItem.querySelector('a[aria-haspopup]');
