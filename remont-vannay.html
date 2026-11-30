@@ -1,26 +1,19 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<noscript><style>.preloader{display:none !important;}
+<noscript><style>.preloader{display:none !important;}</style></noscript>
+<style>
   /* ANTI-SPAM & SMARTCAPTCHA FOR CALCULATOR */
-  .bcalc-hp-field {
-    position: absolute;
-    left: -9999px;
-    opacity: 0;
-    height: 0;
-    width: 0;
-    z-index: -1;
-    pointer-events: none;
-  }
   .bcalc-input.bcalc-error {
     border-color: #ef4444 !important;
     background: #fef2f2 !important;
   }
   .bcalc-field-error {
     color: #ef4444;
-    font-size: 12px;
-    font-weight: 600;
-    margin-top: -4px;
+    font-size: 9.5px;
+    line-height: 1.2;
+    font-weight: 500;
+    margin-top: -6px;
     display: none;
   }
   .bcalc-field-error.visible {
@@ -30,7 +23,7 @@
     margin: 6px 0 2px;
     min-height: 65px;
   }
-</style></noscript>
+</style>
 
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
@@ -1310,10 +1303,11 @@
   .reviews-rating-stars{font-size: 18px;color: #f5a623;letter-spacing: 1px;line-height: 1;}
   .reviews-rating-info b{font-size: 20px;font-weight: 800;color: var(--dark);display:block;}
   .reviews-rating-info span{font-size: 12px;color: var(--muted);}
-  .reviews-track{display:flex;align-items:flex-start;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 16px;scrollbar-width:none;}
+  .reviews-track{display:flex;align-items:flex-start;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 16px;scrollbar-width:none;cursor:grab;user-select:none;-webkit-overflow-scrolling:touch;}
+  .reviews-track.dragging{cursor:grabbing;scroll-snap-type:none;}
   .reviews-track::-webkit-scrollbar{display:none}
-  .review-card{flex:0 0 auto;max-width:320px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.06);scroll-snap-align:start;}
-  .review-card img{display:block;max-height:460px;object-fit:contain;}
+  .review-card{flex:0 0 300px;width:300px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.06);scroll-snap-align:start;}
+  .review-card img{display:block;width:100%;max-height:460px;object-fit:contain;pointer-events:none;-webkit-user-drag:none;}
 
   /* FAQ */
   .faq-section { background: var(--bg-warm);padding-top: 40px; }
@@ -2185,11 +2179,6 @@
             <input type="tel" name="client_phone" id="bcalc-phone" class="bcalc-input" placeholder="+7 (9__) ___-__-__" autocomplete="tel" inputmode="tel" required>
             <div id="bcalc-phone-error" class="bcalc-field-error">Введите корректный российский мобильный номер (начинается с +7 9...)</div>
 
-            <!-- Ловушка от спам-ботов (Honeypot) -->
-            <div class="bcalc-hp-field" aria-hidden="true">
-              <label for="bcalc-website-url">Ваш сайт</label>
-              <input type="text" id="bcalc-website-url" name="website_url" tabindex="-1" autocomplete="off">
-            </div>
 
             <label class="bcalc-label" style="margin-top: 4px;">Когда и как удобнее связаться?</label>
             <div class="bcalc-contact-modes">
@@ -2922,15 +2911,6 @@ document.querySelectorAll('.tariff-card').forEach(function(card) {
   form.addEventListener('submit', async function(e) {
     e.preventDefault();
 
-    // 1. Проверка Honeypot (если скрытое поле заполнено — это бот)
-    var hpField = document.getElementById('bcalc-website-url');
-    if (hpField && hpField.value !== '') {
-      statusBox.style.display = 'block';
-      statusBox.textContent = 'Спасибо! Расчет отправлен Александру.';
-      form.reset();
-      return;
-    }
-
     // 2. Защита от мгновенной отправки скриптами (< 2 сек)
     if (Date.now() - bcalcLoadedAt < 2000) {
       return;
@@ -3039,6 +3019,44 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', closeM));
   }
 });
+
+/* ===== ПРОКРУТКА ОТЗЫВОВ ЛКМ И СВАЙПАМИ ===== */
+(function() {
+  var slider = document.getElementById('reviewsSlider');
+  if (!slider) return;
+  var isDown = false;
+  var startX = 0;
+  var scrollLeft = 0;
+
+  slider.addEventListener('mousedown', function(e) {
+    if (e.button !== 0) return;
+    isDown = true;
+    slider.classList.add('dragging');
+    startX = e.pageX - slider.offsetLeft;
+    scrollLeft = slider.scrollLeft;
+  });
+
+  window.addEventListener('mouseup', function() {
+    if (!isDown) return;
+    isDown = false;
+    slider.classList.remove('dragging');
+  });
+
+  slider.addEventListener('mouseleave', function() {
+    if (!isDown) return;
+    isDown = false;
+    slider.classList.remove('dragging');
+  });
+
+  slider.addEventListener('mousemove', function(e) {
+    if (!isDown) return;
+    e.preventDefault();
+    var x = e.pageX - slider.offsetLeft;
+    var walk = (x - startX) * 1.4;
+    slider.scrollLeft = scrollLeft - walk;
+  });
+})();
+
 </script>
 </body>
 </html>
