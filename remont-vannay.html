@@ -3880,24 +3880,22 @@ document.querySelectorAll('.tariff-card').forEach(function(card) {
   });
 })();
 
-/* ===== БУРГЕР И ПЛАВАЮЩАЯ КНОПКА ===== */
+/* ===== ПЛАВАЮЩАЯ КНОПКА СВЯЗИ ===== */
 document.addEventListener('DOMContentLoaded', function() {
   var mainBtn = document.getElementById('mainContactBtn');
   var subMenu = document.getElementById('subMenu');
   if (mainBtn && subMenu) {
-    mainBtn.addEventListener('click', e => { e.stopPropagation(); mainBtn.classList.toggle('open'); subMenu.classList.toggle('active'); });
-    document.addEventListener('click', e => { if (!mainBtn.contains(e.target) && !subMenu.contains(e.target)) { mainBtn.classList.remove('open'); subMenu.classList.remove('active'); } });
-  }
-  var burgerBtn = document.getElementById('burgerBtn');
-  var mobileMenu = document.getElementById('mobileMenu');
-  var overlay = document.getElementById('mobileMenuOverlay');
-  var closeBtn = document.getElementById('mobileMenuClose');
-  function closeM() { burgerBtn.classList.remove('active'); mobileMenu.classList.remove('active'); overlay.classList.remove('active'); document.body.style.overflow = ''; }
-  if (burgerBtn) {
-    burgerBtn.addEventListener('click', () => { burgerBtn.classList.add('active'); mobileMenu.classList.add('active'); overlay.classList.add('active'); document.body.style.overflow = 'hidden'; });
-    if (closeBtn) closeBtn.addEventListener('click', closeM);
-    overlay.addEventListener('click', closeM);
-    document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', closeM));
+    mainBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      mainBtn.classList.toggle('open');
+      subMenu.classList.toggle('active');
+    });
+    document.addEventListener('click', function(e) {
+      if (!mainBtn.contains(e.target) && !subMenu.contains(e.target)) {
+        mainBtn.classList.remove('open');
+        subMenu.classList.remove('active');
+      }
+    });
   }
 });
 
