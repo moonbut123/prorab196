@@ -1,0 +1,3448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#111315" />
+  <title>PROраб OS — Операционная система прораба</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-main: #111315;
+      --bg-card: #1b1e21;
+      --bg-card-elevated: #202328;
+      --bg-input: #16181b;
+      --border: #34383c;
+      --border-light: #2a2d31;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --text-main: #f4f4f5;
+      --text-secondary: #92979d;
+      --text-muted: #6c7178;
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --warning: #f59e0b;
+      --info: #3b82f6;
+      --info-soft: rgba(59, 130, 246, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-main); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* Auth Screen */
+    #auth-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.08) 0%, transparent 55%), var(--bg-main);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #111315;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--text-main);
+    }
+
+    .brand-title span {
+      color: var(--accent);
+    }
+
+    .auth-subtitle {
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      margin-bottom: 20px;
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .auth-tab.active {
+      background: var(--bg-card-elevated);
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    /* App Layout */
+    #app-shell {
+      display: none;
+      min-height: 100vh;
+      padding-bottom: calc(82px + var(--safe-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(17, 19, 21, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-light);
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+    }
+
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .net-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 20px;
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .net-pill.offline {
+      background: var(--danger-soft);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .net-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .user-chip {
+      display: none;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 20px;
+      max-width: 165px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 560px) {
+      .user-chip { display: inline-block; }
+    }
+
+    /* Desktop Top Nav */
+    .desktop-nav {
+      display: none;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: var(--radius-md);
+    }
+
+    .desktop-nav button {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .desktop-nav button:hover {
+      color: var(--text-main);
+    }
+
+    .desktop-nav button.active {
+      background: var(--accent);
+      color: #111315;
+    }
+
+    /* Bottom Mobile Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(27, 30, 33, 0.97);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + var(--safe-bottom));
+    }
+
+    .bottom-nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 2px;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .bottom-nav-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2;
+    }
+
+    .bottom-nav-btn.active {
+      color: var(--accent);
+    }
+
+    @media (min-width: 860px) {
+      #app-shell { padding-bottom: 32px; }
+      .bottom-nav { display: none; }
+      .desktop-nav { display: flex; }
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .section-view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .section-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-elevated {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      .kpi-grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .kpi-card.highlight {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.08) 0%, var(--bg-card) 100%);
+    }
+
+    .kpi-card.debt-alert {
+      border-color: rgba(239, 68, 68, 0.38);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.07) 0%, var(--bg-card) 100%);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (min-width: 600px) {
+      .kpi-value { font-size: 20px; }
+    }
+
+    .kpi-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .text-accent { color: var(--accent) !important; }
+    .text-success { color: var(--success) !important; }
+    .text-danger { color: var(--danger) !important; }
+    .text-secondary { color: var(--text-secondary) !important; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      min-height: 38px;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #111315;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card-elevated);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: #4b5056;
+      background: #272b31;
+    }
+
+    .btn-success-soft {
+      background: var(--success-soft);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+    }
+
+    .btn-success-soft:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.22);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      min-height: 32px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 6px 10px;
+      min-height: 32px;
+    }
+
+    .btn-xs {
+      font-size: 11px;
+      padding: 4px 8px;
+      min-height: 26px;
+      border-radius: 6px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Quick Contact Chips */
+    .contact-bar {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .contact-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .contact-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      min-height: 40px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent);
+    }
+
+    textarea.form-control {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    select.form-control {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2392979d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 34px;
+    }
+
+    input[type="date"].form-control {
+      color-scheme: dark;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .form-row-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-row-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Quick Chips inside Modals */
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .quick-chip {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quick-chip:hover, .quick-chip.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-active {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .badge-paused {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+
+    .badge-done {
+      background: var(--info-soft);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.28);
+    }
+
+    .badge-neutral {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    /* Accordion / Expandable */
+    .accordion-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      gap: 10px;
+    }
+
+    .accordion-chevron {
+      transition: transform 0.2s ease;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .accordion-open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .accordion-open .accordion-body {
+      display: block;
+    }
+
+    /* Debt Row on Dashboard */
+    .debt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+
+    .debt-row:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Project Cards */
+    .project-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .project-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .project-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .project-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      margin-bottom: 12px;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .mini-stats {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .mini-stats-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .mini-stat-item span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .mini-stat-item strong {
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    /* Project Inner Tabs (Рабочие / Поступления / Расходы) */
+    .inner-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      margin-bottom: 12px;
+    }
+
+    .inner-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .inner-tab-btn.active {
+      background: var(--bg-card-elevated);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    /* Assigned Worker Subcard */
+    .assigned-worker-box {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-bar-fill.full {
+      background: var(--success);
+    }
+
+    /* Payment History Box inside worker assignment */
+    .history-panel {
+      margin-top: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .payment-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 12px;
+    }
+
+    .payment-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .filter-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    /* Segmented Control */
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      margin-bottom: 14px;
+    }
+
+    .segmented button {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--accent);
+      color: #111315;
+    }
+
+    /* List Items (Expenses / Customer Payments) */
+    .tx-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .tx-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tx-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-main);
+      margin-bottom: 3px;
+      word-break: break-word;
+    }
+
+    .tx-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+
+    .tx-right {
+      text-align: right;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .tx-amount {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      padding: 20px 18px calc(20px + var(--safe-bottom));
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (min-width: 600px) {
+      .modal-dialog {
+        border-radius: var(--radius-lg);
+        padding: 22px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: calc(100% - 32px);
+      max-width: 440px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: slideDown 0.2s ease;
+      word-break: break-word;
+    }
+
+    .toast.error { border-left: 4px solid var(--danger); }
+    .toast.success { border-left: 4px solid var(--success); }
+    .toast.info { border-left: 4px solid var(--accent); }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Empty State & Loader */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+    }
+
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-main);
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .formula-note {
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Initial Session Loader -->
+  <div id="initial-loader" class="loader-overlay">
+    <div class="spinner"></div>
+    <div style="color: var(--text-secondary); font-size: 13px; font-weight: 500;">Загрузка PROраб OS...</div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen" style="display: none;">
+    <div class="auth-card">
+      <div class="brand-logo">
+        <div class="brand-badge">OS</div>
+        <div class="brand-title">PROраб <span>OS</span></div>
+      </div>
+      <div class="auth-subtitle">Система управления объектами, мастерами и финансами</div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-login" onclick="switchAuthMode('login')">Вход</button>
+        <button type="button" class="auth-tab" id="tab-register" onclick="switchAuthMode('register')">Регистрация</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+        <div class="form-group">
+          <label class="form-label" for="auth-email">Электронная почта</label>
+          <input type="email" id="auth-email" class="form-control" placeholder="foreman@example.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="auth-password">Пароль</label>
+          <input type="password" id="auth-password" class="form-control" placeholder="Минимум 6 символов" required minlength="6" autocomplete="current-password" />
+        </div>
+        <div id="auth-confirm-wrap" class="form-group" style="display: none;">
+          <label class="form-label" for="auth-password-confirm">Повторите пароль</label>
+          <input type="password" id="auth-password-confirm" class="form-control" placeholder="Повторите пароль" minlength="6" autocomplete="new-password" />
+        </div>
+        <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-block">Войти в систему</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <div class="brand-badge" style="width: 30px; height: 30px; font-size: 13px;">OS</div>
+          <div class="brand-title" style="font-size: 18px;">PROраб <span>OS</span></div>
+          <span id="network-status-pill" class="net-pill" title="Состояние подключения">
+            <span class="net-dot"></span>
+            <span id="network-status-text">Онлайн</span>
+          </span>
+        </div>
+
+        <nav class="desktop-nav" aria-label="Основная навигация">
+          <button type="button" data-nav="dashboard" class="active" onclick="navigateTo('dashboard')">Главная</button>
+          <button type="button" data-nav="projects" onclick="navigateTo('projects')">Объекты</button>
+          <button type="button" data-nav="workers" onclick="navigateTo('workers')">Рабочие</button>
+          <button type="button" data-nav="finance" onclick="navigateTo('finance')">Финансы</button>
+          <button type="button" data-nav="expenses" onclick="navigateTo('expenses')">Расходы</button>
+        </nav>
+
+        <div class="topbar-right">
+          <span class="user-chip" id="user-email-label" title=""></span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="refreshAllData()" title="Обновить данные">↻</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="handleLogout()">Выйти</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="container">
+
+      <!-- 1. ГЛАВНАЯ -->
+      <section id="view-dashboard" class="section-view active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Финансовая сводка</h1>
+            <div class="page-subtitle">Сводка по объектам, долгам и деньгам на руках</div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" class="btn btn-success-soft btn-sm" onclick="openCustomerPaymentModal()">+ Оплата</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openExpenseModal()">+ Расход</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="dashboard-kpis"></div>
+
+        <!-- Кому сколько должен (Сводный блок кредиторки по рабочим) -->
+        <div class="card" id="dashboard-debts-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
+            <div>
+              <div style="font-weight: 700; font-size: 15px;">Кому сколько должен</div>
+              <div style="font-size: 12px; color: var(--text-secondary);">Остатки к выплате мастерам по объектам</div>
+            </div>
+            <span class="badge badge-paused" id="total-workers-debt-badge">0 ₽</span>
+          </div>
+          <div id="dashboard-debts-list"></div>
+        </div>
+
+        <div class="formula-note">
+          <div><strong style="color: var(--text-main);">Ожидаемый заработок</strong> = Сумма договоров − Согласованные суммы рабочих − Расходы</div>
+          <div style="margin-top: 3px;"><strong style="color: var(--text-main);">Фактический остаток денег</strong> = Получено от заказчиков − Выплачено рабочим − Расходы</div>
+        </div>
+
+        <!-- Expandable Earnings by Project -->
+        <div class="card accordion-open" id="dashboard-projects-accordion">
+          <div class="accordion-header" onclick="toggleAccordion('dashboard-projects-accordion')">
+            <div>
+              <div style="font-weight: 700; font-size: 15px;">Заработок по объектам</div>
+              <div style="font-size: 12px; color: var(--text-secondary);">Детализация договоров, выплат и остатков по каждому объекту</div>
+            </div>
+            <svg class="accordion-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div class="accordion-body" id="dashboard-projects-breakdown"></div>
+        </div>
+      </section>
+
+      <!-- 2. ОБЪЕКТЫ -->
+      <section id="view-projects" class="section-view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Объекты</h1>
+            <div class="page-subtitle">Активные объекты сверху • Нажмите на карточку для управления</div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="openProjectModal()">+ Новый объект</button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="form-row form-row-2">
+            <input type="text" id="project-search" class="form-control" placeholder="Поиск по названию, адресу или заказчику..." oninput="renderProjects()" />
+            <select id="project-status-filter" class="form-control" onchange="renderProjects()">
+              <option value="all">Все статусы</option>
+              <option value="В работе">В работе</option>
+              <option value="Приостановлен">Приостановлен</option>
+              <option value="Завершён">Завершён</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="projects-list"></div>
+      </section>
+
+      <!-- 3. РАБОЧИЕ -->
+      <section id="view-workers" class="section-view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Справочник рабочих</h1>
+            <div class="page-subtitle">Мастера, объекты и расчёты с ними</div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="openWorkerModal()">+ Добавить рабочего</button>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+          <div class="segmented" style="margin-bottom: 0;">
+            <button type="button" id="workers-tab-active" class="active" onclick="setWorkersFilter('active')">Активные</button>
+            <button type="button" id="workers-tab-archived" onclick="setWorkersFilter('archived')">Архив</button>
+          </div>
+          <input type="text" id="worker-search" class="form-control" style="max-width: 280px;" placeholder="Поиск по ФИО или специальности..." oninput="renderWorkers()" />
+        </div>
+
+        <div id="workers-list"></div>
+      </section>
+
+      <!-- 4. ФИНАНСЫ -->
+      <section id="view-finance" class="section-view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Финансы и поступления</h1>
+            <div class="page-subtitle">Аналитика за период и платежи от заказчиков</div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="openCustomerPaymentModal()">+ Поступление от заказчика</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-bar">
+          <div class="filter-grid">
+            <div>
+              <label class="form-label">Объект</label>
+              <select id="fin-filter-project" class="form-control" onchange="renderFinance()">
+                <option value="all">Все объекты</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Период</label>
+              <select id="fin-filter-preset" class="form-control" onchange="applyFinancePreset()">
+                <option value="all">За всё время</option>
+                <option value="this_month">Текущий месяц</option>
+                <option value="last_month">Прошлый месяц</option>
+                <option value="this_year">Текущий год</option>
+                <option value="custom">Произвольные даты</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Дата с</label>
+              <input type="date" id="fin-date-from" class="form-control" onchange="onFinanceCustomDateChange()" />
+            </div>
+            <div>
+              <label class="form-label">Дата по</label>
+              <input type="date" id="fin-date-to" class="form-control" onchange="onFinanceCustomDateChange()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 8 Financial Indicators -->
+        <div class="kpi-grid kpi-grid-4" id="finance-kpis"></div>
+
+        <!-- Customer Payments History -->
+        <div style="margin-top: 18px;">
+          <div class="page-header" style="margin-bottom: 10px;">
+            <div>
+              <h2 style="font-size: 16px; font-weight: 700;">История поступлений от заказчиков</h2>
+              <div class="page-subtitle" id="customer-payments-summary">Показаны записи с учётом выбранных фильтров</div>
+            </div>
+          </div>
+          <div id="customer-payments-list"></div>
+        </div>
+      </section>
+
+      <!-- 5. РАСХОДЫ -->
+      <section id="view-expenses" class="section-view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Расходы</h1>
+            <div class="page-subtitle">Материалы, доставка, инструмент и общие затраты</div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="openExpenseModal()">+ Добавить расход</button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-grid">
+            <div>
+              <label class="form-label">Объект</label>
+              <select id="exp-filter-project" class="form-control" onchange="renderExpenses()">
+                <option value="all">Все объекты и общие</option>
+                <option value="general">Только общие (без объекта)</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Категория</label>
+              <select id="exp-filter-category" class="form-control" onchange="renderExpenses()">
+                <option value="all">Все категории</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Период</label>
+              <select id="exp-filter-preset" class="form-control" onchange="applyExpensePreset()">
+                <option value="all">За всё время</option>
+                <option value="this_month">Текущий месяц</option>
+                <option value="last_month">Прошлый месяц</option>
+                <option value="this_year">Текущий год</option>
+                <option value="custom">Произвольные даты</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Диапазон дат</label>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                <input type="date" id="exp-date-from" class="form-control" style="padding: 8px 6px; font-size: 12px;" onchange="onExpenseCustomDateChange()" />
+                <input type="date" id="exp-date-to" class="form-control" style="padding: 8px 6px; font-size: 12px;" onchange="onExpenseCustomDateChange()" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card highlight" style="margin-bottom: 14px; flex-direction: row; align-items: center;">
+          <div>
+            <div class="kpi-label" style="margin-bottom: 2px;">Итого расходов по фильтру</div>
+            <div class="kpi-hint" id="expenses-count-label">0 записей</div>
+          </div>
+          <div class="kpi-value text-accent" id="expenses-total-value">0 ₽</div>
+        </div>
+
+        <div id="expenses-list"></div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Mobile Navigation -->
+    <nav class="bottom-nav" aria-label="Мобильная навигация">
+      <button type="button" class="bottom-nav-btn active" data-nav="dashboard" onclick="navigateTo('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+        <span>Главная</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-nav="projects" onclick="navigateTo('projects')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        <span>Объекты</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-nav="workers" onclick="navigateTo('workers')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span>Рабочие</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-nav="finance" onclick="navigateTo('finance')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+        <span>Финансы</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-nav="expenses" onclick="navigateTo('expenses')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        <span>Расходы</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- UNIVERSAL MODAL -->
+  <div id="modal-backdrop" class="modal-backdrop" onclick="handleBackdropClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Модальное окно</h3>
+        <button type="button" class="modal-close" onclick="closeModal()" aria-label="Закрыть">×</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SUPABASE CONFIGURATION & STATE
+    // =========================================================================
+    const SUPABASE_URL = 'https://xsoqrhbwwcizvsdivmdf.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_FTj2olaWdLWvWA-YNCOa8g_5-AJi57G';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    });
+
+    const state = {
+      user: null,
+      profile: null,
+      projects: [],
+      workers: [],
+      projectWorkers: [],
+      workerPayments: [],
+      expenses: [],
+      customerPayments: [],
+      ui: {
+        activeSection: 'dashboard',
+        authMode: 'login',
+        workersFilter: 'active',
+        expandedProjects: new Set(),
+        projectInnerTabs: {}, // { [projectId]: 'workers' | 'payments' | 'expenses' }
+        expandedPaymentHistories: new Set(),
+        paymentHistoryDateFilters: {} // { [pwId]: { from: '', to: '' } }
+      }
+    };
+
+    const EXPENSE_CATEGORIES = [
+      'Черновые материалы',
+      'Чистовые материалы',
+      'Инструмент и расходники',
+      'Доставка и подъём',
+      'Вывоз мусора',
+      'Субподряд / Спецтехника',
+      'Накладные / Прочее'
+    ];
+
+    const STATUS_PRIORITY = {
+      'В работе': 1,
+      'Приостановлен': 2,
+      'Завершён': 3
+    };
+
+    // =========================================================================
+    // 2. HELPERS: FORMATTING, DATES, CONTACTS, ESCAPING, TOASTS
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatMoney(num) {
+      const val = Number(num) || 0;
+      return new Intl.NumberFormat('ru-RU', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      }).format(val) + ' ₽';
+    }
+
+    // Strict DD/MM/YYYY formatting
+    function formatDate(dateStr) {
+      if (!dateStr) return '—';
+      const clean = String(dateStr).split('T')[0];
+      const parts = clean.split('-');
+      if (parts.length === 3) {
+        return `${parts[2].padStart(2, '0')}/${parts[1].padStart(2, '0')}/${parts[0]}`;
+      }
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return String(dateStr);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function offsetISO(daysDelta = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysDelta);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function todayISO() {
+      return offsetISO(0);
+    }
+
+    function isDateInRange(dateStr, fromISO, toISO) {
+      if (!fromISO && !toISO) return true;
+      if (!dateStr) return false;
+      const d = String(dateStr).split('T')[0];
+      if (fromISO && d < fromISO) return false;
+      if (toISO && d > toISO) return false;
+      return true;
+    }
+
+    function normalizePhoneDigits(phone) {
+      if (!phone) return '';
+      let digits = String(phone).replace(/\D/g, '');
+      if (digits.length === 11 && digits.startsWith('8')) {
+        digits = '7' + digits.slice(1);
+      } else if (digits.length === 10) {
+        digits = '7' + digits;
+      }
+      return digits;
+    }
+
+    function renderPhoneActions(phone) {
+      if (!phone) return '';
+      const digits = normalizePhoneDigits(phone);
+      const cleanTel = String(phone).replace(/[^+\d]/g, '');
+      return `
+        <span class="contact-bar">
+          <a href="tel:${escapeHtml(cleanTel)}" class="contact-chip" title="Позвонить">📞 ${escapeHtml(phone)}</a>
+          ${digits ? `<a href="https://t.me/+${digits}" target="_blank" rel="noopener" class="contact-chip" title="Написать в Telegram">TG</a>` : ''}
+          ${digits ? `<a href="https://wa.me/${digits}" target="_blank" rel="noopener" class="contact-chip" title="Написать в WhatsApp">WA</a>` : ''}
+          <button type="button" class="contact-chip" onclick="copyText('${escapeHtml(phone)}')" title="Скопировать номер">Копир.</button>
+        </span>
+      `;
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Номер скопирован: ' + text, 'success');
+      } catch (_) {
+        showToast('Не удалось скопировать номер', 'error');
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 4200);
+    }
+
+    function translateDbError(err) {
+      if (!err) return 'Неизвестная ошибка';
+      const msg = err.message || String(err);
+      const details = err.details ? ` (${err.details})` : '';
+      if (msg.includes('Invalid login credentials')) return 'Неверный email или пароль';
+      if (msg.includes('User already registered')) return 'Пользователь с таким email уже зарегистрирован';
+      if (msg.includes('Password should be at least')) return 'Пароль должен содержать минимум 6 символов';
+      if (msg.includes('foreign key constraint')) return 'Невозможно удалить запись: есть связанные платежи или назначения';
+      if (msg.includes('check constraint')) return `Ограничение базы данных: ${msg}${details}`;
+      return msg + details;
+    }
+
+    function updateNetworkIndicator() {
+      const pill = document.getElementById('network-status-pill');
+      const label = document.getElementById('network-status-text');
+      if (!pill || !label) return;
+      if (navigator.onLine) {
+        pill.classList.remove('offline');
+        label.textContent = 'Онлайн';
+      } else {
+        pill.classList.add('offline');
+        label.textContent = 'Нет сети';
+      }
+    }
+
+    // =========================================================================
+    // 3. AUTHENTICATION & SESSION MANAGEMENT
+    // =========================================================================
+    function switchAuthMode(mode) {
+      state.ui.authMode = mode;
+      document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+      document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+      document.getElementById('auth-confirm-wrap').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Войти в систему' : 'Создать аккаунт';
+      document.getElementById('auth-password').setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const btn = document.getElementById('auth-submit-btn');
+
+      if (state.ui.authMode === 'register') {
+        const confirm = document.getElementById('auth-password-confirm').value;
+        if (password !== confirm) {
+          showToast('Пароли не совпадают', 'error');
+          return;
+        }
+      }
+
+      btn.disabled = true;
+      const origText = btn.textContent;
+      btn.textContent = 'Подождите...';
+
+      try {
+        if (state.ui.authMode === 'login') {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          if (data.session) {
+            await onAuthenticated(data.session);
+          }
+        } else {
+          const { data, error } = await sb.auth.signUp({ email, password });
+          if (error) throw error;
+          if (data.session) {
+            await ensureProfile(data.session.user);
+            await onAuthenticated(data.session);
+            showToast('Регистрация выполнена!', 'success');
+          } else {
+            showToast('Проверьте почту для подтверждения регистрации или выполните вход.', 'info');
+            switchAuthMode('login');
+          }
+        }
+      } catch (err) {
+        showToast(translateDbError(err), 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    async function ensureProfile(user) {
+      if (!user) return;
+      try {
+        const { data: existing } = await sb
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .maybeSingle();
+
+        if (!existing) {
+          await sb.from('profiles').insert({
+            id: user.id,
+            email: user.email
+          });
+        }
+      } catch (_) {}
+    }
+
+    async function handleLogout() {
+      try {
+        await sb.auth.signOut();
+      } catch (err) {
+        console.error(err);
+      }
+      state.user = null;
+      state.projects = [];
+      state.workers = [];
+      state.projectWorkers = [];
+      state.workerPayments = [];
+      state.expenses = [];
+      state.customerPayments = [];
+      showAuthScreen();
+    }
+
+    function showAuthScreen() {
+      document.getElementById('initial-loader').style.display = 'none';
+      document.getElementById('app-shell').style.display = 'none';
+      document.getElementById('auth-screen').style.display = 'flex';
+    }
+
+    async function onAuthenticated(session) {
+      state.user = session.user;
+      document.getElementById('user-email-label').textContent = state.user.email || 'Прораб';
+      document.getElementById('user-email-label').title = state.user.email || '';
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('app-shell').style.display = 'block';
+      await ensureProfile(state.user);
+      await refreshAllData(true);
+      document.getElementById('initial-loader').style.display = 'none';
+    }
+
+    async function initApp() {
+      updateNetworkIndicator();
+      window.addEventListener('online', updateNetworkIndicator);
+      window.addEventListener('offline', updateNetworkIndicator);
+
+      try {
+        const { data: { session }, error } = await sb.auth.getSession();
+        if (error) throw error;
+        if (session && session.user) {
+          await onAuthenticated(session);
+        } else {
+          showAuthScreen();
+        }
+      } catch (err) {
+        console.error('Session restore error:', err);
+        showAuthScreen();
+      }
+
+      sb.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'SIGNED_OUT' || !session) {
+          if (state.user !== null) {
+            state.user = null;
+            showAuthScreen();
+          }
+        } else if (event === 'SIGNED_IN' && !state.user) {
+          await onAuthenticated(session);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 4. DATA LOADING FROM SUPABASE
+    // =========================================================================
+    async function refreshAllData(silent = false) {
+      if (!state.user) return;
+      const uid = state.user.id;
+
+      try {
+        const [
+          projectsRes,
+          workersRes,
+          pwRes,
+          wpRes,
+          expRes,
+          cpRes
+        ] = await Promise.all([
+          sb.from('projects').select('*').eq('owner_id', uid).order('name', { ascending: true }),
+          sb.from('workers').select('*').eq('owner_id', uid).order('full_name', { ascending: true }),
+          sb.from('project_workers').select('*').eq('owner_id', uid).order('created_at', { ascending: true }),
+          sb.from('worker_payments').select('*').eq('owner_id', uid).order('paid_at', { ascending: false }),
+          sb.from('expenses').select('*').eq('owner_id', uid).order('spent_at', { ascending: false }),
+          sb.from('customer_payments').select('*').eq('owner_id', uid).order('paid_at', { ascending: false })
+        ]);
+
+        if (projectsRes.error) throw projectsRes.error;
+        if (workersRes.error) throw workersRes.error;
+        if (pwRes.error) throw pwRes.error;
+        if (wpRes.error) throw wpRes.error;
+        if (expRes.error) throw expRes.error;
+        if (cpRes.error) throw cpRes.error;
+
+        state.projects = projectsRes.data || [];
+        state.workers = workersRes.data || [];
+        state.projectWorkers = pwRes.data || [];
+        state.workerPayments = wpRes.data || [];
+        state.expenses = expRes.data || [];
+        state.customerPayments = cpRes.data || [];
+
+        populateFilterDropdowns();
+        renderAllViews();
+
+        if (!silent) {
+          showToast('Данные обновлены', 'success');
+        }
+      } catch (err) {
+        console.error('Data load error:', err);
+        showToast('Ошибка загрузки данных: ' + translateDbError(err), 'error');
+      }
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & UI HELPERS
+    // =========================================================================
+    function navigateTo(section) {
+      state.ui.activeSection = section;
+      document.querySelectorAll('.section-view').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(`view-${section}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-nav') === section);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAllViews();
+    }
+
+    function toggleAccordion(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('accordion-open');
+    }
+
+    function openModal(title, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      document.getElementById('modal-backdrop').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.remove('open');
+      document.getElementById('modal-body').innerHTML = '';
+      document.body.style.overflow = '';
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === 'modal-backdrop') {
+        closeModal();
+      }
+    }
+
+    function setInputValue(id, val) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.value = val;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+
+    function getSortedProjects() {
+      return [...state.projects].sort((a, b) => {
+        const pa = STATUS_PRIORITY[a.status] || 99;
+        const pb = STATUS_PRIORITY[b.status] || 99;
+        if (pa !== pb) return pa - pb;
+        return (a.name || '').localeCompare(b.name || '', 'ru');
+      });
+    }
+
+    function populateFilterDropdowns() {
+      const finProj = document.getElementById('fin-filter-project');
+      const expProj = document.getElementById('exp-filter-project');
+      const expCat = document.getElementById('exp-filter-category');
+
+      const prevFinProj = finProj.value || 'all';
+      const prevExpProj = expProj.value || 'all';
+      const prevExpCat = expCat.value || 'all';
+
+      const projectOptions = getSortedProjects()
+        .map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`)
+        .join('');
+
+      finProj.innerHTML = `<option value="all">Все объекты</option>${projectOptions}`;
+      finProj.value = [...finProj.options].some(o => o.value === prevFinProj) ? prevFinProj : 'all';
+
+      expProj.innerHTML = `
+        <option value="all">Все объекты и общие</option>
+        <option value="general">Только общие (без объекта)</option>
+        ${projectOptions}
+      `;
+      expProj.value = [...expProj.options].some(o => o.value === prevExpProj) ? prevExpProj : 'all';
+
+      const usedCategories = new Set(EXPENSE_CATEGORIES);
+      state.expenses.forEach(e => { if (e.category) usedCategories.add(e.category); });
+      expCat.innerHTML = `<option value="all">Все категории</option>` +
+        Array.from(usedCategories).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      expCat.value = [...expCat.options].some(o => o.value === prevExpCat) ? prevExpCat : 'all';
+    }
+
+    function renderAllViews() {
+      renderDashboard();
+      renderProjects();
+      renderWorkers();
+      renderFinance();
+      renderExpenses();
+    }
+
+    // =========================================================================
+    // 6. FINANCIAL CALCULATIONS
+    // =========================================================================
+    function getProjectMetrics(project) {
+      const pid = project.id;
+      const contractAmount = Number(project.contract_amount) || 0;
+
+      const received = state.customerPayments
+        .filter(cp => cp.project_id === pid)
+        .reduce((sum, cp) => sum + (Number(cp.amount) || 0), 0);
+
+      const leftToReceive = contractAmount - received;
+
+      const pWorkers = state.projectWorkers.filter(pw => pw.project_id === pid);
+      const pwIds = new Set(pWorkers.map(pw => pw.id));
+
+      const workersAgreed = pWorkers
+        .reduce((sum, pw) => sum + (Number(pw.agreed_amount) || 0), 0);
+
+      const workersPaid = state.workerPayments
+        .filter(wp => pwIds.has(wp.project_worker_id))
+        .reduce((sum, wp) => sum + (Number(wp.amount) || 0), 0);
+
+      const workersDebt = Math.max(0, workersAgreed - workersPaid);
+
+      const projectExpenses = state.expenses
+        .filter(ex => ex.project_id === pid)
+        .reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
+
+      const expectedEarnings = contractAmount - workersAgreed - projectExpenses;
+      const actualBalance = received - workersPaid - projectExpenses;
+
+      return {
+        contractAmount,
+        received,
+        leftToReceive,
+        workersAgreed,
+        workersPaid,
+        workersDebt,
+        projectExpenses,
+        expectedEarnings,
+        actualBalance
+      };
+    }
+
+    function getAssignmentPaidTotal(pwId) {
+      return state.workerPayments
+        .filter(wp => wp.project_worker_id === pwId)
+        .reduce((sum, wp) => sum + (Number(wp.amount) || 0), 0);
+    }
+
+    function getWorkersDebtsList() {
+      const list = [];
+      for (const pw of state.projectWorkers) {
+        if (pw.is_archived) continue;
+        const agreed = Number(pw.agreed_amount) || 0;
+        const paid = getAssignmentPaidTotal(pw.id);
+        const remaining = Math.max(0, agreed - paid);
+        if (remaining > 0) {
+          const worker = state.workers.find(w => w.id === pw.worker_id);
+          const project = state.projects.find(p => p.id === pw.project_id);
+          list.push({
+            pwId: pw.id,
+            workerName: worker ? worker.full_name : 'Неизвестный рабочий',
+            specialty: worker?.specialty || '',
+            projectId: pw.project_id,
+            projectName: project ? project.name : 'Объект',
+            agreed,
+            paid,
+            remaining
+          });
+        }
+      }
+      return list.sort((a, b) => b.remaining - a.remaining);
+    }
+
+    // =========================================================================
+    // 7. DASHBOARD RENDERING
+    // =========================================================================
+    function renderDashboard() {
+      const totalContracts = state.projects.reduce((s, p) => s + (Number(p.contract_amount) || 0), 0);
+      const totalReceived = state.customerPayments.reduce((s, cp) => s + (Number(cp.amount) || 0), 0);
+      const totalLeftToReceive = totalContracts - totalReceived;
+      const totalExpenses = state.expenses.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
+      const totalWorkersAgreed = state.projectWorkers.reduce((s, pw) => s + (Number(pw.agreed_amount) || 0), 0);
+      const totalWorkersPaid = state.workerPayments.reduce((s, wp) => s + (Number(wp.amount) || 0), 0);
+      const totalWorkersDebt = Math.max(0, totalWorkersAgreed - totalWorkersPaid);
+
+      const expectedEarnings = totalContracts - totalWorkersAgreed - totalExpenses;
+      const actualCashBalance = totalReceived - totalWorkersPaid - totalExpenses;
+
+      const kpiHtml = `
+        <div class="kpi-card">
+          <div class="kpi-label">Получено от заказчиков</div>
+          <div class="kpi-value text-success">${formatMoney(totalReceived)}</div>
+          <div class="kpi-hint">Договоров на ${formatMoney(totalContracts)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Осталось получить</div>
+          <div class="kpi-value">${formatMoney(totalLeftToReceive)}</div>
+          <div class="kpi-hint">Дебиторка заказчиков</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Общие расходы</div>
+          <div class="kpi-value text-danger">${formatMoney(totalExpenses)}</div>
+          <div class="kpi-hint">Материалы, доставка и пр.</div>
+        </div>
+        <div class="kpi-card ${totalWorkersDebt > 0 ? 'debt-alert' : ''}">
+          <div class="kpi-label">Выплачено / Долг рабочим</div>
+          <div class="kpi-value">${formatMoney(totalWorkersPaid)}</div>
+          <div class="kpi-hint">Долг: <strong class="${totalWorkersDebt > 0 ? 'text-danger' : 'text-success'}">${formatMoney(totalWorkersDebt)}</strong></div>
+        </div>
+        <div class="kpi-card highlight">
+          <div class="kpi-label">Ожидаемый заработок</div>
+          <div class="kpi-value ${expectedEarnings >= 0 ? 'text-accent' : 'text-danger'}">${formatMoney(expectedEarnings)}</div>
+          <div class="kpi-hint">По всем договорам</div>
+        </div>
+        <div class="kpi-card highlight">
+          <div class="kpi-label">Фактический остаток денег</div>
+          <div class="kpi-value ${actualCashBalance >= 0 ? 'text-success' : 'text-danger'}">${formatMoney(actualCashBalance)}</div>
+          <div class="kpi-hint">Реальные деньги на руках</div>
+        </div>
+      `;
+      document.getElementById('dashboard-kpis').innerHTML = kpiHtml;
+
+      // Render "Кому сколько должен"
+      const debts = getWorkersDebtsList();
+      const debtSum = debts.reduce((s, d) => s + d.remaining, 0);
+      document.getElementById('total-workers-debt-badge').textContent = formatMoney(debtSum);
+
+      const debtsListEl = document.getElementById('dashboard-debts-list');
+      if (debts.length === 0) {
+        debtsListEl.innerHTML = `<div style="font-size: 13px; color: var(--success);">Долгов перед назначенными рабочими нет.</div>`;
+      } else {
+        debtsListEl.innerHTML = debts.map(d => `
+          <div class="debt-row">
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-weight: 700; font-size: 14px; color: var(--text-main);">
+                ${escapeHtml(d.workerName)}
+                ${d.specialty ? `<span style="font-weight: 400; font-size: 12px; color: var(--text-secondary);"> • ${escapeHtml(d.specialty)}</span>` : ''}
+              </div>
+              <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
+                🏠 ${escapeHtml(d.projectName)} • Выплачено ${formatMoney(d.paid)} из ${formatMoney(d.agreed)}
+              </div>
+            </div>
+            <div style="text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 5px;">
+              <div style="font-weight: 700; font-size: 14px; color: var(--accent);">${formatMoney(d.remaining)}</div>
+              <button type="button" class="btn btn-primary btn-xs" onclick="openWorkerPaymentModal('${d.pwId}')">Выплатить</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Breakdown by project
+      const breakdownEl = document.getElementById('dashboard-projects-breakdown');
+      const sortedProjects = getSortedProjects();
+      if (sortedProjects.length === 0) {
+        breakdownEl.innerHTML = `<div style="color: var(--text-secondary); font-size: 13px;">Объектов пока нет. Добавьте первый объект во вкладке «Объекты».</div>`;
+        return;
+      }
+
+      breakdownEl.innerHTML = sortedProjects.map(proj => {
+        const m = getProjectMetrics(proj);
+        return `
+          <div class="card-elevated" style="margin-bottom: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <div style="font-weight: 700; font-size: 14px;">${escapeHtml(proj.name)}</div>
+              ${renderStatusBadge(proj.status)}
+            </div>
+            <div class="mini-stats mini-stats-4" style="margin-bottom: 0;">
+              <div class="mini-stat-item">
+                <span>Сумма договора</span>
+                <strong>${formatMoney(m.contractAmount)}</strong>
+              </div>
+              <div class="mini-stat-item">
+                <span>Получено</span>
+                <strong class="text-success">${formatMoney(m.received)}</strong>
+              </div>
+              <div class="mini-stat-item">
+                <span>Осталось получить</span>
+                <strong>${formatMoney(m.leftToReceive)}</strong>
+              </div>
+              <div class="mini-stat-item">
+                <span>Рабочие (согл.)</span>
+                <strong>${formatMoney(m.workersAgreed)}</strong>
+              </div>
+              <div class="mini-stat-item">
+                <span>Расходы</span>
+                <strong class="text-danger">${formatMoney(m.projectExpenses)}</strong>
+              </div>
+              <div class="mini-stat-item">
+                <span>Ожидаемый заработок</span>
+                <strong class="${m.expectedEarnings >= 0 ? 'text-accent' : 'text-danger'}">${formatMoney(m.expectedEarnings)}</strong>
+              </div>
+              <div class="mini-stat-item" style="grid-column: span 2;">
+                <span>Фактический остаток денег</span>
+                <strong class="${m.actualBalance >= 0 ? 'text-success' : 'text-danger'}">${formatMoney(m.actualBalance)}</strong>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. PROJECTS & INNER TABS (WORKERS / PAYMENTS / EXPENSES)
+    // =========================================================================
+    function renderStatusBadge(status) {
+      if (status === 'В работе') return `<span class="badge badge-active">В работе</span>`;
+      if (status === 'Приостановлен') return `<span class="badge badge-paused">Приостановлен</span>`;
+      if (status === 'Завершён') return `<span class="badge badge-done">Завершён</span>`;
+      return `<span class="badge badge-neutral">${escapeHtml(status || 'Без статуса')}</span>`;
+    }
+
+    function toggleProjectPanel(projectId, defaultTab = 'workers') {
+      if (state.ui.expandedProjects.has(projectId)) {
+        state.ui.expandedProjects.delete(projectId);
+      } else {
+        state.ui.expandedProjects.add(projectId);
+        if (!state.ui.projectInnerTabs[projectId]) {
+          state.ui.projectInnerTabs[projectId] = defaultTab;
+        }
+      }
+      renderProjects();
+    }
+
+    function setProjectInnerTab(projectId, tabName) {
+      state.ui.expandedProjects.add(projectId);
+      state.ui.projectInnerTabs[projectId] = tabName;
+      renderProjects();
+    }
+
+    function togglePaymentHistoryPanel(pwId) {
+      if (state.ui.expandedPaymentHistories.has(pwId)) {
+        state.ui.expandedPaymentHistories.delete(pwId);
+      } else {
+        state.ui.expandedPaymentHistories.add(pwId);
+      }
+      renderProjects();
+    }
+
+    function updateHistoryDateFilter(pwId, field, value) {
+      if (!state.ui.paymentHistoryDateFilters[pwId]) {
+        state.ui.paymentHistoryDateFilters[pwId] = { from: '', to: '' };
+      }
+      state.ui.paymentHistoryDateFilters[pwId][field] = value;
+      renderProjects();
+    }
+
+    function renderProjects() {
+      const search = (document.getElementById('project-search')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('project-status-filter')?.value || 'all';
+      const container = document.getElementById('projects-list');
+
+      const filtered = getSortedProjects().filter(p => {
+        if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+        if (search) {
+          const hay = `${p.name || ''} ${p.address || ''} ${p.client_name || ''} ${p.client_phone || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">Объекты не найдены. Нажмите «+ Новый объект», чтобы добавить проект.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(proj => {
+        const m = getProjectMetrics(proj);
+        const isExpanded = state.ui.expandedProjects.has(proj.id);
+        const activeTab = state.ui.projectInnerTabs[proj.id] || 'workers';
+
+        const activeAssignments = state.projectWorkers.filter(pw => pw.project_id === proj.id && !pw.is_archived);
+        const archivedAssignments = state.projectWorkers.filter(pw => pw.project_id === proj.id && pw.is_archived);
+        const projCustomerPayments = state.customerPayments.filter(cp => cp.project_id === proj.id);
+        const projExpenses = state.expenses.filter(ex => ex.project_id === proj.id);
+
+        return `
+          <article class="project-card">
+            <div class="project-top">
+              <div>
+                <div class="project-title">${escapeHtml(proj.name)}</div>
+                ${proj.address ? `<div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">📍 ${escapeHtml(proj.address)}</div>` : ''}
+              </div>
+              ${renderStatusBadge(proj.status)}
+            </div>
+
+            <div class="project-meta">
+              ${proj.client_name ? `<span>👤 ${escapeHtml(proj.client_name)}</span>` : ''}
+              ${proj.client_phone ? renderPhoneActions(proj.client_phone) : ''}
+              ${(proj.start_date || proj.end_date) ? `<span>📅 ${formatDate(proj.start_date)} — ${formatDate(proj.end_date)}</span>` : ''}
+            </div>
+
+            ${proj.notes ? `<div style="font-size: 12px; color: var(--text-secondary); background: var(--bg-input); padding: 8px 10px; border-radius: 6px; margin-bottom: 10px;">${escapeHtml(proj.notes)}</div>` : ''}
+
+            <div class="mini-stats">
+              <div class="mini-stat-item">
+                <span>Договор</span>
+                <strong>${formatMoney(m.contractAmount)}</strong>
+              </div>
+              <div class="mini-stat-item">
+                <span>Получено / Осталось</span>
+                <strong><span class="text-success">${formatMoney(m.received)}</span> / ${formatMoney(m.leftToReceive)}</strong>
+              </div>
+              <div class="mini-stat-item">
+                <span>Рабочие (выпл./согл.)</span>
+                <strong>${formatMoney(m.workersPaid)} / ${formatMoney(m.workersAgreed)}</strong>
+              </div>
+              <div class="mini-stat-item">
+                <span>Расходы объекта</span>
+                <strong class="text-danger">${formatMoney(m.projectExpenses)}</strong>
+              </div>
+              <div class="mini-stat-item">
+                <span>Ожид. заработок</span>
+                <strong class="${m.expectedEarnings >= 0 ? 'text-accent' : 'text-danger'}">${formatMoney(m.expectedEarnings)}</strong>
+              </div>
+              <div class="mini-stat-item">
+                <span>Факт. остаток денег</span>
+                <strong class="${m.actualBalance >= 0 ? 'text-success' : 'text-danger'}">${formatMoney(m.actualBalance)}</strong>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleProjectPanel('${proj.id}', 'workers')">
+                👷 Состав и детали ${isExpanded ? '▲' : '▼'}
+              </button>
+              <button type="button" class="btn btn-success-soft btn-sm" onclick="openCustomerPaymentModal('${proj.id}')">+ Оплата</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openExpenseModal(null, '${proj.id}')">+ Расход</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="openProjectDetailsModal('${proj.id}')">Сводка</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="openProjectModal('${proj.id}')">Изм.</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteProject('${proj.id}')">Удалить</button>
+            </div>
+
+            ${isExpanded ? `
+              <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
+                <div class="inner-tabs">
+                  <button type="button" class="inner-tab-btn ${activeTab === 'workers' ? 'active' : ''}" onclick="setProjectInnerTab('${proj.id}', 'workers')">
+                    Рабочие (${activeAssignments.length})
+                  </button>
+                  <button type="button" class="inner-tab-btn ${activeTab === 'payments' ? 'active' : ''}" onclick="setProjectInnerTab('${proj.id}', 'payments')">
+                    Поступления (${projCustomerPayments.length})
+                  </button>
+                  <button type="button" class="inner-tab-btn ${activeTab === 'expenses' ? 'active' : ''}" onclick="setProjectInnerTab('${proj.id}', 'expenses')">
+                    Расходы (${projExpenses.length})
+                  </button>
+                </div>
+
+                ${activeTab === 'workers' ? `
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+                    <div style="font-weight: 700; font-size: 13px;">Назначенные мастера</div>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openAssignWorkerModal('${proj.id}')">+ Назначить рабочего</button>
+                  </div>
+                  ${activeAssignments.length === 0
+                    ? `<div style="font-size: 12px; color: var(--text-secondary); padding: 10px; background: var(--bg-input); border-radius: 8px;">На этот объект ещё не назначены активные рабочие.</div>`
+                    : activeAssignments.map(pw => renderAssignedWorkerCard(pw, false)).join('')
+                  }
+                  ${archivedAssignments.length > 0 ? `
+                    <div style="margin-top: 12px;">
+                      <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Архивные назначения (${archivedAssignments.length})</div>
+                      ${archivedAssignments.map(pw => renderAssignedWorkerCard(pw, true)).join('')}
+                    </div>
+                  ` : ''}
+                ` : ''}
+
+                ${activeTab === 'payments' ? `
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+                    <div style="font-weight: 700; font-size: 13px;">Оплаты от заказчика (${formatMoney(m.received)})</div>
+                    <button type="button" class="btn btn-success-soft btn-sm" onclick="openCustomerPaymentModal('${proj.id}')">+ Поступление</button>
+                  </div>
+                  ${projCustomerPayments.length === 0
+                    ? `<div style="font-size: 12px; color: var(--text-secondary); padding: 10px; background: var(--bg-input); border-radius: 8px;">Поступлений по этому объекту пока нет.</div>`
+                    : projCustomerPayments.map(cp => `
+                      <div class="payment-row" style="padding: 8px 10px; background: var(--bg-input); border-radius: 8px; margin-bottom: 6px; border: 1px solid var(--border-light);">
+                        <div>
+                          <div style="font-weight: 600; color: var(--text-main);">${formatDate(cp.paid_at)}</div>
+                          ${cp.notes ? `<div style="font-size: 11px; color: var(--text-secondary);">${escapeHtml(cp.notes)}</div>` : ''}
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                          <span style="font-weight: 700; color: var(--success);">+${formatMoney(cp.amount)}</span>
+                          <button type="button" class="btn btn-ghost btn-xs" onclick="openCustomerPaymentModal('${proj.id}', '${cp.id}')">Изм.</button>
+                          <button type="button" class="btn btn-danger btn-xs" onclick="deleteCustomerPayment('${cp.id}')">×</button>
+                        </div>
+                      </div>
+                    `).join('')
+                  }
+                ` : ''}
+
+                ${activeTab === 'expenses' ? `
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+                    <div style="font-weight: 700; font-size: 13px;">Расходы по объекту (${formatMoney(m.projectExpenses)})</div>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openExpenseModal(null, '${proj.id}')">+ Расход</button>
+                  </div>
+                  ${projExpenses.length === 0
+                    ? `<div style="font-size: 12px; color: var(--text-secondary); padding: 10px; background: var(--bg-input); border-radius: 8px;">Расходов по этому объекту пока нет.</div>`
+                    : projExpenses.map(ex => `
+                      <div class="payment-row" style="padding: 8px 10px; background: var(--bg-input); border-radius: 8px; margin-bottom: 6px; border: 1px solid var(--border-light);">
+                        <div>
+                          <div style="font-weight: 600; color: var(--text-main);">${escapeHtml(ex.category || 'Расход')} • <span style="font-weight: 400; color: var(--text-secondary);">${formatDate(ex.spent_at)}</span></div>
+                          ${ex.notes ? `<div style="font-size: 11px; color: var(--text-secondary);">${escapeHtml(ex.notes)}</div>` : ''}
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                          <span style="font-weight: 700; color: var(--danger);">−${formatMoney(ex.amount)}</span>
+                          <button type="button" class="btn btn-ghost btn-xs" onclick="openExpenseModal('${ex.id}')">Изм.</button>
+                          <button type="button" class="btn btn-danger btn-xs" onclick="deleteExpense('${ex.id}')">×</button>
+                        </div>
+                      </div>
+                    `).join('')
+                  }
+                ` : ''}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderAssignedWorkerCard(pw, isArchived) {
+      const worker = state.workers.find(w => w.id === pw.worker_id);
+      const workerName = worker ? worker.full_name : 'Неизвестный рабочий';
+      const workerSpec = worker && worker.specialty ? worker.specialty : 'Специальность не указана';
+
+      const agreed = Number(pw.agreed_amount) || 0;
+      const paid = getAssignmentPaidTotal(pw.id);
+      const remaining = Math.max(0, agreed - paid);
+      const pct = agreed > 0 ? Math.min(100, Math.round((paid / agreed) * 100)) : 0;
+
+      const histOpen = state.ui.expandedPaymentHistories.has(pw.id);
+      const dateFilter = state.ui.paymentHistoryDateFilters[pw.id] || { from: '', to: '' };
+
+      const allPayments = state.workerPayments.filter(wp => wp.project_worker_id === pw.id);
+      const filteredPayments = allPayments.filter(wp => isDateInRange(wp.paid_at, dateFilter.from, dateFilter.to));
+
+      return `
+        <div class="assigned-worker-box" style="${isArchived ? 'opacity: 0.78;' : ''}">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+            <div>
+              <div style="font-weight: 700; font-size: 14px;">
+                ${escapeHtml(workerName)}
+                ${isArchived ? '<span class="badge badge-neutral" style="margin-left: 6px;">В архиве</span>' : ''}
+              </div>
+              <div style="font-size: 12px; color: var(--text-secondary);">${escapeHtml(workerSpec)}</div>
+            </div>
+            <div style="text-align: right; font-size: 12px;">
+              <div style="color: var(--text-secondary);">Согласовано</div>
+              <div style="font-weight: 700; font-size: 14px;">${formatMoney(agreed)}</div>
+            </div>
+          </div>
+
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill ${remaining === 0 && agreed > 0 ? 'full' : ''}" style="width: ${pct}%;"></div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px;">
+            <span>Выплачено: <strong class="text-success">${formatMoney(paid)}</strong></span>
+            <span>Остаток: <strong class="${remaining > 0 ? 'text-accent' : 'text-secondary'}">${formatMoney(remaining)}</strong></span>
+          </div>
+
+          ${pw.notes ? `<div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">📝 ${escapeHtml(pw.notes)}</div>` : ''}
+
+          <div class="card-actions">
+            ${!isArchived ? `
+              <button type="button" class="btn btn-primary btn-sm" ${remaining <= 0 ? 'disabled title="Вся согласованная сумма уже выплачена"' : ''} onclick="openWorkerPaymentModal('${pw.id}')">
+                + Выплата
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openEditAssignmentModal('${pw.id}')">
+                Изм. сумму
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="archiveAssignment('${pw.id}')">
+                В архив
+              </button>
+            ` : ''}
+            <button type="button" class="btn btn-secondary btn-sm" onclick="togglePaymentHistoryPanel('${pw.id}')">
+              История выплат (${allPayments.length}) ${histOpen ? '▲' : '▼'}
+            </button>
+          </div>
+
+          ${histOpen ? `
+            <div class="history-panel">
+              <div style="font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Фильтр истории выплат по дате:</div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-bottom: 8px;">
+                <input type="date" class="form-control" style="min-height: 32px; padding: 4px 8px; font-size: 12px;" value="${escapeHtml(dateFilter.from)}" onchange="updateHistoryDateFilter('${pw.id}', 'from', this.value)" />
+                <input type="date" class="form-control" style="min-height: 32px; padding: 4px 8px; font-size: 12px;" value="${escapeHtml(dateFilter.to)}" onchange="updateHistoryDateFilter('${pw.id}', 'to', this.value)" />
+                <button type="button" class="btn btn-ghost btn-sm" onclick="state.ui.paymentHistoryDateFilters['${pw.id}']={from:'',to:''};renderProjects();">Сброс</button>
+              </div>
+              ${filteredPayments.length === 0
+                ? `<div style="font-size: 12px; color: var(--text-muted); padding: 6px 0;">Выплат за выбранный период нет.</div>`
+                : filteredPayments.map(wp => `
+                  <div class="payment-row">
+                    <div>
+                      <div style="font-weight: 600;">${formatDate(wp.paid_at)}</div>
+                      ${wp.notes ? `<div style="color: var(--text-secondary); font-size: 11px;">${escapeHtml(wp.notes)}</div>` : ''}
+                    </div>
+                    <div style="font-weight: 700; color: var(--success);">${formatMoney(wp.amount)}</div>
+                  </div>
+                `).join('')
+              }
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // Project CRUD Modals & Handlers
+    function openProjectModal(projectId = null) {
+      const proj = projectId ? state.projects.find(p => p.id === projectId) : null;
+      const isEdit = Boolean(proj);
+
+      openModal(isEdit ? 'Редактировать объект' : 'Новый объект', `
+        <form onsubmit="saveProject(event, '${projectId || ''}')">
+          <div class="form-group">
+            <label class="form-label">Название объекта *</label>
+            <input type="text" id="proj-name" class="form-control" required value="${escapeHtml(proj?.name || '')}" placeholder="Например: ЖК Скандинавия, кв. 42" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Адрес</label>
+            <input type="text" id="proj-address" class="form-control" value="${escapeHtml(proj?.address || '')}" placeholder="Улица, дом, квартира" />
+          </div>
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label class="form-label">Имя заказчика</label>
+              <input type="text" id="proj-client-name" class="form-control" value="${escapeHtml(proj?.client_name || '')}" placeholder="Александр" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Телефон заказчика</label>
+              <input type="tel" id="proj-client-phone" class="form-control" value="${escapeHtml(proj?.client_phone || '')}" placeholder="+7 (999) 000-00-00" />
+            </div>
+          </div>
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label class="form-label">Сумма договора (₽) *</label>
+              <input type="number" step="0.01" min="0" id="proj-contract" class="form-control" required value="${proj ? Number(proj.contract_amount) : ''}" placeholder="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Статус</label>
+              <select id="proj-status" class="form-control">
+                <option value="В работе" ${proj?.status === 'В работе' ? 'selected' : ''}>В работе</option>
+                <option value="Приостановлен" ${proj?.status === 'Приостановлен' ? 'selected' : ''}>Приостановлен</option>
+                <option value="Завершён" ${proj?.status === 'Завершён' ? 'selected' : ''}>Завершён</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label class="form-label">Дата начала</label>
+              <input type="date" id="proj-start" class="form-control" value="${escapeHtml(proj?.start_date || '')}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Дата окончания</label>
+              <input type="date" id="proj-end" class="form-control" value="${escapeHtml(proj?.end_date || '')}" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Примечания</label>
+            <textarea id="proj-notes" class="form-control" placeholder="Особенности ремонта, коды домофона...">${escapeHtml(proj?.notes || '')}</textarea>
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+            <button type="submit" class="btn btn-primary" id="save-proj-btn">${isEdit ? 'Сохранить' : 'Создать объект'}</button>
+          </div>
+        </form>
+      `);
+    }
+
+    async function saveProject(e, projectId) {
+      e.preventDefault();
+      const btn = document.getElementById('save-proj-btn');
+      btn.disabled = true;
+
+      const payload = {
+        owner_id: state.user.id,
+        name: document.getElementById('proj-name').value.trim(),
+        address: document.getElementById('proj-address').value.trim() || null,
+        client_name: document.getElementById('proj-client-name').value.trim() || null,
+        client_phone: document.getElementById('proj-client-phone').value.trim() || null,
+        contract_amount: Number(document.getElementById('proj-contract').value) || 0,
+        status: document.getElementById('proj-status').value,
+        start_date: document.getElementById('proj-start').value || null,
+        end_date: document.getElementById('proj-end').value || null,
+        notes: document.getElementById('proj-notes').value.trim() || null
+      };
+
+      try {
+        if (projectId) {
+          const { error } = await sb.from('projects').update(payload).eq('id', projectId).eq('owner_id', state.user.id);
+          if (error) throw error;
+          showToast('Объект обновлён', 'success');
+        } else {
+          const { error } = await sb.from('projects').insert(payload);
+          if (error) throw error;
+          showToast('Объект добавлен', 'success');
+        }
+        closeModal();
+        await refreshAllData(true);
+      } catch (err) {
+        showToast(translateDbError(err), 'error');
+        btn.disabled = false;
+      }
+    }
+
+    function openProjectDetailsModal(projectId) {
+      const proj = state.projects.find(p => p.id === projectId);
+      if (!proj) return;
+      const m = getProjectMetrics(proj);
+
+      openModal(proj.name, `
+        <div style="margin-bottom: 12px;">${renderStatusBadge(proj.status)}</div>
+        <div class="card-elevated" style="margin-bottom: 12px; font-size: 13px; display: grid; gap: 6px;">
+          <div><span class="text-secondary">Адрес:</span> ${escapeHtml(proj.address || '—')}</div>
+          <div><span class="text-secondary">Заказчик:</span> ${escapeHtml(proj.client_name || '—')}</div>
+          <div><span class="text-secondary">Телефон:</span> ${proj.client_phone ? renderPhoneActions(proj.client_phone) : '—'}</div>
+          <div><span class="text-secondary">Сроки:</span> ${formatDate(proj.start_date)} — ${formatDate(proj.end_date)}</div>
+          <div><span class="text-secondary">Примечания:</span> ${escapeHtml(proj.notes || '—')}</div>
+        </div>
+        <div class="mini-stats">
+          <div class="mini-stat-item"><span>Сумма договора</span><strong>${formatMoney(m.contractAmount)}</strong></div>
+          <div class="mini-stat-item"><span>Получено</span><strong class="text-success">${formatMoney(m.received)}</strong></div>
+          <div class="mini-stat-item"><span>Осталось получить</span><strong>${formatMoney(m.leftToReceive)}</strong></div>
+          <div class="mini-stat-item"><span>Согласовано рабочим</span><strong>${formatMoney(m.workersAgreed)}</strong></div>
+          <div class="mini-stat-item"><span>Выплачено рабочим</span><strong>${formatMoney(m.workersPaid)}</strong></div>
+          <div class="mini-stat-item"><span>Расходы объекта</span><strong class="text-danger">${formatMoney(m.projectExpenses)}</strong></div>
+          <div class="mini-stat-item"><span>Ожидаемый заработок</span><strong class="text-accent">${formatMoney(m.expectedEarnings)}</strong></div>
+          <div class="mini-stat-item"><span>Фактический остаток</span><strong class="text-success">${formatMoney(m.actualBalance)}</strong></div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-block" onclick="closeModal()">Закрыть</button>
+      `);
+    }
+
+    async function deleteProject(projectId) {
+      const proj = state.projects.find(p => p.id === projectId);
+      if (!proj) return;
+
+      const hasWorkers = state.projectWorkers.some(pw => pw.project_id === projectId);
+      const hasCustomerPayments = state.customerPayments.some(cp => cp.project_id === projectId);
+      const hasExpenses = state.expenses.some(ex => ex.project_id === projectId);
+
+      if (hasWorkers || hasCustomerPayments || hasExpenses) {
+        const reasons = [];
+        if (hasWorkers) reasons.push('назначенные рабочие / история выплат');
+        if (hasCustomerPayments) reasons.push('поступления от заказчика');
+        if (hasExpenses) reasons.push('привязанные расходы');
+
+        openModal('Удаление ограничено', `
+          <div style="font-size: 13px; color: var(--text-main); margin-bottom: 12px;">
+            Объект <strong>«${escapeHtml(proj.name)}»</strong> нельзя удалить напрямую, так как в базе данных с ним связаны:
+          </div>
+          <ul style="margin-left: 18px; margin-bottom: 14px; color: var(--text-secondary); font-size: 13px;">
+            ${reasons.map(r => `<li>${r}</li>`).join('')}
+          </ul>
+          <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">
+            Чтобы сохранить финансовую историю, переведите объект в статус «Завершён» или «Приостановлен».
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Понятно</button>
+            <button type="button" class="btn btn-primary" onclick="closeModal(); openProjectModal('${projectId}')">Изменить статус</button>
+          </div>
+        `);
+        return;
+      }
+
+      if (!confirm(`Удалить объект «${proj.name}»? Это действие необратимо.`)) return;
+
+      try {
+        const { error } = await sb.from('projects').delete().eq('id', projectId).eq('owner_id', state.user.id);
+        if (error) throw error;
+        showToast('Объект удалён', 'success');
+        await refreshAllData(true);
+      } catch (err) {
+        showToast(translateDbError(err), 'error');
+      }
+    }
+
+    // Assign Worker & Edit Assignment & Worker Payments
+    function openAssignWorkerModal(projectId) {
+      const activeWorkers = state.workers.filter(w => !w.is_archived);
+      if (activeWorkers.length === 0) {
+        showToast('Сначала добавьте активных рабочих в разделе «Рабочие»', 'info');
+        return;
+      }
+
+      openModal('Назначить рабочего на объект', `
+        <form onsubmit="saveWorkerAssignment(event, '${projectId}')">
+          <div class="form-group">
+            <label class="form-label">Рабочий *</label>
+            <select id="assign-worker-id" class="form-control" required>
+              <option value="">Выберите рабочего...</option>
+              ${activeWorkers.map(w => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.full_name)}${w.specialty ? ' — ' + escapeHtml(w.specialty) : ''}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Согласованная сумма оплаты (₽) *</label>
+            <input type="number" step="0.01" min="0" id="assign-agreed-amount" class="form-control" required placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Примечание (этап, объём работ)</label>
+            <textarea id="assign-notes" class="form-control" placeholder="Например: Штукатурка стен по маякам"></textarea>
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+            <button type="submit" class="btn btn-primary" id="assign-submit-btn">Назначить</button>
+          </div>
+        </form>
+      `);
+    }
+
+    async function saveWorkerAssignment(e, projectId) {
+      e.preventDefault();
+      const btn = document.getElementById('assign-submit-btn');
+      btn.disabled = true;
+
+      const payload = {
+        owner_id: state.user.id,
+        project_id: projectId,
+        worker_id: document.getElementById('assign-worker-id').value,
+        agreed_amount: Number(document.getElementById('assign-agreed-amount').value) || 0,
+        notes: document.getElementById('assign-notes').value.trim() || null,
+        is_archived: false
+      };
+
+      try {
+        const { error } = await sb.from('project_workers').insert(payload);
+        if (error) throw error;
+        state.ui.expandedProjects.add(projectId);
+        state.ui.projectInnerTabs[projectId] = 'workers';
+        showToast('Рабочий назначен на объект', 'success');
+        closeModal();
+        await refreshAllData(true);
+      } catch (err) {
+        showToast(translateDbError(err), 'error');
+        btn.disabled = false;
+      }
+    }
+
+    function openEditAssignmentModal(pwId) {
+      const pw = state.projectWorkers.find(x => x.id === pwId);
+      if (!pw) return;
+      const worker = state.workers.find(w => w.id === pw.worker_id);
+      const paid = getAssignmentPaidTotal(pwId);
+
+      openModal('Изменить согласованную сумму', `
+        <form onsubmit="updateWorkerAssignment(event, '${pwId}', ${paid})">
+          <div style="font-size: 13px; margin-bottom: 12px;">
+            Рабочий: <strong>${escapeHtml(worker?.full_name || 'Рабочий')}</strong><br/>
+            Уже выплачено: <strong class="text-success">${formatMoney(paid)}</strong>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Новая согласованная сумма (₽) *</label>
+            <input type="number" step="0.01" min="${paid}" id="edit-assign-amount" class="form-control" required value="${Number(pw.agreed_amount)}" />
+            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Не может быть меньше уже выплаченной суммы (${formatMoney(paid)})</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Примечание</label>
+            <textarea id="edit-assign-notes" class="form-control">${escapeHtml(pw.notes || '')}</textarea>
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+            <button type="submit" class="btn btn-primary" id="edit-assign-btn">Сохранить</button>
+          </div>
+        </form>
+      `);
+    }
+
+    async function updateWorkerAssignment(e, pwId, alreadyPaid) {
+      e.preventDefault();
+      const newAmount = Number(document.getElementById('edit-assign-amount').value);
+      if (newAmount < alreadyPaid) {
+        showToast(`Нельзя уменьшить сумму ниже выплаченной (${formatMoney(alreadyPaid)})`, 'error');
+        return;
+      }
+
+      const btn = document.getElementById('edit-assign-btn');
+      btn.disabled = true;
+
+      try {
+        const { error } = await sb
+          .from('project_workers')
+          .update({
+            agreed_amount: newAmount,
+            notes: document.getElementById('edit-assign-notes').value.trim() || null
+          })
+          .eq('id', pwId)
+          .eq('owner_id', state.user.id);
+
+        if (error) throw error;
+        showToast('Назначение обновлено', 'success');
+        closeModal();
+        await refreshAllData(true);
+      } catch (err) {
+        showToast(translateDbError(err), 'error');
+        btn.disabled = false;
+      }
+    }
+
+    async function archiveAssignment(pwId) {
+      if (!confirm('Перенести назначение в архив? Вся история выплат сохранится.')) return;
+      try {
+        const { error } = await sb
+          .from('project_workers')
+          .update({ is_archived: true })
+          .eq('id', pwId)
+          .eq('owner_id', state.user.id);
+        if (error) throw error;
+        showToast('Назначение перемещено в архив', 'success');
+        await refreshAllData(true);
+      } catch (err) {
+        showToast(translateDbError(err), 'error');
+      }
+    }
+
+    function openWorkerPaymentModal(pwId) {
+      const pw = state.projectWorkers.find(x => x.id === pwId);
+      if (!pw) return;
+      const worker = state.workers.find(w => w.id === pw.worker_id);
+      const proj = state.projects.find(p => p.id === pw.project_id);
+      const agreed = Number(pw.agreed_amount) || 0;
+      const paid = getAssignmentPaidTotal(pwId);
+      const remaining = Math.max(0, agreed - paid);
+
+      if (remaining <= 0) {
+        showToast('Вся согласованная сумма уже выплачена', 'info');
+        return;
+      }
+
+      openModal('Выплата рабочему', `
+        <form onsubmit="saveWorkerPayment(event, '${pwId}', ${remaining})">
+          <div class="card-elevated" style="margin-bottom: 12px; font-size: 12px;">
+            <div>Рабочий: <strong>${escapeHtml(worker?.full_name || '')}</strong></div>
+            ${proj ? `<div>Объект: <strong>${escapeHtml(proj.name)}</strong></div>` : ''}
+            <div>Согласовано: <strong>${formatMoney(agreed)}</strong> | Выплачено: <strong class="text-success">${formatMoney(paid)}</strong></div>
+            <div style="margin-top: 4px; color: var(--accent);">Доступный остаток к выплате: <strong>${formatMoney(remaining)}</strong></div>
+          </div>
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label class="form-label">Сумма выплаты (₽) *</label>
+              <input type="number" step="0.01" min="0.01" max="${remaining}" id="wp-amount" class="form-control" required placeholder="0" />
+              <div class="quick-chips">
+                <button type="button" class="quick-chip" onclick="setInputValue('wp-amount', ${remaining})">Весь остаток (${formatMoney(remaining)})</button>
+                ${remaining >= 10000 ? `<button type="button" class="quick-chip" onclick="setInputValue('wp-amount', 5000)">5 000 ₽</button>` : ''}
+                ${remaining >= 20000 ? `<button type="button" class="quick-chip" onclick="setInputValue('wp-amount', 10000)">10 000 ₽</button>` : ''}
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Дата платежа *</label>
+              <input type="date" id="wp-date" class="form-control" required value="${todayISO()}" />
+              <div class="quick-chips">
+                <button type="button" class="quick-chip" onclick="setInputValue('wp-date', '${todayISO()}')">Сегодня</button>
+                <button type="button" class="quick-chip" onclick="setInputValue('wp-date', '${offsetISO(-1)}')">Вчера</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Примечание</label>
+            <input type="text" id="wp-notes" class="form-control" placeholder="Аванс / Расчёт за этап..." />
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+            <button type="submit" class="btn btn-primary" id="wp-submit-btn">Провести выплату</button>
+          </div>
+        </form>
+      `);
+    }
+
+    async function saveWorkerPayment(e, pwId, maxRemaining) {
+      e.preventDefault();
+      const amount = Number(document.getElementById('wp-amount').value);
+      if (amount <= 0) {
+        showToast('Сумма выплаты должна быть больше нуля', 'error');
+        return;
+      }
+      if (amount > maxRemaining + 0.0001) {
+        showToast(`Сумма превышает остаток к выплате (${formatMoney(maxRemaining)})`, 'error');
+        return;
+      }
+
+      const btn = document.getElementById('wp-submit-btn');
+      btn.disabled = true;
+
+      try {
+        const { error } = await sb.from('worker_payments').insert({
+          owner_id: state.user.id,
+          project_worker_id: pwId,
+          amount: amount,
+          paid_at: document.getElementById('wp-date').value,
+          notes: document.getElementById('wp-notes').value.trim() || null
+        });
+        if (error) throw error;
+        state.ui.expandedPaymentHistories.add(pwId);
+        showToast('Выплата зафиксирована', 'success');
+        closeModal();
+        await refreshAllData(true);
+      } catch (err) {
+        showToast(translateDbError(err), 'error');
+        btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 9. WORKERS DIRECTORY
+    // =========================================================================
+    function setWorkersFilter(filter) {
+      state.ui.workersFilter = filter;
+      document.getElementById('workers-tab-active').classList.toggle('active', filter === 'active');
+      document.getElementById('workers-tab-archived').classList.toggle('active', filter === 'archived');
+      renderWorkers();
+    }
+
+    function renderWorkers() {
+      const container = document.getElementById('workers-list');
+      const search = (document.getElementById('worker-search')?.value || '').trim().toLowerCase();
+      const showArchived = state.ui.workersFilter === 'archived';
+
+      const list = state.workers.filter(w => {
+        if (Boolean(w.is_archived) !== showArchived) return false;
+        if (search) {
+          const hay = `${w.full_name || ''} ${w.specialty || ''} ${w.phone || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">${showArchived ? 'Архив рабочих пуст.' : 'Активных рабочих нет. Нажмите «+ Добавить рабочего».'}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(w => {
+        const assignments = state.projectWorkers.filter(pw => pw.worker_id === w.id);
+        const pwIds = new Set(assignments.map(pw => pw.id));
+        const totalAgreed = assignments.reduce((s, pw) => s + (Number(pw.agreed_amount) || 0), 0);
+        const totalPaid = state.workerPayments
+          .filter(wp => pwIds.has(wp.project_worker_id))
+          .reduce((s, wp) => s + (Number(wp.amount) || 0), 0);
+        const totalDebt = Math.max(0, totalAgreed - totalPaid);
+
+        return `
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px;">
+              <div>
+                <div style="font-weight: 700; font-size: 15px;">${escapeHtml(w.full_name)}</div>
+                <div style="font-size: 12px; color: var(--accent); font-weight: 500;">${escapeHtml(w.specialty || 'Специальность не указана')}</div>
+              </div>
+              ${w.is_archived ? '<span class="badge badge-neutral">Архив</span>' : '<span class="badge badge-active">Активен</span>'}
+            </div>
+
+            <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;">
+              ${w.phone ? renderPhoneActions(w.phone) : '<span>📞 Телефон не указан</span>'}
+            </div>
+
+            <div class="mini-stats" style="margin-bottom: 10px;">
+              <div class="mini-stat-item">
+                <span>Объектов</span>
+                <strong>${assignments.length}</strong>
+              </div>
+              <div class="mini-stat-item">
+                <span>Выплачено / Согл.</span>
+                <strong><span class="text-success">${formatMoney(totalPaid)}</span> / ${formatMoney(totalAgreed)}</strong>
+              </div>
+              <div class="mini-stat-item">
+                <span>Остаток долга</span>
+                <strong class="${totalDebt > 0 ? 'text-accent' : 'text-secondary'}">${formatMoney(totalDebt)}</strong>
+              </div>
+            </div>
+
+            ${w.notes ? `<div style="font-size: 12px; color: var(--text-secondary); background: var(--bg-input); padding: 7px 10px; border-radius: 6px; margin-bottom: 10px;">${escapeHtml(w.notes)}</div>` : ''}
+
+            <div class="card-actions">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openWorkerDetailsModal('${w.id}')">Объекты и выплаты</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openWorkerModal('${w.id}')">Редактировать</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="toggleWorkerArchive('${w.id}', ${!w.is_archived})">
+                ${w.is_archived ? 'Восстановить' : 'В архив'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openWorkerDetailsModal(workerId) {
+      const w = state.workers.find(x => x.id === workerId);
+      if (!w) return;
+      const assignments = state.projectWorkers.filter(pw => pw.worker_id === workerId);
+
+      openModal(w.full_name, `
+        <div style="font-size: 13px; color: var(--accent); margin-bottom: 10px;">${escapeHtml(w.specialty || 'Специальность не указана')}</div>
+        ${w.phone ? `<div style="margin-bottom: 12px;">${renderPhoneActions(w.phone)}</div>` : ''}
+        <div style="font-weight: 700; font-size: 13px; margin-bottom: 8px;">Участие в объектах (${assignments.length}):</div>
+        ${assignments.length === 0
+          ? `<div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">Рабочий пока не назначался на объекты.</div>`
+          : assignments.map(pw => {
+              const proj = state.projects.find(p => p.id === pw.project_id);
+              const agreed = Number(pw.agreed_amount) || 0;
+              const paid = getAssignmentPaidTotal(pw.id);
+              const rem = Math.max(0, agreed - paid);
+              return `
+                <div class="card-elevated" style="margin-bottom: 8px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;">
+                    <strong style="font-size: 13px;">${escapeHtml(proj?.name || 'Объект')}</strong>
+                    ${pw.is_archived ? '<span class="badge badge-neutral">Архив</span>' : ''}
+                  </div>
+                  <div style="font-size: 12px; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center;">
+                    <span>Выплачено: <strong class="text-success">${formatMoney(paid)}</strong> / ${formatMoney(agreed)}</span>
+                    ${rem > 0 && !pw.is_archived
+                      ? `<button type="button" class="btn btn-primary btn-xs" onclick="closeModal(); openWorkerPaymentModal('${pw.id}')">Выплатить ${formatMoney(rem)}</button>`
+                      : `<span class="text-success">Оплачено</span>`
+                    }
+                  </div>
+                </div>
+              `;
+            }).join('')
+        }
+        <button type="button" class="btn btn-secondary btn-block" onclick="closeModal()">Закрыть</button>
+      `);
+    }
+
+    function openWorkerModal(workerId = null) {
+      const w = workerId ? state.workers.find(x => x.id === workerId) : null;
+      const isEdit = Boolean(w);
+
+      openModal(isEdit ? 'Редактировать рабочего' : 'Новый рабочий', `
+        <form onsubmit="saveWorker(event, '${workerId || ''}')">
+          <div class="form-group">
+            <label class="form-label">ФИО *</label>
+            <input type="text" id="w-fullname" class="form-control" required value="${escapeHtml(w?.full_name || '')}" placeholder="Иванов Сергей Петрович" />
+          </div>
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label class="form-label">Специальность</label>
+              <input type="text" id="w-specialty" class="form-control" value="${escapeHtml(w?.specialty || '')}" placeholder="Плиточник, электрик, маляр..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Телефон</label>
+              <input type="tel" id="w-phone" class="form-control" value="${escapeHtml(w?.phone || '')}" placeholder="+7 (999) 000-00-00" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Примечания</label>
+            <textarea id="w-notes" class="form-control" placeholder="Навыки, расценки, инструмент...">${escapeHtml(w?.notes || '')}</textarea>
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+            <button type="submit" class="btn btn-primary" id="save-worker-btn">${isEdit ? 'Сохранить' : 'Добавить'}</button>
+          </div>
+        </form>
+      `);
+    }
+
+    async function saveWorker(e, workerId) {
+      e.preventDefault();
+      const btn = document.getElementById('save-worker-btn');
+      btn.disabled = true;
+
+      const payload = {
+        owner_id: state.user.id,
+        full_name: document.getElementById('w-fullname').value.trim(),
+        specialty: document.getElementById('w-specialty').value.trim() || null,
+        phone: document.getElementById('w-phone').value.trim() || null,
+        notes: document.getElementById('w-notes').value.trim() || null
+      };
+
+      try {
+        if (workerId) {
+          const { error } = await sb.from('workers').update(payload).eq('id', workerId).eq('owner_id', state.user.id);
+          if (error) throw error;
+          showToast('Данные рабочего обновлены', 'success');
+        } else {
+          payload.is_archived = false;
+          const { error } = await sb.from('workers').insert(payload);
+          if (error) throw error;
+          showToast('Рабочий добавлен', 'success');
+        }
+        closeModal();
+        await refreshAllData(true);
+      } catch (err) {
+        showToast(translateDbError(err), 'error');
+        btn.disabled = false;
+      }
+    }
+
+    async function toggleWorkerArchive(workerId, archiveState) {
+      try {
+        const { error } = await sb
+          .from('workers')
+          .update({ is_archived: archiveState })
+          .eq('id', workerId)
+          .eq('owner_id', state.user.id);
+        if (error) throw error;
+        showToast(archiveState ? 'Рабочий перенесён в архив' : 'Рабочий восстановлен', 'success');
+        await refreshAllData(true);
+      } catch (err) {
+        showToast(translateDbError(err), 'error');
+      }
+    }
+
+    // =========================================================================
+    // 10. FINANCE SECTION & CUSTOMER PAYMENTS
+    // =========================================================================
+    function getPresetDates(preset) {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const pad = n => String(n).padStart(2, '0');
+
+      if (preset === 'this_month') {
+        const lastDay = new Date(y, m + 1, 0).getDate();
+        return { from: `${y}-${pad(m + 1)}-01`, to: `${y}-${pad(m + 1)}-${pad(lastDay)}` };
+      }
+      if (preset === 'last_month') {
+        const prev = new Date(y, m - 1, 1);
+        const py = prev.getFullYear();
+        const pm = prev.getMonth();
+        const lastDay = new Date(py, pm + 1, 0).getDate();
+        return { from: `${py}-${pad(pm + 1)}-01`, to: `${py}-${pad(pm + 1)}-${pad(lastDay)}` };
+      }
+      if (preset === 'this_year') {
+        return { from: `${y}-01-01`, to: `${y}-12-31` };
+      }
+      return { from: '', to: '' };
+    }
+
+    function applyFinancePreset() {
+      const preset = document.getElementById('fin-filter-preset').value;
+      if (preset !== 'custom') {
+        const { from, to } = getPresetDates(preset);
+        document.getElementById('fin-date-from').value = from;
+        document.getElementById('fin-date-to').value = to;
+      }
+      renderFinance();
+    }
+
+    function onFinanceCustomDateChange() {
+      document.getElementById('fin-filter-preset').value = 'custom';
+      renderFinance();
+    }
+
+    function renderFinance() {
+      const projFilter = document.getElementById('fin-filter-project')?.value || 'all';
+      const dateFrom = document.getElementById('fin-date-from')?.value || '';
+      const dateTo = document.getElementById('fin-date-to')?.value || '';
+
+      const targetProjects = projFilter === 'all'
+        ? state.projects
+        : state.projects.filter(p => p.id === projFilter);
+      const targetProjectIds = new Set(targetProjects.map(p => p.id));
+
+      const scopedProjects = targetProjects.filter(p => {
+        if (!dateFrom && !dateTo) return true;
+        const refDate = p.start_date || p.created_at;
+        return isDateInRange(refDate, dateFrom, dateTo);
+      });
+
+      const contractsSum = (dateFrom || dateTo ? scopedProjects : targetProjects)
+        .reduce((s, p) => s + (Number(p.contract_amount) || 0), 0);
+
+      const filteredCustomerPayments = state.customerPayments.filter(cp => {
+        if (projFilter !== 'all' && cp.project_id !== projFilter) return false;
+        return isDateInRange(cp.paid_at, dateFrom, dateTo);
+      });
+      const receivedSum = filteredCustomerPayments.reduce((s, cp) => s + (Number(cp.amount) || 0), 0);
+      const leftToReceive = contractsSum - receivedSum;
+
+      const scopedPW = state.projectWorkers.filter(pw => targetProjectIds.has(pw.project_id));
+      const scopedPWIds = new Set(scopedPW.map(pw => pw.id));
+
+      const agreedWorkersSum = scopedPW
+        .filter(pw => !dateFrom && !dateTo ? true : isDateInRange(pw.created_at, dateFrom, dateTo))
+        .reduce((s, pw) => s + (Number(pw.agreed_amount) || 0), 0);
+
+      const paidWorkersSum = state.workerPayments
+        .filter(wp => scopedPWIds.has(wp.project_worker_id) && isDateInRange(wp.paid_at, dateFrom, dateTo))
+        .reduce((s, wp) => s + (Number(wp.amount) || 0), 0);
+
+      const expensesSum = state.expenses
+        .filter(ex => {
+          if (projFilter !== 'all' && ex.project_id !== projFilter) return false;
+          return isDateInRange(ex.spent_at, dateFrom, dateTo);
+        })
+        .reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
+
+      const expectedEarnings = contractsSum - agreedWorkersSum - expensesSum;
+      const actualCashBalance = receivedSum - paidWorkersSum - expensesSum;
+
+      document.getElementById('finance-kpis').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Сумма договоров</div>
+          <div class="kpi-value">${formatMoney(contractsSum)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Получено от заказчиков</div>
+          <div class="kpi-value text-success">${formatMoney(receivedSum)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Остаток к получению</div>
+          <div class="kpi-value">${formatMoney(leftToReceive)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Согласовано рабочим</div>
+          <div class="kpi-value">${formatMoney(agreedWorkersSum)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Выплачено рабочим</div>
+          <div class="kpi-value">${formatMoney(paidWorkersSum)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Общие расходы</div>
+          <div class="kpi-value text-danger">${formatMoney(expensesSum)}</div>
+        </div>
+        <div class="kpi-card highlight">
+          <div class="kpi-label">Ожидаемый заработок</div>
+          <div class="kpi-value ${expectedEarnings >= 0 ? 'text-accent' : 'text-danger'}">${formatMoney(expectedEarnings)}</div>
+        </div>
+        <div class="kpi-card highlight">
+          <div class="kpi-label">Фактический остаток денег</div>
+          <div class="kpi-value ${actualCashBalance >= 0 ? 'text-success' : 'text-danger'}">${formatMoney(actualCashBalance)}</div>
+        </div>
+      `;
+
+      const cpListEl = document.getElementById('customer-payments-list');
+      document.getElementById('customer-payments-summary').textContent =
+        `Найдено поступлений: ${filteredCustomerPayments.length} на сумму ${formatMoney(receivedSum)}`;
+
+      if (filteredCustomerPayments.length === 0) {
+        cpListEl.innerHTML = `<div class="empty-state">Поступлений от заказчиков за выбранный период нет.</div>`;
+        return;
+      }
+
+      cpListEl.innerHTML = filteredCustomerPayments.map(cp => {
+        const proj = state.projects.find(p => p.id === cp.project_id);
+        return `
+          <div class="tx-item">
+            <div class="tx-main">
+              <div class="tx-title">${escapeHtml(proj?.name || 'Объект удалён')}</div>
+              <div class="tx-sub">
+                <span>📅 ${formatDate(cp.paid_at)}</span>
+                ${cp.notes ? `<span>• ${escapeHtml(cp.notes)}</span>` : ''}
+              </div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amount text-success">+${formatMoney(cp.amount)}</div>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="openCustomerPaymentModal('${cp.project_id}', '${cp.id}')">Изм.</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteCustomerPayment('${cp.id}')">Удалить</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCustomerPaymentModal(preselectProjectId = '', paymentId = null) {
+      if (state.projects.length === 0) {
+        showToast('Сначала создайте хотя бы один объект', 'info');
+        return;
+      }
+      const cp = paymentId ? state.customerPayments.find(x => x.id === paymentId) : null;
+      const isEdit = Boolean(cp);
+      const selectedProj = cp ? cp.project_id : preselectProjectId;
+
+      const projObj = selectedProj ? state.projects.find(p => p.id === selectedProj) : null;
+      const projLeft = projObj ? Math.max(0, getProjectMetrics(projObj).leftToReceive) : 0;
+
+      openModal(isEdit ? 'Редактировать поступление' : 'Поступление от заказчика', `
+        <form onsubmit="saveCustomerPayment(event, '${paymentId || ''}')">
+          <div class="form-group">
+            <label class="form-label">Объект *</label>
+            <select id="cp-project-id" class="form-control" required>
+              <option value="">Выберите объект...</option>
+              ${getSortedProjects().map(p => `<option value="${escapeHtml(p.id)}" ${p.id === selectedProj ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label class="form-label">Сумма (₽) *</label>
+              <input type="number" step="0.01" min="0.01" id="cp-amount" class="form-control" required value="${cp ? Number(cp.amount) : ''}" placeholder="0" />
+              ${!isEdit && projLeft > 0 ? `
+                <div class="quick-chips">
+                  <button type="button" class="quick-chip" onclick="setInputValue('cp-amount', ${projLeft})">Остаток по договору (${formatMoney(projLeft)})</button>
+                </div>
+              ` : ''}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Дата платежа *</label>
+              <input type="date" id="cp-date" class="form-control" required value="${cp ? escapeHtml(String(cp.paid_at).split('T')[0]) : todayISO()}" />
+              <div class="quick-chips">
+                <button type="button" class="quick-chip" onclick="setInputValue('cp-date', '${todayISO()}')">Сегодня</button>
+                <button type="button" class="quick-chip" onclick="setInputValue('cp-date', '${offsetISO(-1)}')">Вчера</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Примечание</label>
+            <input type="text" id="cp-notes" class="form-control" value="${escapeHtml(cp?.notes || '')}" placeholder="Предоплата / Оплата этапа 1..." />
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+            <button type="submit" class="btn btn-primary" id="cp-submit-btn">${isEdit ? 'Сохранить' : 'Добавить'}</button>
+          </div>
+        </form>
+      `);
+    }
+
+    async function saveCustomerPayment(e, paymentId) {
+      e.preventDefault();
+      const btn = document.getElementById('cp-submit-btn');
+      btn.disabled = true;
+
+      const projId = document.getElementById('cp-project-id').value;
+      const payload = {
+        owner_id: state.user.id,
+        project_id: projId,
+        amount: Number(document.getElementById('cp-amount').value),
+        paid_at: document.getElementById('cp-date').value,
+        notes: document.getElementById('cp-notes').value.trim() || null
+      };
+
+      try {
+        if (paymentId) {
+          const { error } = await sb.from('customer_payments').update(payload).eq('id', paymentId).eq('owner_id', state.user.id);
+          if (error) throw error;
+          showToast('Поступление обновлено', 'success');
+        } else {
+          const { error } = await sb.from('customer_payments').insert(payload);
+          if (error) throw error;
+          showToast('Поступление добавлено', 'success');
+        }
+        closeModal();
+        await refreshAllData(true);
+      } catch (err) {
+        showToast(translateDbError(err), 'error');
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteCustomerPayment(paymentId) {
+      if (!confirm('Удалить запись о поступлении от заказчика?')) return;
+      try {
+        const { error } = await sb.from('customer_payments').delete().eq('id', paymentId).eq('owner_id', state.user.id);
+        if (error) throw error;
+        showToast('Поступление удалено', 'success');
+        await refreshAllData(true);
+      } catch (err) {
+        showToast(translateDbError(err), 'error');
+      }
+    }
+
+    // =========================================================================
+    // 11. EXPENSES SECTION
+    // =========================================================================
+    function applyExpensePreset() {
+      const preset = document.getElementById('exp-filter-preset').value;
+      if (preset !== 'custom') {
+        const { from, to } = getPresetDates(preset);
+        document.getElementById('exp-date-from').value = from;
+        document.getElementById('exp-date-to').value = to;
+      }
+      renderExpenses();
+    }
+
+    function onExpenseCustomDateChange() {
+      document.getElementById('exp-filter-preset').value = 'custom';
+      renderExpenses();
+    }
+
+    function renderExpenses() {
+      const projFilter = document.getElementById('exp-filter-project')?.value || 'all';
+      const catFilter = document.getElementById('exp-filter-category')?.value || 'all';
+      const dateFrom = document.getElementById('exp-date-from')?.value || '';
+      const dateTo = document.getElementById('exp-date-to')?.value || '';
+
+      const filtered = state.expenses.filter(ex => {
+        if (projFilter === 'general') {
+          if (ex.project_id !== null && ex.project_id !== '') return false;
+        } else if (projFilter !== 'all') {
+          if (ex.project_id !== projFilter) return false;
+        }
+        if (catFilter !== 'all' && ex.category !== catFilter) return false;
+        return isDateInRange(ex.spent_at, dateFrom, dateTo);
+      });
+
+      const total = filtered.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
+      document.getElementById('expenses-total-value').textContent = formatMoney(total);
+      document.getElementById('expenses-count-label').textContent = `Записей: ${filtered.length}`;
+
+      const listEl = document.getElementById('expenses-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">Расходов по выбранным фильтрам не найдено.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(ex => {
+        const proj = ex.project_id ? state.projects.find(p => p.id === ex.project_id) : null;
+        return `
+          <div class="tx-item">
+            <div class="tx-main">
+              <div class="tx-title">${escapeHtml(ex.category || 'Без категории')}</div>
+              <div class="tx-sub">
+                <span>📅 ${formatDate(ex.spent_at)}</span>
+                <span>• ${proj ? `🏠 ${escapeHtml(proj.name)}` : 'Общий расход'}</span>
+                ${ex.notes ? `<span>• ${escapeHtml(ex.notes)}</span>` : ''}
+              </div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amount text-danger">−${formatMoney(ex.amount)}</div>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="openExpenseModal('${ex.id}')">Изм.</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteExpense('${ex.id}')">Удалить</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openExpenseModal(expenseId = null, preselectProjectId = '') {
+      const ex = expenseId ? state.expenses.find(x => x.id === expenseId) : null;
+      const isEdit = Boolean(ex);
+      const selectedProj = ex ? (ex.project_id || '') : preselectProjectId;
+
+      const catOptions = Array.from(new Set([...EXPENSE_CATEGORIES, ...(ex?.category ? [ex.category] : [])]));
+
+      openModal(isEdit ? 'Редактировать расход' : 'Новый расход', `
+        <form onsubmit="saveExpense(event, '${expenseId || ''}')">
+          <div class="form-group">
+            <label class="form-label">Категория * (выберите или введите свою)</label>
+            <input type="text" list="exp-cat-list" id="exp-category" class="form-control" required value="${escapeHtml(ex?.category || 'Черновые материалы')}" placeholder="Выберите или введите категорию..." />
+            <datalist id="exp-cat-list">
+              ${catOptions.map(c => `<option value="${escapeHtml(c)}"></option>`).join('')}
+            </datalist>
+            <div class="quick-chips">
+              ${EXPENSE_CATEGORIES.slice(0, 5).map(c => `<button type="button" class="quick-chip" onclick="setInputValue('exp-category', '${escapeHtml(c)}')">${escapeHtml(c)}</button>`).join('')}
+            </div>
+          </div>
+          <div class="form-row form-row-2">
+            <div class="form-group">
+              <label class="form-label">Сумма (₽) *</label>
+              <input type="number" step="0.01" min="0.01" id="exp-amount" class="form-control" required value="${ex ? Number(ex.amount) : ''}" placeholder="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Дата расхода *</label>
+              <input type="date" id="exp-date" class="form-control" required value="${ex ? escapeHtml(String(ex.spent_at).split('T')[0]) : todayISO()}" />
+              <div class="quick-chips">
+                <button type="button" class="quick-chip" onclick="setInputValue('exp-date', '${todayISO()}')">Сегодня</button>
+                <button type="button" class="quick-chip" onclick="setInputValue('exp-date', '${offsetISO(-1)}')">Вчера</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Объект (необязательно)</label>
+            <select id="exp-project-id" class="form-control">
+              <option value="">Общий расход (без привязки к объекту)</option>
+              ${getSortedProjects().map(p => `<option value="${escapeHtml(p.id)}" ${selectedProj === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Примечание</label>
+            <textarea id="exp-notes" class="form-control" placeholder="Чек, магазин, наименование материалов...">${escapeHtml(ex?.notes || '')}</textarea>
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+            <button type="submit" class="btn btn-primary" id="exp-submit-btn">${isEdit ? 'Сохранить' : 'Добавить расход'}</button>
+          </div>
+        </form>
+      `);
+    }
+
+    async function saveExpense(e, expenseId) {
+      e.preventDefault();
+      const btn = document.getElementById('exp-submit-btn');
+      btn.disabled = true;
+
+      const projVal = document.getElementById('exp-project-id').value;
+      const payload = {
+        owner_id: state.user.id,
+        category: document.getElementById('exp-category').value.trim(),
+        amount: Number(document.getElementById('exp-amount').value),
+        spent_at: document.getElementById('exp-date').value,
+        project_id: projVal ? projVal : null,
+        notes: document.getElementById('exp-notes').value.trim() || null
+      };
+
+      try {
+        if (expenseId) {
+          const { error } = await sb.from('expenses').update(payload).eq('id', expenseId).eq('owner_id', state.user.id);
+          if (error) throw error;
+          showToast('Расход обновлён', 'success');
+        } else {
+          const { error } = await sb.from('expenses').insert(payload);
+          if (error) throw error;
+          showToast('Расход добавлен', 'success');
+        }
+        closeModal();
+        await refreshAllData(true);
+      } catch (err) {
+        showToast(translateDbError(err), 'error');
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteExpense(expenseId) {
+      if (!confirm('Удалить этот расход?')) return;
+      try {
+        const { error } = await sb.from('expenses').delete().eq('id', expenseId).eq('owner_id', state.user.id);
+        if (error) throw error;
+        showToast('Расход удалён', 'success');
+        await refreshAllData(true);
+      } catch (err) {
+        showToast(translateDbError(err), 'error');
+      }
+    }
+
+    // =========================================================================
+    // 12. STARTUP
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
