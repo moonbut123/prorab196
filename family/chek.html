@@ -476,76 +476,101 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-extrabold">Меню на неделю</h3>
-            <p class="text-xs text-muted">Завтрак, обед, ужин и перекус на 7 дней</p>
+            <p class="text-[11px] text-muted font-medium">Завтрак, обед, ужин и перекус</p>
           </div>
           <button type="button" id="sync-week-to-shop-btn" class="px-3 py-2 rounded-xl sage-btn text-xs font-bold active:scale-95 transition shrink-0">
             🛒 Собрать покупки
           </button>
         </div>
-        <div id="week-missing-summary" class="text-xs font-medium text-muted"></div>
+        <div id="week-missing-summary" class="text-xs leading-relaxed"></div>
       </div>
 
       <div id="planner-days-list" class="space-y-3"></div>
     </main>
 
     <!-- ======================================================= -->
-    <!-- ВКЛАДКА 4: НАСТРОЙКИ СЕМЬИ И ПРОФИЛЕЙ                   -->
+    <!-- ВКЛАДКА 4: СЕМЬЯ, СИНХРОНИЗАЦИЯ И НАСТРОЙКИ             -->
     <!-- ======================================================= -->
     <main id="tab-family" class="hidden scroll-area px-4 pt-3 space-y-3">
-      <div class="ios-card rounded-3xl p-4 space-y-4">
-        <div>
-          <h3 class="text-base font-extrabold">Профили семьи</h3>
-          <p class="text-xs text-muted">Настройте имена и аватарки для каждого кода доступа</p>
-        </div>
-
-        <div class="space-y-3">
-          <div class="p-3.5 rounded-2xl ios-input space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold sage-text">Первый профиль</span>
-              <span id="badge-current-2556" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full sage-soft">Вы сейчас здесь</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <input type="text" id="prof-2556-emoji" maxlength="2" class="w-12 h-11 rounded-xl ios-card text-center text-xl outline-none" value="🧔🏻‍♂️" />
-              <input type="text" id="prof-2556-name" placeholder="Имя" class="flex-1 h-11 rounded-xl ios-card px-3 text-sm font-semibold outline-none" value="Муж" />
+      <div class="ios-card rounded-3xl p-4 space-y-3">
+        <h3 class="text-base font-extrabold">Профили доступа</h3>
+        <div class="space-y-2.5">
+          <div class="p-3 rounded-2xl ios-input flex items-center gap-2.5">
+            <input type="text" id="prof-2556-emoji" maxlength="4" class="w-11 h-11 rounded-xl ios-card text-center text-xl outline-none" />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-muted">Код 1</span>
+                <span id="badge-current-2556" class="hidden px-2 py-0.5 rounded-full sage-soft text-[10px] font-extrabold">Вы сейчас</span>
+              </div>
+              <input type="text" id="prof-2556-name" class="w-full bg-transparent text-sm font-extrabold outline-none mt-0.5" />
             </div>
           </div>
 
-          <div class="p-3.5 rounded-2xl ios-input space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold sage-text">Второй профиль</span>
-              <span id="badge-current-5620" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full sage-soft">Вы сейчас здесь</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <input type="text" id="prof-5620-emoji" maxlength="2" class="w-12 h-11 rounded-xl ios-card text-center text-xl outline-none" value="👩🏻‍🦰" />
-              <input type="text" id="prof-5620-name" placeholder="Имя" class="flex-1 h-11 rounded-xl ios-card px-3 text-sm font-semibold outline-none" value="Жена" />
+          <div class="p-3 rounded-2xl ios-input flex items-center gap-2.5">
+            <input type="text" id="prof-5620-emoji" maxlength="4" class="w-11 h-11 rounded-xl ios-card text-center text-xl outline-none" />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-muted">Код 2</span>
+                <span id="badge-current-5620" class="hidden px-2 py-0.5 rounded-full sage-soft text-[10px] font-extrabold">Вы сейчас</span>
+              </div>
+              <input type="text" id="prof-5620-name" class="w-full bg-transparent text-sm font-extrabold outline-none mt-0.5" />
             </div>
           </div>
         </div>
-
-        <button type="button" id="save-profiles-btn" class="w-full py-3 rounded-2xl sage-btn text-sm font-bold active:scale-98 transition">
-          Сохранить имена и иконки
+        <button type="button" id="save-profiles-btn" class="w-full py-2.5 rounded-2xl sage-btn text-xs font-bold active:scale-98 transition">
+          Сохранить имена и аватарки
         </button>
       </div>
 
-      <div class="ios-card rounded-3xl p-4 space-y-3">
-        <h3 class="text-base font-extrabold">Оформление и отклик</h3>
-        <div class="flex items-center justify-between py-1">
-          <div>
-            <p class="text-sm font-bold">Тёмная лесная тема</p>
-            <p class="text-xs text-muted">Мягкий тёмный режим для вечера</p>
+      <div class="ios-card rounded-3xl p-4 space-y-2.5">
+        <h3 class="text-base font-extrabold">Синхронизация двух iPhone (prorab196.ru)</h3>
+        <p id="cloud-diag-text" class="text-xs text-muted leading-relaxed">
+          Проверяем подключение к общему облаку...
+        </p>
+
+        <div id="custom-firebase-box" class="space-y-2 pt-1">
+          <label class="block text-[11px] font-bold text-muted uppercase tracking-wider">
+            Подключить Firebase (вставьте firebaseConfig прямо из консоли)
+          </label>
+          <textarea id="custom-fb-config-input" rows="3" placeholder='Вставьте объект firebaseConfig = { apiKey: "...", projectId: "..." }' class="w-full ios-input rounded-2xl p-3 text-xs font-mono outline-none resize-none"></textarea>
+          <div class="flex items-center gap-2">
+            <button type="button" id="save-fb-config-btn" class="flex-1 py-2.5 rounded-xl sage-btn text-xs font-bold active:scale-98 transition">
+              Подключить облако ☁️
+            </button>
+            <button type="button" id="clear-fb-config-btn" class="px-3 py-2.5 rounded-xl ios-input text-xs font-bold text-muted active:scale-98 transition">
+              Сброс
+            </button>
           </div>
-          <button type="button" id="settings-dark-btn" class="px-4 py-2 rounded-xl ios-input text-xs font-bold active:scale-95 transition">
-            Переключить
-          </button>
         </div>
-        <div class="flex items-center justify-between py-1 border-t" style="border-color: var(--border-subtle);">
-          <div>
-            <p class="text-sm font-bold">Звуковые клики iOS</p>
-            <p class="text-xs text-muted">Мягкий отклик при нажатии кнопок</p>
+
+        <div class="pt-2 border-t space-y-2" style="border-color: var(--border-subtle);">
+          <p class="text-[11px] font-bold text-muted uppercase tracking-wider">Передать настройки и список жене в 1 клик</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="export-sync-link-btn" class="py-2.5 px-3 rounded-xl sage-soft text-xs font-bold active:scale-98 transition">
+              📤 Отправить жене
+            </button>
+            <button type="button" id="import-sync-code-btn" class="py-2.5 px-3 rounded-xl ios-input text-xs font-bold active:scale-98 transition">
+              📥 Вставить код
+            </button>
           </div>
-          <button type="button" id="settings-sound-btn" class="px-4 py-2 rounded-xl sage-soft text-xs font-bold active:scale-95 transition">
-            Вкл
-          </button>
+          <div id="import-sync-panel" class="hidden space-y-2 pt-1">
+            <textarea id="import-sync-textarea" rows="2" placeholder="Вставьте сюда ссылку или код с другого iPhone..." class="w-full ios-input rounded-xl p-2.5 text-xs outline-none resize-none"></textarea>
+            <button type="button" id="apply-import-sync-btn" class="w-full py-2 rounded-xl sage-btn text-xs font-bold">
+              Применить ✓
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ios-card rounded-3xl p-4 space-y-2.5">
+        <h3 class="text-base font-extrabold">Оформление и звук</h3>
+        <div class="flex items-center justify-between py-1">
+          <span class="text-xs font-bold">Тёмная тема (OLED)</span>
+          <button type="button" id="settings-dark-btn" class="px-3 py-1.5 rounded-xl ios-input text-xs font-bold">Переключить</button>
+        </div>
+        <div class="flex items-center justify-between py-1">
+          <span class="text-xs font-bold">Звуки нажатий iOS</span>
+          <button type="button" id="settings-sound-btn" class="px-3 py-1.5 rounded-xl ios-input text-xs font-bold">Вкл</button>
         </div>
       </div>
 
@@ -1241,6 +1266,10 @@
     }
 
     // Firebase — единый общий ID комнаты для обоих телефонов (Муж и Жена)
+    // Можете вставить сюда свой firebaseConfig перед загрузкой на GitHub (prorab196.ru/family/chek.html),
+    // чтобы облако работало автоматически на всех устройствах без ручной настройки!
+    const DEFAULT_FIREBASE_CONFIG = null;
+
     let db = null;
     let auth = null;
     let fbUser = null;
@@ -1305,26 +1334,79 @@
       localStorage.setItem('fk_week_v4', JSON.stringify(weekPlan));
     }
 
-    function updateSyncBadge(online) {
+    function updateSyncBadge(online, errorReason = '') {
       const badge = document.getElementById('sync-badge');
-      if (!badge) return;
-      if (online) {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold sage-soft shrink-0';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full sage-bg animate-pulse"></span> Синхр.';
-      } else {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold warn-soft shrink-0';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full warn-btn"></span> Локально';
+      const diagEl = document.getElementById('cloud-diag-text');
+      if (badge) {
+        if (online) {
+          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold sage-soft shrink-0';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full sage-bg animate-pulse"></span> Синхр.';
+        } else {
+          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold warn-soft shrink-0';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full warn-btn"></span> Локально';
+        }
       }
+      if (diagEl) {
+        if (online) {
+          diagEl.innerHTML = `<span class="sage-text font-bold">✅ Подключено к общему облаку!</span> Все изменения между кодами <b>2556</b> и <b>5620</b> синхронизируются автоматически в реальном времени.`;
+        } else {
+          diagEl.innerHTML = `<span class="text-[#C86D51] dark:text-[#DC8568] font-bold">⚠️ Сейчас работает локальный режим (только внутри этого iPhone).</span> ${errorReason ? `(${escapeHtml(errorReason)}) ` : ''}Чтобы изменения у жены сразу появлялись у вас, подключите бесплатный Firebase ниже или перешлите актуальный список кнопкой «Отправить список жене».`;
+        }
+      }
+    }
+
+    function getResolvedFirebaseConfig() {
+      if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
+        return DEFAULT_FIREBASE_CONFIG;
+      }
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        } catch (e) {}
+      }
+      const savedCustom = localStorage.getItem('fk_custom_fb_config');
+      if (savedCustom) {
+        try {
+          return JSON.parse(savedCustom);
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function parseLooseFirebaseConfig(rawText) {
+      const text = String(rawText || '').trim();
+      const braceStart = text.indexOf('{');
+      const braceEnd = text.lastIndexOf('}');
+      if (braceStart === -1 || braceEnd === -1 || braceEnd <= braceStart) {
+        throw new Error('Не найден объект { ... }');
+      }
+      let objStr = text.slice(braceStart, braceEnd + 1);
+      // Превращаем JS-объект из консоли Firebase (где ключи без кавычек) в валидный JSON
+      objStr = objStr
+        .replace(/\/\/.*$/gm, '')
+        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+        .replace(/:\s*'([^']*)'/g, ': "$1"')
+        .replace(/,\s*}/g, '}');
+      const parsed = JSON.parse(objStr);
+      if (!parsed.apiKey || !parsed.projectId) {
+        throw new Error('В объекте отсутствуют apiKey или projectId');
+      }
+      return parsed;
     }
 
     async function initCloudSync() {
       loadLocalState();
+      const customInp = document.getElementById('custom-fb-config-input');
+      const savedCustom = localStorage.getItem('fk_custom_fb_config');
+      if (customInp && savedCustom) customInp.value = savedCustom;
+
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          updateSyncBadge(false);
+        const firebaseConfig = getResolvedFirebaseConfig();
+        if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
+          updateSyncBadge(false, 'не задан конфиг облачной базы');
           return;
         }
-        const firebaseConfig = JSON.parse(__firebase_config);
+
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
@@ -1335,14 +1417,17 @@
           await signInAnonymously(auth);
         }
         fbUser = auth.currentUser;
-        if (!fbUser) return;
+        if (!fbUser) {
+          updateSyncBadge(false, 'не удалось авторизоваться');
+          return;
+        }
 
         useCloud = true;
         updateSyncBadge(true);
         subscribeCloudCollections();
       } catch (err) {
         useCloud = false;
-        updateSyncBadge(false);
+        updateSyncBadge(false, err?.message || 'ошибка сети или правил доступа');
       }
     }
 
@@ -1361,7 +1446,8 @@
       const u1 = onSnapshot(prodCol, async (snap) => {
         if (snap.empty && !seededProd) {
           seededProd = true;
-          for (const p of SEED_PRODUCTS) {
+          const initialList = products.length > 0 ? products : SEED_PRODUCTS;
+          for (const p of initialList) {
             const { id, ...data } = p;
             await setDoc(doc(prodCol, id), data);
           }
@@ -1371,12 +1457,13 @@
         products = snap.docs.map(d => normalizeProductItem({ id: d.id, ...d.data() }));
         saveLocalState();
         renderAll();
-      }, () => updateSyncBadge(false));
+      }, (err) => updateSyncBadge(false, err?.message || 'нет доступа к коллекции продуктов'));
 
       const u2 = onSnapshot(recCol, async (snap) => {
         if (snap.empty && !seededRec) {
           seededRec = true;
-          for (const r of SEED_RECIPES) {
+          const initialRecs = recipes.length > 0 ? recipes : SEED_RECIPES;
+          for (const r of initialRecs) {
             const { id, ...data } = r;
             await setDoc(doc(recCol, id), data);
           }
@@ -1386,7 +1473,7 @@
         recipes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         saveLocalState();
         renderAll();
-      }, () => updateSyncBadge(false));
+      }, (err) => updateSyncBadge(false, err?.message || 'нет доступа к коллекции рецептов'));
 
       const u3 = onSnapshot(metaDoc, (snap) => {
         if (snap.exists()) {
@@ -3611,6 +3698,139 @@
       showToast('Стартовый набор восстановлен', 'success');
     });
 
+    // Подключение пользовательского Firebase конфига
+    document.getElementById('save-fb-config-btn').addEventListener('click', () => {
+      const raw = document.getElementById('custom-fb-config-input').value.trim();
+      if (!raw) {
+        showToast('Вставьте конфигурацию firebaseConfig', 'warning');
+        return;
+      }
+      try {
+        const parsed = parseLooseFirebaseConfig(raw);
+        localStorage.setItem('fk_custom_fb_config', JSON.stringify(parsed));
+        showToast('Облако подключено! Перезагружаем...', 'success');
+        setTimeout(() => location.reload(), 650);
+      } catch (e) {
+        showToast('Не удалось распознать firebaseConfig: ' + e.message, 'warning');
+      }
+    });
+
+    document.getElementById('clear-fb-config-btn').addEventListener('click', () => {
+      localStorage.removeItem('fk_custom_fb_config');
+      document.getElementById('custom-fb-config-input').value = '';
+      showToast('Конфиг облака сброшен');
+      setTimeout(() => location.reload(), 600);
+    });
+
+    // Экспорт / импорт состояния и настроек облака в ссылке prorab196.ru/family/chek.html#sync=...
+    function encodeSyncPayload() {
+      const compactProducts = products.map(({ photo, ...rest }) => rest);
+      const fbCfg = getResolvedFirebaseConfig();
+      const data = {
+        p: compactProducts,
+        r: recipes,
+        w: weekPlan,
+        fb: fbCfg || null,
+        t: Date.now()
+      };
+      const jsonStr = JSON.stringify(data);
+      return btoa(unescape(encodeURIComponent(jsonStr)));
+    }
+
+    function applySyncPayload(rawInput) {
+      let token = rawInput.trim();
+      if (token.includes('#sync=')) {
+        token = token.split('#sync=')[1].split('&')[0];
+      }
+      const jsonStr = decodeURIComponent(escape(atob(token)));
+      const data = JSON.parse(jsonStr);
+      let cloudConfigUpdated = false;
+      if (data.fb && data.fb.apiKey && data.fb.projectId) {
+        const prev = localStorage.getItem('fk_custom_fb_config');
+        const next = JSON.stringify(data.fb);
+        if (prev !== next) {
+          localStorage.setItem('fk_custom_fb_config', next);
+          cloudConfigUpdated = true;
+        }
+      }
+      if (Array.isArray(data.p)) products = data.p.map(normalizeProductItem);
+      if (Array.isArray(data.r)) recipes = data.r;
+      if (data.w && typeof data.w === 'object') weekPlan = data.w;
+      saveLocalState();
+      renderAll();
+      return { cloudConfigUpdated };
+    }
+
+    document.getElementById('export-sync-link-btn').addEventListener('click', async () => {
+      try {
+        const code = encodeSyncPayload();
+        const baseUrl = window.location.href.split('#')[0];
+        const shareText = baseUrl.startsWith('http')
+          ? `${baseUrl}#sync=${code}`
+          : `https://prorab196.ru/family/chek.html#sync=${code}`;
+
+        if (navigator.share) {
+          await navigator.share({
+            title: 'Наша Кухня — общий список',
+            text: shareText
+          });
+          return;
+        }
+        const temp = document.createElement('textarea');
+        temp.value = shareText;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        temp.remove();
+        showToast('Ссылка для жены скопирована! Отправьте её в мессенджер 📋', 'success');
+      } catch (e) {
+        showToast('Не удалось сформировать ссылку', 'warning');
+      }
+    });
+
+    document.getElementById('import-sync-code-btn').addEventListener('click', () => {
+      document.getElementById('import-sync-panel').classList.toggle('hidden');
+    });
+
+    document.getElementById('apply-import-sync-btn').addEventListener('click', async () => {
+      const val = document.getElementById('import-sync-textarea').value;
+      if (!val.trim()) return;
+      try {
+        const { cloudConfigUpdated } = applySyncPayload(val);
+        document.getElementById('import-sync-textarea').value = '';
+        document.getElementById('import-sync-panel').classList.add('hidden');
+        if (cloudConfigUpdated) {
+          showToast('Облако подключено! Перезагружаем для синхронизации...', 'success');
+          setTimeout(() => location.reload(), 650);
+          return;
+        }
+        if (useCloud && db && fbUser) {
+          for (const p of products) await saveProduct(p);
+          for (const r of recipes) await saveRecipe(r);
+          await saveSharedMeta();
+        }
+        playClickSound(780);
+        showToast('Список успешно загружен и обновлён! ✅', 'success');
+      } catch (e) {
+        showToast('Не удалось прочитать ссылку или код', 'warning');
+      }
+    });
+
+    function checkHashSyncOnLoad() {
+      if (window.location.hash && window.location.hash.startsWith('#sync=')) {
+        try {
+          const { cloudConfigUpdated } = applySyncPayload(window.location.hash);
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+          if (cloudConfigUpdated) {
+            showToast('Подключаем общее облако семьи... ☁️', 'success');
+            setTimeout(() => location.reload(), 650);
+            return;
+          }
+          setTimeout(() => showToast('Загружен обновлённый список от семьи! ✅', 'success'), 500);
+        } catch (e) {}
+      }
+    }
+
     function renderAll() {
       renderProducts();
       renderRecipes();
@@ -3622,6 +3842,7 @@
     // =========================================================
     window.addEventListener('DOMContentLoaded', async () => {
       syncProfileLabels();
+      checkHashSyncOnLoad();
       await initCloudSync();
 
       const savedCode = sessionStorage.getItem('fk_active_code');
