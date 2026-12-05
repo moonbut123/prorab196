@@ -823,35 +823,47 @@
   <div id="product-photo-modal" class="fixed inset-0 z-50 hidden">
     <div id="photo-modal-backdrop" class="sheet-backdrop fixed inset-0 bg-black/55 backdrop-blur-xs opacity-0"></div>
     <div id="photo-modal-panel" class="modal-sheet-safe sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto rounded-t-[32px] shadow-2xl translate-y-full flex flex-col overflow-hidden">
-      <div class="w-10 h-1.5 rounded-full mx-auto mt-3 mb-2 shrink-0" style="background: var(--border-subtle);"></div>
+      <div id="photo-modal-drag-handle" class="w-full pt-3 pb-2 flex justify-center shrink-0 cursor-grab active:cursor-grabbing touch-none">
+        <div class="w-11 h-1.5 rounded-full" style="background: var(--border-subtle);"></div>
+      </div>
       <div class="px-5 pb-3 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-subtle);">
         <div class="min-w-0">
           <h3 id="photo-modal-title" class="text-base font-extrabold truncate">Фото продукта</h3>
-          <p id="photo-modal-subtitle" class="text-[11px] text-muted font-medium">Визуальная памятка, чтобы не ошибиться в магазине</p>
+          <p id="photo-modal-subtitle" class="text-[11px] text-muted font-medium">До 4 фото • Нажмите на фото для просмотра в полном размере</p>
         </div>
         <button type="button" id="close-photo-modal-btn" class="w-8 h-8 rounded-full ios-input text-muted font-bold shrink-0">✕</button>
       </div>
-      <div class="p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
+      <div id="photo-modal-scroll" class="p-5 space-y-4 overflow-y-auto overscroll-contain flex-1 min-h-0">
         <input type="hidden" id="photo-modal-prod-id" value="" />
-        <div id="photo-preview-box" class="w-full aspect-square max-h-[300px] mx-auto rounded-3xl ios-input border flex flex-col items-center justify-center overflow-hidden relative" style="border-color: var(--border-subtle);">
-          <img id="photo-preview-img" src="" alt="Фото продукта" class="hidden w-full h-full object-cover" />
-          <div id="photo-empty-placeholder" class="text-center p-6 space-y-2">
-            <div class="text-5xl">📸</div>
-            <p class="text-sm font-bold">Фото ещё не прикреплено</p>
-            <p class="text-xs text-muted">Прикрепите фото упаковки или товара — оно появится вместо иконки и будет видно на обоих телефонах</p>
-          </div>
+        <div id="photo-gallery-grid" class="hidden grid-cols-2 gap-2.5"></div>
+        <div id="photo-empty-placeholder" class="w-full py-10 px-6 rounded-3xl ios-input border text-center space-y-2" style="border-color: var(--border-subtle);">
+          <div class="text-5xl">📸</div>
+          <p class="text-sm font-bold">Фото ещё не прикреплены</p>
+          <p class="text-xs text-muted">Добавьте от 1 до 4 фото упаковки или этикетки — они сохранятся в хорошем качестве и будут видны на обоих телефонах</p>
         </div>
 
-        <input type="file" id="product-photo-file-input" accept="image/*" class="hidden" />
+        <input type="file" id="product-photo-file-input" accept="image/*" multiple class="hidden" />
         <div class="flex items-center gap-2">
           <button type="button" id="upload-product-photo-btn" class="flex-1 py-3.5 rounded-2xl sage-btn text-xs font-bold flex items-center justify-center gap-1.5 active:scale-98 transition">
-            <span>📷 Прикрепить / Снять фото</span>
-          </button>
-          <button type="button" id="remove-product-photo-btn" class="hidden px-4 py-3.5 rounded-2xl warn-soft text-xs font-bold active:scale-98 transition">
-            Удалить
+            <span id="upload-photo-btn-label">📷 Добавить фото (до 4 шт.)</span>
           </button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Полноэкранный просмотр фото в полном размере -->
+  <div id="fullscreen-photo-viewer" class="fixed inset-0 z-[70] hidden bg-black/95 flex flex-col">
+    <div class="flex items-center justify-between px-4 pb-3 shrink-0 text-white" style="padding-top: calc(12px + var(--safe-top));">
+      <span id="fs-photo-counter" class="text-xs font-bold opacity-85">Фото 1 из 1</span>
+      <button type="button" id="close-fs-photo-btn" class="w-9 h-9 rounded-full bg-white/15 text-white font-bold flex items-center justify-center active:scale-90 transition">✕</button>
+    </div>
+    <div id="fs-photo-stage" class="flex-1 min-h-0 overflow-auto flex items-center justify-center p-3 touch-pan-x touch-pan-y touch-pinch-zoom">
+      <img id="fs-photo-img" src="" alt="Фото товара" class="max-w-full max-h-full object-contain rounded-xl select-none" />
+    </div>
+    <div id="fs-photo-nav" class="hidden items-center justify-center gap-4 px-4 pt-2 shrink-0 text-white" style="padding-bottom: calc(16px + var(--safe-bottom));">
+      <button type="button" id="fs-prev-photo-btn" class="px-4 py-2 rounded-full bg-white/15 text-xs font-bold active:scale-95 transition">← Пред.</button>
+      <button type="button" id="fs-next-photo-btn" class="px-4 py-2 rounded-full bg-white/15 text-xs font-bold active:scale-95 transition">След. →</button>
     </div>
   </div>
 
@@ -913,7 +925,7 @@
       const openModals = [
         { modalId: 'recipe-modal', scrollSelector: '#recipe-form' },
         { modalId: 'recipe-detail-modal', scrollSelector: '#detail-content' },
-        { modalId: 'product-photo-modal', scrollSelector: '#photo-modal-panel .overflow-y-auto' },
+        { modalId: 'product-photo-modal', scrollSelector: '#photo-modal-scroll' },
         { modalId: 'qty-edit-modal', scrollSelector: '#qty-edit-form' },
         { modalId: 'planner-pick-modal', scrollSelector: '#planner-pick-list' }
       ];
@@ -1143,6 +1155,11 @@
         ? Number(raw.initialHomeAmount)
         : (raw.status === 'home' ? amount : 0);
 
+      let photos = Array.isArray(raw.photos) ? raw.photos.filter(Boolean).slice(0, 4) : [];
+      if (photos.length === 0 && raw.photo) {
+        photos = [raw.photo];
+      }
+
       return {
         ...raw,
         amount: roundNice(amount),
@@ -1150,7 +1167,8 @@
         pieceWeightGrams: Number(raw.pieceWeightGrams) || info?.pieceWeight || 60,
         initialHomeAmount: roundNice(initialHomeAmount),
         lowStock: Boolean(raw.lowStock),
-        photo: raw.photo || null
+        photos,
+        photo: photos[0] || null
       };
     }
 
@@ -1755,13 +1773,15 @@
         const mergedBase = toBaseAmount(existingHome.amount, existingHome.unit) + toBaseAmount(buyItem.amount, buyItem.unit);
         const newAmount = fromBaseAmount(mergedBase, existingHome.unit);
         const newInitial = Math.max(Number(existingHome.initialHomeAmount) || 0, newAmount);
+        const mergedPhotos = (buyItem.photos && buyItem.photos.length) ? buyItem.photos : (existingHome.photos || []);
 
         await saveProduct({
           id: existingHome.id,
           amount: newAmount,
           initialHomeAmount: newInitial,
           lowStock: false,
-          photo: buyItem.photo || existingHome.photo || null,
+          photos: mergedPhotos,
+          photo: mergedPhotos[0] || null,
           addedBy: currentUser?.name || buyItem.addedBy,
           updatedAt: Date.now()
         });
@@ -2138,7 +2158,8 @@
         const isLow = !isBuy && Boolean(item.lowStock);
         const emoji = getProductEmoji(item.name, item.category);
         const qtyLabel = formatStockQuantity(item.amount, item.unit);
-        const hasPhoto = Boolean(item.photo);
+        const itemPhotos = Array.isArray(item.photos) && item.photos.length ? item.photos : (item.photo ? [item.photo] : []);
+        const hasPhoto = itemPhotos.length > 0;
 
         let stockPct = 100;
         if (!isBuy && item.initialHomeAmount > 0) {
@@ -2164,7 +2185,8 @@
               </div>
               ${hasPhoto ? `
                 <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 border shadow-2xs relative" style="border-color: var(--border-subtle);">
-                  <img src="${item.photo}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
+                  <img src="${itemPhotos[0]}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
+                  ${itemPhotos.length > 1 ? `<span class="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/75 text-white text-[9px] font-extrabold leading-tight">+${itemPhotos.length - 1}</span>` : ''}
                 </div>
               ` : `
                 <div class="w-9 h-9 rounded-xl ${isBuy ? 'warn-soft' : isLow ? 'bg-[#E28833]/20' : 'sage-soft'} flex items-center justify-center text-lg shrink-0">
@@ -2198,8 +2220,8 @@
                 ${escapeHtml(formatShortAmount(item.amount, item.unit))}
               </button>
               ${isBuy ? `
-                <button type="button" data-photo-prod="${item.id}" title="${hasPhoto ? 'Посмотреть или изменить фото' : 'Прикрепить фото продукта'}" class="w-8 h-8 rounded-xl flex items-center justify-center text-sm active:scale-90 transition ${hasPhoto ? 'sage-soft opacity-100' : 'opacity-65 hover:opacity-100 ios-input'}">
-                  📷
+                <button type="button" data-photo-prod="${item.id}" title="${hasPhoto ? `Фото (${itemPhotos.length} шт.)` : 'Прикрепить фото продукта'}" class="px-2 h-8 rounded-xl flex items-center justify-center gap-0.5 text-xs font-extrabold active:scale-90 transition ${hasPhoto ? 'sage-soft opacity-100' : 'opacity-65 hover:opacity-100 ios-input'}">
+                  <span>📷</span>${hasPhoto ? `<span>${itemPhotos.length}</span>` : ''}
                 </button>
               ` : `
                 <button type="button" data-flame-prod="${item.id}" title="${isLow ? 'Снять отметку «скоро закончится»' : 'Отметить: скоро закончится'}" class="w-8 h-8 rounded-xl flex items-center justify-center text-sm active:scale-90 transition ${isLow ? 'bg-[#E28833]/25 opacity-100' : 'opacity-45 hover:opacity-100 ios-input'}">
@@ -2468,150 +2490,123 @@
     });
 
     // =========================================================
-    // 11. РЕНДЕР СПИСКА РЕЦЕПТОВ С ОСТАТКАМИ И КБЖУ НА 100 Г
+    // 11. РЕНДЕР РЕЦЕПТОВ И КАРТОЧКИ БЛЮДА (ГОТОВКА И СПИСАНИЕ)
     // =========================================================
     function renderRecipes() {
       const listEl = document.getElementById('recipes-list');
-      const enriched = recipes.map(r => {
-        const check = checkRecipeIngredients(r, true);
+      const readyDot = document.getElementById('nav-ready-dot');
+      if (!listEl) return;
+
+      const enriched = recipes.map(rec => {
+        const check = checkRecipeIngredients(rec, true);
         const kbju = calculateRecipeKBJU(check.all);
-        const hasCustomAmounts = check.all.some(i => i.isModified);
-        return { ...r, check, kbju, hasCustomAmounts };
+        return { rec, check, kbju };
       });
 
-      const readyCount = enriched.filter(r => r.check.isReady).length;
-      const navDot = document.getElementById('nav-ready-dot');
-      navDot.classList.toggle('hidden', readyCount === 0);
+      const readyCount = enriched.filter(x => x.check.isReady).length;
+      if (readyDot) readyDot.classList.toggle('hidden', readyCount === 0);
 
-      const filtered = enriched.filter(r => {
-        if (recipeFilter === 'ready') return r.check.isReady;
-        if (recipeFilter === 'missing') return !r.check.isReady;
-        if (recipeFilter === 'fav') return r.favorite;
+      const filtered = enriched.filter(({ rec, check }) => {
+        if (recipeFilter === 'ready') return check.isReady;
+        if (recipeFilter === 'missing') return !check.isReady;
+        if (recipeFilter === 'fav') return Boolean(rec.favorite);
         return true;
       });
 
-      if (filtered.length === 0) {
+      if (!filtered.length) {
         listEl.innerHTML = `
           <div class="ios-card rounded-3xl p-8 text-center">
             <div class="text-4xl mb-2">📖</div>
             <p class="text-sm font-bold">Рецептов пока нет</p>
-            <p class="text-xs text-muted mt-1">Нажмите «+ Рецепт», чтобы добавить любимое блюдо с КБЖУ</p>
+            <p class="text-xs text-muted mt-1">Нажмите «+ Рецепт» сверху, чтобы добавить блюдо с граммовкой и расчётом КБЖУ</p>
           </div>
         `;
         return;
       }
 
-      listEl.innerHTML = filtered.map(r => {
-        const { isReady, missing, available, all } = r.check;
-        const { kcal100, p100, f100, c100, totalGrams } = r.kbju;
-        const lowStockIngredients = available.filter(a => a.lowStock);
-        const rTags = getRecipeTags(r);
+      listEl.innerHTML = filtered.map(({ rec, check, kbju }) => {
+        const tags = getRecipeTags(rec);
+        const hasLowStock = check.available.some(a => a.lowStock);
+        const missingPreview = check.missing.slice(0, 3).map(m => `${escapeHtml(m.name)} (${formatShortAmount(m.missingAmount, m.missingUnit)})`).join(', ');
 
         return `
-          <div class="ios-card animate-item rounded-3xl p-4 border" style="${isReady ? 'border-color: rgba(78, 122, 91, 0.45);' : 'border-color: rgba(200, 109, 81, 0.45);'}">
-            <div data-open-recipe="${r.id}" class="cursor-pointer">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-12 h-12 rounded-2xl ${isReady ? 'sage-soft' : 'warn-soft'} flex items-center justify-center text-2xl shrink-0">
-                    ${r.emoji || '🍽️'}
-                  </div>
-                  <div class="min-w-0">
-                    <h4 class="text-base font-extrabold truncate">${escapeHtml(r.title)}</h4>
-                    <div class="flex items-center flex-wrap gap-1.5 text-[11px] text-muted font-semibold mt-0.5">
-                      ${rTags.map(t => `<span class="px-2 py-0.5 rounded-md ios-input">${escapeHtml(t)}</span>`).join('')}
-                      ${r.time ? `<span>⏱ ${escapeHtml(r.time)}</span>` : ''}
-                      <span>• ${totalGrams} г</span>
-                      ${r.hasCustomAmounts ? `<span class="px-1.5 py-0.5 rounded-md sage-soft text-[10px] font-bold">⚖️ на весах</span>` : ''}
-                    </div>
-                  </div>
+          <div data-open-recipe="${rec.id}" class="ios-card animate-item rounded-3xl p-4 space-y-3 cursor-pointer active:scale-[0.99] transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl sage-soft flex items-center justify-center text-2xl shrink-0">
+                  ${rec.emoji || '🍽️'}
                 </div>
-
-                <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" data-fav-recipe="${r.id}" class="w-8 h-8 rounded-full ios-input flex items-center justify-center text-sm active:scale-90 transition">
-                    ${r.favorite ? '❤️' : '🤍'}
-                  </button>
-                  <button type="button" data-del-recipe="${r.id}" class="w-8 h-8 rounded-full ios-input text-muted hover:text-[#C86D51] flex items-center justify-center text-xs active:scale-90 transition">
-                    🗑
-                  </button>
+                <div class="min-w-0">
+                  <h4 class="text-base font-extrabold truncate">${escapeHtml(rec.title)}</h4>
+                  <div class="flex items-center flex-wrap gap-1.5 mt-0.5 text-[11px] text-muted font-semibold">
+                    ${rec.time ? `<span>⏱ ${escapeHtml(rec.time)}</span><span>•</span>` : ''}
+                    <span>${escapeHtml(tags.join(', '))}</span>
+                    <span>•</span>
+                    <span>${kbju.totalGrams} г</span>
+                  </div>
                 </div>
               </div>
 
-              <!-- Плашка КБЖУ на 100 г блюда -->
-              <div class="mt-3 p-2.5 rounded-2xl ios-input grid grid-cols-4 gap-1 text-center">
-                <div>
-                  <span class="block text-xs font-extrabold sage-text">${kcal100}</span>
-                  <span class="block text-[9px] text-muted font-bold uppercase">Ккал/100г</span>
-                </div>
-                <div>
-                  <span class="block text-xs font-extrabold">${p100} г</span>
-                  <span class="block text-[9px] text-muted font-bold uppercase">Белки</span>
-                </div>
-                <div>
-                  <span class="block text-xs font-extrabold">${f100} г</span>
-                  <span class="block text-[9px] text-muted font-bold uppercase">Жиры</span>
-                </div>
-                <div>
-                  <span class="block text-xs font-extrabold">${c100} г</span>
-                  <span class="block text-[9px] text-muted font-bold uppercase">Углеводы</span>
-                </div>
-              </div>
-
-              <!-- Статус наличия продуктов -->
-              <div class="mt-3">
-                ${isReady ? `
-                  <div class="px-3 py-2 rounded-2xl sage-soft flex items-center justify-between gap-2 text-xs font-bold">
-                    <span class="flex items-center gap-2"><span>✅</span><span>Все продукты есть дома (${all.length} из ${all.length})</span></span>
-                    ${lowStockIngredients.length > 0 ? `<span class="px-2 py-0.5 rounded-lg flame-soft text-[10px] font-extrabold">🔥 ${lowStockIngredients.length}</span>` : ''}
-                  </div>
-                ` : `
-                  <div class="p-3 rounded-2xl warn-soft space-y-1.5">
-                    <div class="flex items-center gap-1.5 text-xs font-extrabold">
-                      <span>⚠️</span>
-                      <span>Не хватает продуктов (${missing.length}):</span>
-                    </div>
-                    <div class="flex flex-wrap gap-1.5">
-                      ${missing.map(m => `
-                        <span class="px-2 py-0.5 rounded-lg ios-card text-[11px] font-bold text-[#C86D51] dark:text-[#DC8568]">
-                          • ${escapeHtml(m.name)} (${escapeHtml(formatShortAmount(m.missingAmount, m.missingUnit))})
-                        </span>
-                      `).join('')}
-                    </div>
-                  </div>
-                `}
-              </div>
-
-              <!-- Чипсы всех ингредиентов -->
-              <div class="flex flex-wrap gap-1.5 mt-3">
-                ${all.map(ing => {
-                  const isMissing = missing.some(m => normalizeName(m.name) === normalizeName(ing.name));
-                  const availItem = available.find(a => normalizeName(a.name) === normalizeName(ing.name));
-                  const isLow = availItem && availItem.lowStock;
-                  const amtLabel = formatShortAmount(ing.amount, ing.unit);
-                  if (isMissing) {
-                    return `<span class="px-2.5 py-1 rounded-xl text-[11px] font-semibold warn-soft line-through decoration-1">${escapeHtml(ing.name)} · ${amtLabel}</span>`;
-                  }
-                  if (isLow) {
-                    return `<span class="px-2.5 py-1 rounded-xl text-[11px] font-bold flame-soft">🔥 ${escapeHtml(ing.name)} · ${amtLabel}</span>`;
-                  }
-                  return `<span class="px-2.5 py-1 rounded-xl text-[11px] font-semibold sage-soft">✓ ${escapeHtml(ing.name)} · ${amtLabel}</span>`;
-                }).join('')}
-              </div>
+              <button type="button" data-fav-recipe="${rec.id}" class="w-8 h-8 rounded-full ios-input flex items-center justify-center text-sm shrink-0 active:scale-90 transition" aria-label="В избранное">
+                ${rec.favorite ? '❤️' : '🤍'}
+              </button>
             </div>
 
-            ${!isReady ? `
-              <button type="button" data-add-missing="${r.id}" class="mt-3 w-full py-2.5 rounded-2xl warn-btn text-xs font-bold shadow-sm active:scale-98 transition flex items-center justify-center gap-1.5">
-                <span>🛒 Добавить недостающее в покупки</span>
-              </button>
-            ` : ''}
+            <!-- Статус наличия продуктов -->
+            ${check.isReady ? `
+              <div class="px-3 py-2 rounded-2xl sage-soft text-xs font-extrabold flex items-center justify-between gap-2">
+                <span>✅ Все продукты есть дома</span>
+                ${hasLowStock ? `<span class="text-[10px] px-2 py-0.5 rounded-full flame-soft">🔥 Скоро кончатся</span>` : ''}
+              </div>
+            ` : `
+              <div class="px-3 py-2 rounded-2xl warn-soft text-xs font-bold space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span>🛒 Не хватает: ${check.missing.length} поз.</span>
+                  <button type="button" data-quick-buy-rec="${rec.id}" class="px-2.5 py-1 rounded-xl warn-btn text-[10px] font-extrabold active:scale-95 transition">
+                    + В покупки
+                  </button>
+                </div>
+                <p class="text-[11px] opacity-90 truncate">${missingPreview}${check.missing.length > 3 ? '...' : ''}</p>
+              </div>
+            `}
+
+            <!-- Чипы ингредиентов -->
+            <div class="flex flex-wrap gap-1.5">
+              ${check.all.map(ing => {
+                const isMiss = check.missing.some(m => normalizeName(m.name) === normalizeName(ing.name));
+                const availObj = check.available.find(a => normalizeName(a.name) === normalizeName(ing.name));
+                const chipClass = isMiss
+                  ? 'warn-soft'
+                  : availObj?.lowStock
+                    ? 'flame-soft'
+                    : 'sage-soft';
+                return `
+                  <span class="px-2 py-1 rounded-xl text-[11px] font-bold ${chipClass}">
+                    ${escapeHtml(ing.name)} · ${formatShortAmount(ing.amount, ing.unit)}
+                  </span>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- КБЖУ на 100 г готового блюда -->
+            <div class="pt-2 border-t flex items-center justify-between text-[11px] font-bold" style="border-color: var(--border-subtle);">
+              <span class="text-muted">На 100 г блюда:</span>
+              <div class="flex items-center gap-2">
+                <span class="sage-text font-extrabold">${kbju.kcal100} ккал</span>
+                <span class="text-muted">Б ${kbju.p100}</span>
+                <span class="text-muted">Ж ${kbju.f100}</span>
+                <span class="text-muted">У ${kbju.c100}</span>
+              </div>
+            </div>
           </div>
         `;
       }).join('');
 
-      listEl.querySelectorAll('[data-open-recipe]').forEach(el => {
-        el.addEventListener('click', (e) => {
-          if (e.target.closest('button')) return;
+      listEl.querySelectorAll('[data-open-recipe]').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('[data-fav-recipe]') || e.target.closest('[data-quick-buy-rec]')) return;
           playClickSound(640);
-          openRecipeDetail(el.dataset.openRecipe);
+          openRecipeDetail(card.dataset.openRecipe);
         });
       });
 
@@ -2625,50 +2620,38 @@
         });
       });
 
-      listEl.querySelectorAll('[data-del-recipe]').forEach(btn => {
+      listEl.querySelectorAll('[data-quick-buy-rec]').forEach(btn => {
         btn.addEventListener('click', async (e) => {
           e.stopPropagation();
-          playClickSound(360);
-          await removeRecipe(btn.dataset.delRecipe);
-          showToast('Рецепт удалён');
-        });
-      });
-
-      listEl.querySelectorAll('[data-add-missing]').forEach(btn => {
-        btn.addEventListener('click', async (e) => {
-          e.stopPropagation();
-          const rec = recipes.find(r => r.id === btn.dataset.addMissing);
-          if (!rec) return;
-          await addMissingIngredientsToShoppingList(rec);
+          await addMissingRecipeIngredientsToShop(btn.dataset.quickBuyRec);
         });
       });
     }
 
-    async function addMissingIngredientsToShoppingList(recipe) {
-      const { missing } = checkRecipeIngredients(recipe, true);
-      if (!missing.length) return;
-
-      playClickSound(780);
-      haptic(15);
-      let addedCount = 0;
-
+    async function addMissingRecipeIngredientsToShop(recipeId) {
+      const rec = recipes.find(r => r.id === recipeId);
+      if (!rec) return;
+      const { missing } = checkRecipeIngredients(rec, true);
+      if (!missing.length) {
+        showToast('Все продукты уже есть дома! ✅', 'success');
+        return;
+      }
+      playClickSound(760);
+      haptic(14);
       for (const m of missing) {
         const existingBuy = products.find(p => p.status === 'buy' && isSameProduct(p.name, m.name));
-        if (existingBuy) {
-          if (getUnitDimension(existingBuy.unit) === getUnitDimension(m.missingUnit)) {
-            const targetBase = Math.max(
-              toBaseAmount(existingBuy.amount, existingBuy.unit),
-              toBaseAmount(m.missingAmount, m.missingUnit)
-            );
-            await saveProduct({
-              id: existingBuy.id,
-              amount: fromBaseAmount(targetBase, existingBuy.unit),
-              addedBy: currentUser?.name || existingBuy.addedBy,
-              updatedAt: Date.now()
-            });
-            addedCount++;
-          }
-        } else {
+        if (existingBuy && getUnitDimension(existingBuy.unit) === getUnitDimension(m.missingUnit)) {
+          const targetBase = Math.max(
+            toBaseAmount(existingBuy.amount, existingBuy.unit),
+            toBaseAmount(m.missingAmount, m.missingUnit)
+          );
+          await saveProduct({
+            id: existingBuy.id,
+            amount: fromBaseAmount(targetBase, existingBuy.unit),
+            addedBy: currentUser?.name || 'Рецепт',
+            updatedAt: Date.now()
+          });
+        } else if (!existingBuy) {
           await saveProduct({
             name: m.name,
             amount: m.missingAmount,
@@ -2680,57 +2663,58 @@
             addedBy: currentUser?.name || 'Рецепт',
             updatedAt: Date.now()
           });
-          addedCount++;
         }
       }
-      showToast(addedCount > 0 ? `Добавлено в покупки: ${addedCount} поз. 🛒` : 'Всё недостающее уже есть в списке покупок', 'success');
+      showToast(`Добавлено в покупки: ${missing.length} поз. 🛒`, 'success');
     }
 
-    // =========================================================
-    // 12. ДЕТАЛЬНАЯ КАРТОЧКА РЕЦЕПТА (ЖИВОЙ ВВОД РАСХОДА, СПИСАНИЕ И СВАЙП ВНИЗ)
-    // =========================================================
+    // Модалка деталей рецепта (готовка с живым вводом граммовки и списанием остатков)
     const detailModal = document.getElementById('recipe-detail-modal');
     const detailBackdrop = document.getElementById('detail-backdrop');
     const detailPanel = document.getElementById('detail-panel');
-    const detailContentEl = document.getElementById('detail-content');
+    const detailContent = document.getElementById('detail-content');
 
     function closeRecipeDetail() {
-      if (!detailPanel || !detailBackdrop || !detailModal) return;
-      detailPanel.style.transform = '';
-      detailPanel.style.transition = '';
-      detailBackdrop.style.opacity = '';
-      detailBackdrop.classList.add('opacity-0');
-      detailPanel.classList.add('translate-y-full');
-      setTimeout(() => {
-        detailModal.classList.add('hidden');
+      activeDetailRecipeId = null;
+      if (detailPanel) {
         detailPanel.style.transform = '';
-      }, 320);
-      renderRecipes();
+        detailPanel.style.transition = '';
+      }
+      if (detailBackdrop) {
+        detailBackdrop.style.opacity = '';
+        detailBackdrop.classList.add('opacity-0');
+      }
+      if (detailPanel) detailPanel.classList.add('translate-y-full');
+      setTimeout(() => {
+        if (detailModal) detailModal.classList.add('hidden');
+        if (detailPanel) detailPanel.style.transform = '';
+      }, 300);
     }
+
     if (detailBackdrop) detailBackdrop.addEventListener('click', closeRecipeDetail);
 
-    // Свайп сверху вниз для закрытия карточки рецепта
+    // Закрытие карточки рецепта свайпом сверху вниз
     (function setupRecipeDetailSwipeToClose() {
-      if (!detailPanel || !detailModal || !detailContentEl) return;
+      if (!detailPanel || !detailModal || !detailContent) return;
       let startY = 0;
       let currentY = 0;
       let isDragging = false;
       let startedOnHandle = false;
 
-      const onTouchStart = (e) => {
+      detailPanel.addEventListener('touchstart', (e) => {
         if (detailModal.classList.contains('hidden')) return;
-        if (e.target.closest('input, textarea, select, button')) return;
+        if (e.target.closest('button') || e.target.closest('input')) return;
         if (!e.touches || !e.touches[0]) return;
 
         startedOnHandle = Boolean(e.target.closest('#detail-drag-handle'));
-        if (!startedOnHandle && detailContentEl.scrollTop > 4) return;
+        if (!startedOnHandle && detailContent.scrollTop > 4) return;
 
         startY = e.touches[0].clientY;
         currentY = startY;
         isDragging = true;
-      };
+      }, { passive: true });
 
-      const onTouchMove = (e) => {
+      detailPanel.addEventListener('touchmove', (e) => {
         if (!isDragging || !e.touches || !e.touches[0]) return;
         currentY = e.touches[0].clientY;
         const deltaY = currentY - startY;
@@ -2747,17 +2731,16 @@
         if (e.cancelable) e.preventDefault();
         detailPanel.style.transition = 'none';
         detailPanel.style.transform = `translateY(${deltaY}px)`;
-        const fade = Math.max(0.15, 1 - deltaY / 380);
-        detailBackdrop.style.opacity = String(fade);
-      };
+        detailBackdrop.style.opacity = String(Math.max(0.15, 1 - deltaY / 380));
+      }, { passive: false });
 
-      const onTouchEnd = () => {
+      const finishSwipe = () => {
         if (!isDragging) return;
         const deltaY = currentY - startY;
         isDragging = false;
         detailPanel.style.transition = '';
 
-        if (deltaY > 110) {
+        if (deltaY > 105) {
           closeRecipeDetail();
         } else {
           detailPanel.style.transform = '';
@@ -2765,119 +2748,101 @@
         }
       };
 
-      detailPanel.addEventListener('touchstart', onTouchStart, { passive: true });
-      detailPanel.addEventListener('touchmove', onTouchMove, { passive: false });
-      detailPanel.addEventListener('touchend', onTouchEnd);
-      detailPanel.addEventListener('touchcancel', onTouchEnd);
+      detailPanel.addEventListener('touchend', finishSwipe);
+      detailPanel.addEventListener('touchcancel', finishSwipe);
     })();
 
-    function openRecipeDetail(recipeId, resetState = true) {
-      const recipe = recipes.find(r => r.id === recipeId);
-      if (!recipe) return;
-      if (resetState) {
-        activeDetailRecipeId = recipeId;
-        checkedCookingSteps.clear();
+    function openRecipeDetail(recipeId) {
+      const rec = recipes.find(r => r.id === recipeId);
+      if (!rec || !detailModal || !detailContent) return;
+
+      if (activeDetailRecipeId !== recipeId) {
+        checkedCookingSteps = new Set();
       }
+      activeDetailRecipeId = recipeId;
 
-      const check = checkRecipeIngredients(recipe, true);
+      const check = checkRecipeIngredients(rec, true);
       const kbju = calculateRecipeKBJU(check.all);
+      const tags = getRecipeTags(rec);
       const hasAnyModified = check.all.some(i => i.isModified);
-      const steps = Array.isArray(recipe.steps) ? recipe.steps : [];
-      const rTags = getRecipeTags(recipe);
 
-      const content = document.getElementById('detail-content');
-      content.innerHTML = `
+      detailContent.innerHTML = `
         <div class="flex items-start justify-between gap-2">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-12 h-12 rounded-2xl sage-soft flex items-center justify-center text-2xl shrink-0">${recipe.emoji || '🍽️'}</div>
+            <div class="w-12 h-12 rounded-2xl sage-soft flex items-center justify-center text-2xl shrink-0">
+              ${rec.emoji || '🍽️'}
+            </div>
             <div class="min-w-0">
-              <h3 class="text-lg font-extrabold leading-tight truncate">${escapeHtml(recipe.title)}</h3>
+              <h3 class="text-lg font-extrabold leading-tight">${escapeHtml(rec.title)}</h3>
               <p class="text-xs text-muted font-semibold mt-0.5">
-                ${rTags.length ? `${escapeHtml(rTags.join(', '))} • ` : ''}${recipe.time ? `⏱ ${escapeHtml(recipe.time)} • ` : ''}Автор: ${escapeHtml(recipe.createdBy || 'Семья')}
+                ${rec.time ? `⏱ ${escapeHtml(rec.time)} • ` : ''}${escapeHtml(tags.join(', '))}
               </p>
             </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="edit-recipe-btn" class="px-2.5 py-1.5 rounded-xl ios-input text-xs font-bold">Изменить</button>
-            <button type="button" id="close-detail-btn" class="w-8 h-8 rounded-full ios-input text-muted font-bold">✕</button>
-          </div>
+          <button type="button" id="close-detail-btn" class="w-8 h-8 rounded-full ios-input text-muted font-bold shrink-0">✕</button>
         </div>
 
-        <!-- Живой блок КБЖУ (на 100 г и на всё блюдо) -->
+        <!-- Живой расчёт КБЖУ (на 100 г и на всё блюдо) -->
         <div class="p-3.5 rounded-2xl ios-input space-y-2">
           <div class="flex items-center justify-between text-xs font-extrabold">
-            <span class="sage-text">Пищевая ценность (на 100 г)</span>
-            <span id="detail-total-grams" class="text-muted">Общий вес: ${kbju.totalGrams} г</span>
+            <span class="sage-text">КБЖУ на 100 г блюда:</span>
+            <span class="text-muted">Вес блюда: ${kbju.totalGrams} г (${kbju.totalKcal} ккал)</span>
           </div>
-          <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="grid grid-cols-4 gap-1.5 text-center">
             <div class="p-2 rounded-xl ios-card">
-              <div id="detail-kcal-100" class="text-base font-extrabold sage-text">${kbju.kcal100}</div>
-              <div class="text-[10px] text-muted font-bold">ккал</div>
+              <div class="text-sm font-extrabold">${kbju.kcal100}</div>
+              <div class="text-[10px] text-muted font-semibold">ккал</div>
             </div>
             <div class="p-2 rounded-xl ios-card">
-              <div id="detail-p-100" class="text-base font-extrabold">${kbju.p100} г</div>
-              <div class="text-[10px] text-muted font-bold">белки</div>
+              <div class="text-sm font-extrabold">${kbju.p100} г</div>
+              <div class="text-[10px] text-muted font-semibold">белки</div>
             </div>
             <div class="p-2 rounded-xl ios-card">
-              <div id="detail-f-100" class="text-base font-extrabold">${kbju.f100} г</div>
-              <div class="text-[10px] text-muted font-bold">жиры</div>
+              <div class="text-sm font-extrabold">${kbju.f100} г</div>
+              <div class="text-[10px] text-muted font-semibold">жиры</div>
             </div>
             <div class="p-2 rounded-xl ios-card">
-              <div id="detail-c-100" class="text-base font-extrabold">${kbju.c100} г</div>
-              <div class="text-[10px] text-muted font-bold">углев.</div>
+              <div class="text-sm font-extrabold">${kbju.c100} г</div>
+              <div class="text-[10px] text-muted font-semibold">углев.</div>
             </div>
-          </div>
-          <div id="detail-whole-dish-macro" class="text-[11px] text-muted text-center font-semibold pt-0.5">
-            Во всём блюде (${kbju.totalGrams} г): <b>${kbju.totalKcal} ккал</b> • Б ${kbju.totalP} г • Ж ${kbju.totalF} г • У ${kbju.totalC} г
           </div>
         </div>
 
-        <!-- Ингредиенты с вводом фактического расхода и прогнозом остатка дома -->
+        <!-- Список продуктов с вводом фактического расхода во время готовки -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-muted">Ингредиенты и расход во время готовки</h4>
-            <span class="text-[10px] font-bold sage-text">Спишется со склада</span>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-muted">Ингредиенты (фактический расход)</h4>
+            ${hasAnyModified ? `
+              <button type="button" id="reset-cook-amounts-btn" class="text-[11px] font-bold sage-text">↺ Сбросить</button>
+            ` : ''}
           </div>
 
           <div class="space-y-2">
             ${check.all.map((ing, idx) => {
-              const missInfo = check.missing.find(m => normalizeName(m.name) === normalizeName(ing.name));
-              const availInfo = check.available.find(a => normalizeName(a.name) === normalizeName(ing.name));
-              const isMissing = Boolean(missInfo);
-              const isLow = availInfo && availInfo.lowStock;
-              const gramsEq = Math.round(ing.grams);
+              const missObj = check.missing.find(m => normalizeName(m.name) === normalizeName(ing.name));
+              const availObj = check.available.find(a => normalizeName(a.name) === normalizeName(ing.name));
 
               let statusLine = '';
-              if (isMissing) {
-                if (missInfo.reason === 'insufficient_stock') {
-                  statusLine = `<span class="text-[11px] font-bold text-[#C86D51] dark:text-[#DC8568]">⚠️ Дома ${escapeHtml(missInfo.homeAmountLabel)}, не хватает ${escapeHtml(formatShortAmount(missInfo.missingAmount, missInfo.missingUnit))}</span>`;
-                } else {
-                  statusLine = `<span class="text-[11px] font-bold text-[#C86D51] dark:text-[#DC8568]">🛒 Нет в наличии (нужно докупить)</span>`;
-                }
-              } else if (availInfo) {
-                const afterTxt = availInfo.remainingAfterLabel ? ` → останется ${escapeHtml(availInfo.remainingAfterLabel)}` : '';
-                if (isLow) {
-                  statusLine = `<span class="text-[11px] font-bold text-[#B8651B] dark:text-[#F5A855]">🔥 Дома ${escapeHtml(availInfo.homeAmountLabel)}${afterTxt}</span>`;
-                } else {
-                  statusLine = `<span class="text-[11px] font-bold sage-text">✅ Дома ${escapeHtml(availInfo.homeAmountLabel)}${afterTxt}</span>`;
-                }
+              if (missObj) {
+                statusLine = missObj.reason === 'insufficient_stock'
+                  ? `<span class="text-[11px] font-bold text-[#C86D51] dark:text-[#DC8568]">⚠️ Дома ${escapeHtml(missObj.homeAmountLabel)}, не хватает ${escapeHtml(formatShortAmount(missObj.missingAmount, missObj.missingUnit))}</span>`
+                  : `<span class="text-[11px] font-bold text-[#C86D51] dark:text-[#DC8568]">🛒 Нет дома (нужно ${escapeHtml(formatShortAmount(missObj.missingAmount, missObj.missingUnit))})</span>`;
+              } else if (availObj) {
+                const afterTxt = availObj.remainingAfterLabel ? ` → останется ${escapeHtml(availObj.remainingAfterLabel)}` : '';
+                statusLine = availObj.lowStock
+                  ? `<span class="text-[11px] font-bold text-[#B8651B] dark:text-[#F5A855]">🔥 Дома: ${escapeHtml(availObj.homeAmountLabel)}${afterTxt}</span>`
+                  : `<span class="text-[11px] font-bold sage-text">✅ Дома: ${escapeHtml(availObj.homeAmountLabel)}${afterTxt}</span>`;
               }
 
               return `
-                <div data-detail-ing-row="${idx}" class="p-3 rounded-2xl border flex items-center justify-between gap-2.5 ${isMissing ? 'warn-soft' : isLow ? 'flame-soft' : 'sage-soft'}" style="border-color: transparent;">
+                <div class="p-3 rounded-2xl ios-input flex items-center justify-between gap-2">
                   <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-1.5">
-                      <span class="text-sm font-extrabold truncate">${escapeHtml(ing.name)}</span>
-                      ${ing.isModified ? `<span class="px-1.5 py-0.5 rounded-md ios-card text-[9px] font-extrabold sage-text">изм.</span>` : ''}
-                    </div>
+                    <div class="text-sm font-extrabold truncate">${escapeHtml(ing.name)}</div>
                     <div class="mt-0.5">${statusLine}</div>
-                    <div class="text-[10px] text-muted font-medium mt-0.5">
-                      В рецепте: ${formatShortAmount(ing.baseAmount, ing.unit)}${ing.unit === 'шт' ? ` (~${gramsEq} г)` : ''} • ${ing.kcal100} ккал/100г
-                    </div>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    <input type="number" data-cook-amount-idx="${idx}" min="0" step="any" value="${ing.amount}"
-                           class="w-20 ios-card rounded-xl px-2 py-2 text-sm font-extrabold text-center outline-none focus:ring-2 focus:ring-[#4E7A5B]" />
+                    <input type="number" data-cook-ing-idx="${idx}" step="any" min="0" value="${ing.amount}"
+                           class="w-20 ios-card rounded-xl px-2 py-1.5 text-sm font-extrabold text-center outline-none focus:ring-2 focus:ring-[#4E7A5B]/50" />
                     <span class="text-xs font-extrabold text-muted w-6">${escapeHtml(ing.unit)}</span>
                   </div>
                 </div>
@@ -2885,28 +2850,39 @@
             }).join('')}
           </div>
 
-          <div id="detail-grams-actions" class="${hasAnyModified ? 'flex' : 'hidden'} items-center gap-2 pt-1">
-            <button type="button" id="reset-cook-grams-btn" class="flex-1 py-2 rounded-xl ios-input text-xs font-bold active:scale-95 transition">
-              ↺ Сбросить к рецепту
+          ${hasAnyModified ? `
+            <button type="button" id="save-cook-as-base-btn" class="w-full py-2 rounded-xl ios-input text-xs font-bold sage-text active:scale-98 transition">
+              💾 Сохранить эти граммовки как базовые для рецепта
             </button>
-            <button type="button" id="save-cook-grams-as-base-btn" class="flex-1 py-2 rounded-xl sage-soft text-xs font-bold active:scale-95 transition">
-              💾 Сделать нормой рецепта
-            </button>
-          </div>
+          ` : ''}
         </div>
 
-        ${steps.length ? `
-          <div class="space-y-2">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-muted">Шаги готовки (нажимайте по мере выполнения)</h4>
+        <!-- Действия: докупить недостающее / списать со склада -->
+        <div class="space-y-2">
+          ${!check.isReady ? `
+            <button type="button" id="detail-add-missing-btn" class="w-full py-3 rounded-2xl warn-btn text-xs font-extrabold shadow-sm active:scale-98 transition">
+              🛒 Добавить недостающее в покупки (${check.missing.length} поз.)
+            </button>
+          ` : ''}
+
+          <button type="button" id="detail-cook-deduct-btn" class="w-full py-3.5 rounded-2xl sage-btn text-sm font-extrabold shadow-md active:scale-98 transition">
+            🍳 Приготовили! Списать продукты со склада
+          </button>
+        </div>
+
+        <!-- Пошаговый чеклист приготовления -->
+        ${Array.isArray(rec.steps) && rec.steps.length > 0 ? `
+          <div class="space-y-2 pt-1">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-muted">Приготовление</h4>
             <div class="space-y-2">
-              ${steps.map((step, i) => {
-                const done = checkedCookingSteps.has(i);
+              ${rec.steps.map((step, sIdx) => {
+                const done = checkedCookingSteps.has(sIdx);
                 return `
-                  <button type="button" data-cook-step="${i}" class="w-full text-left p-3 rounded-2xl ios-input flex items-start gap-3 transition ${done ? 'opacity-50' : ''}">
-                    <span class="w-6 h-6 rounded-full ${done ? 'sage-btn' : 'ios-card'} text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
-                      ${done ? '✓' : i + 1}
+                  <button type="button" data-toggle-step="${sIdx}" class="w-full p-3 rounded-2xl ios-input flex items-start gap-2.5 text-left transition ${done ? 'opacity-55' : ''}">
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${done ? 'sage-btn' : 'ios-card'}">
+                      ${done ? '✓' : sIdx + 1}
                     </span>
-                    <span class="text-xs font-medium leading-relaxed ${done ? 'line-through' : ''}">${escapeHtml(step)}</span>
+                    <span class="text-xs leading-relaxed font-medium ${done ? 'line-through' : ''}">${escapeHtml(step)}</span>
                   </button>
                 `;
               }).join('')}
@@ -2914,203 +2890,277 @@
           </div>
         ` : ''}
 
-        <div class="pt-1 space-y-2">
-          ${!check.isReady ? `
-            <button type="button" id="detail-add-missing-btn" class="w-full py-3.5 rounded-2xl warn-btn text-xs font-bold shadow-md active:scale-98 transition">
-              🛒 Добавить недостающее в список покупок
-            </button>
-          ` : ''}
-          <button type="button" id="cooked-consume-btn" class="w-full py-3.5 rounded-2xl sage-btn text-xs font-bold shadow-md active:scale-98 transition">
-            🍳 Приготовили! Списать расход со склада
+        <!-- Редактировать или удалить рецепт -->
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t" style="border-color: var(--border-subtle);">
+          <button type="button" id="detail-edit-rec-btn" class="py-2.5 rounded-2xl ios-input text-xs font-bold active:scale-98 transition">
+            ✏️ Изменить рецепт
+          </button>
+          <button type="button" id="detail-del-rec-btn" class="py-2.5 rounded-2xl warn-soft text-xs font-bold active:scale-98 transition">
+            🗑 Удалить
           </button>
         </div>
       `;
 
       document.getElementById('close-detail-btn').addEventListener('click', closeRecipeDetail);
-      document.getElementById('edit-recipe-btn').addEventListener('click', () => {
-        closeRecipeDetail();
-        openRecipeConstructor(recipe);
-      });
 
-      content.querySelectorAll('[data-cook-amount-idx]').forEach(inp => {
-        inp.addEventListener('input', () => {
-          const idx = Number(inp.dataset.cookAmountIdx);
-          const val = Math.max(0, roundNice(Number(inp.value) || 0));
-          if (!cookingAmountsState[recipe.id]) cookingAmountsState[recipe.id] = {};
-          cookingAmountsState[recipe.id][idx] = val;
-          saveCookingAmountsState();
-
-          const liveCheck = checkRecipeIngredients(recipe, true);
-          const liveKbju = calculateRecipeKBJU(liveCheck.all);
-          document.getElementById('detail-total-grams').textContent = `Общий вес: ${liveKbju.totalGrams} г`;
-          document.getElementById('detail-kcal-100').textContent = liveKbju.kcal100;
-          document.getElementById('detail-p-100').textContent = `${liveKbju.p100} г`;
-          document.getElementById('detail-f-100').textContent = `${liveKbju.f100} г`;
-          document.getElementById('detail-c-100').textContent = `${liveKbju.c100} г`;
-          document.getElementById('detail-whole-dish-macro').innerHTML =
-            `Во всём блюде (${liveKbju.totalGrams} г): <b>${liveKbju.totalKcal} ккал</b> • Б ${liveKbju.totalP} г • Ж ${liveKbju.totalF} г • У ${liveKbju.totalC} г`;
-
-          const anyMod = liveCheck.all.some(item => item.isModified);
-          const actionsEl = document.getElementById('detail-grams-actions');
-          if (actionsEl) {
-            actionsEl.classList.toggle('hidden', !anyMod);
-            actionsEl.classList.toggle('flex', anyMod);
-          }
-        });
-
+      detailContent.querySelectorAll('[data-cook-ing-idx]').forEach(inp => {
         inp.addEventListener('change', () => {
-          openRecipeDetail(recipe.id, false);
+          const idx = Number(inp.dataset.cookIngIdx);
+          const val = Math.max(0, roundNice(Number(inp.value) || 0));
+          if (!cookingAmountsState[rec.id]) cookingAmountsState[rec.id] = {};
+          cookingAmountsState[rec.id][idx] = val;
+          saveCookingAmountsState();
+          openRecipeDetail(rec.id);
+          renderRecipes();
         });
       });
 
-      const resetBtn = document.getElementById('reset-cook-grams-btn');
-      if (resetBtn) {
-        resetBtn.addEventListener('click', () => {
-          playClickSound(500);
-          delete cookingAmountsState[recipe.id];
+      const resetCookBtn = document.getElementById('reset-cook-amounts-btn');
+      if (resetCookBtn) {
+        resetCookBtn.addEventListener('click', () => {
+          delete cookingAmountsState[rec.id];
           saveCookingAmountsState();
-          openRecipeDetail(recipe.id, false);
-          showToast('Количество возвращено к базовому рецепту');
+          playClickSound(540);
+          openRecipeDetail(rec.id);
+          renderRecipes();
         });
       }
 
-      const saveBaseBtn = document.getElementById('save-cook-grams-as-base-btn');
+      const saveBaseBtn = document.getElementById('save-cook-as-base-btn');
       if (saveBaseBtn) {
         saveBaseBtn.addEventListener('click', async () => {
-          const updatedIngredients = getEffectiveIngredients(recipe).map(({ baseAmount, grams, isModified, ...clean }) => clean);
-          delete cookingAmountsState[recipe.id];
+          const updatedIngs = check.all.map(({ baseAmount, grams, isModified, ...clean }) => clean);
+          delete cookingAmountsState[rec.id];
           saveCookingAmountsState();
-          await saveRecipe({ ...recipe, ingredients: updatedIngredients });
-          openRecipeDetail(recipe.id, false);
-          showToast('Новые нормы сохранены в рецепт! 💾', 'success');
+          await saveRecipe({ ...rec, ingredients: updatedIngs });
+          playClickSound(760);
+          openRecipeDetail(rec.id);
+          showToast('Базовые граммовки рецепта обновлены! 💾', 'success');
         });
       }
 
-      content.querySelectorAll('[data-cook-step]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.cookStep);
-          playClickSound(620);
-          if (checkedCookingSteps.has(idx)) checkedCookingSteps.delete(idx);
-          else checkedCookingSteps.add(idx);
-          openRecipeDetail(recipe.id, false);
+      const addMissBtn = document.getElementById('detail-add-missing-btn');
+      if (addMissBtn) {
+        addMissBtn.addEventListener('click', async () => {
+          await addMissingRecipeIngredientsToShop(rec.id);
+          openRecipeDetail(rec.id);
         });
-      });
-
-      const addMissingBtn = document.getElementById('detail-add-missing-btn');
-      if (addMissingBtn) {
-        addMissingBtn.addEventListener('click', () => addMissingIngredientsToShoppingList(recipe));
       }
 
-      // Автоматическое списание со склада при приготовлении
-      document.getElementById('cooked-consume-btn').addEventListener('click', async () => {
-        playClickSound(760);
-        haptic([15, 25, 15]);
-        const effectiveList = getEffectiveIngredients(recipe);
-        let deductedSummary = [];
-        let depletedCount = 0;
-        let lowTriggeredCount = 0;
+      document.getElementById('detail-cook-deduct-btn').addEventListener('click', async () => {
+        playClickSound(840, 0.08);
+        haptic([20, 30, 20]);
+        let deductedCount = 0;
 
-        for (const ing of effectiveList) {
-          if ((Number(ing.amount) || 0) <= 0) continue;
-          const homeItem = products.find(p => p.status === 'home' && isSameProduct(p.name, ing.name));
-          if (!homeItem) continue;
+        for (const ing of check.all) {
+          if (ing.amount <= 0) continue;
+          const homeMatch = products.find(p => p.status === 'home' && isSameProduct(p.name, ing.name));
+          if (!homeMatch) continue;
+          if (getUnitDimension(homeMatch.unit) !== getUnitDimension(ing.unit)) continue;
 
-          if (getUnitDimension(homeItem.unit) === getUnitDimension(ing.unit)) {
-            const currentBase = toBaseAmount(homeItem.amount, homeItem.unit);
-            const usedBase = toBaseAmount(ing.amount, ing.unit);
-            const remainingBase = Math.max(0, currentBase - usedBase);
-            const remainingInUnit = fromBaseAmount(remainingBase, homeItem.unit);
+          const homeBase = toBaseAmount(homeMatch.amount, homeMatch.unit);
+          const usedBase = toBaseAmount(ing.amount, ing.unit);
+          const leftBase = Math.max(0, homeBase - usedBase);
+          const leftInHomeUnit = fromBaseAmount(leftBase, homeMatch.unit);
+          deductedCount++;
 
-            if (remainingBase <= 0.001) {
-              const buyRefillAmount = homeItem.initialHomeAmount > 0 ? homeItem.initialHomeAmount : homeItem.amount;
-              await saveProduct({
-                id: homeItem.id,
-                amount: buyRefillAmount,
-                status: 'buy',
-                lowStock: false,
-                addedBy: currentUser?.name || 'Готовка',
-                updatedAt: Date.now()
-              });
-              depletedCount++;
-              deductedSummary.push(`${homeItem.name}: 0 (в покупки)`);
-            } else {
-              const initBase = toBaseAmount(homeItem.initialHomeAmount || homeItem.amount, homeItem.unit);
-              const ratioLeft = initBase > 0 ? (remainingBase / initBase) : 1;
-              const isPieceLow = homeItem.unit === 'шт' && remainingInUnit <= 2;
-              const isMassVolLow = homeItem.unit !== 'шт' && remainingBase <= 150;
-              const autoLow = Boolean(homeItem.lowStock) || ratioLeft <= 0.25 || isPieceLow || isMassVolLow;
+          if (leftInHomeUnit <= 0) {
+            const refillAmt = homeMatch.initialHomeAmount > 0 ? homeMatch.initialHomeAmount : homeMatch.amount;
+            await saveProduct({
+              id: homeMatch.id,
+              amount: refillAmt,
+              status: 'buy',
+              lowStock: false,
+              addedBy: currentUser?.name || homeMatch.addedBy,
+              updatedAt: Date.now()
+            });
+          } else {
+            const initBase = toBaseAmount(homeMatch.initialHomeAmount || homeMatch.amount, homeMatch.unit);
+            const ratio = initBase > 0 ? leftBase / initBase : 1;
+            const autoLow = ratio <= 0.25 ||
+              (homeMatch.unit === 'шт' && leftInHomeUnit <= 2) ||
+              ((homeMatch.unit === 'г' || homeMatch.unit === 'мл') && leftInHomeUnit <= 150);
 
-              if (autoLow && !homeItem.lowStock) lowTriggeredCount++;
-
-              await saveProduct({
-                id: homeItem.id,
-                amount: remainingInUnit,
-                lowStock: autoLow,
-                updatedAt: Date.now()
-              });
-              deductedSummary.push(`${homeItem.name}: осталось ${formatShortAmount(remainingInUnit, homeItem.unit)}`);
-            }
+            await saveProduct({
+              id: homeMatch.id,
+              amount: leftInHomeUnit,
+              lowStock: homeMatch.lowStock || autoLow,
+              addedBy: currentUser?.name || homeMatch.addedBy,
+              updatedAt: Date.now()
+            });
           }
         }
 
-        delete cookingAmountsState[recipe.id];
-        saveCookingAmountsState();
         closeRecipeDetail();
-
-        if (deductedSummary.length === 0) {
-          showToast('Блюдо отмечено приготовленным (домашних запасов для списания не найдено)', 'info');
-        } else {
-          let msg = `Списано: ${deductedSummary.slice(0, 3).join(', ')}`;
-          if (depletedCount > 0) msg += ` • Закончилось: ${depletedCount} (в покупках)`;
-          else if (lowTriggeredCount > 0) msg += ` • 🔥 Скоро закончится: ${lowTriggeredCount}`;
-          showToast(msg, 'success');
-        }
+        showToast(
+          deductedCount > 0
+            ? `Приятного аппетита! Списано со склада: ${deductedCount} поз. 🍳`
+            : 'Приятного аппетита! 🍽️',
+          'success'
+        );
       });
 
-      if (resetState) {
-        detailPanel.style.transform = '';
-        detailBackdrop.style.opacity = '';
-        detailModal.classList.remove('hidden');
-        requestAnimationFrame(() => {
-          detailBackdrop.classList.remove('opacity-0');
-          detailPanel.classList.remove('translate-y-full');
+      detailContent.querySelectorAll('[data-toggle-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.toggleStep);
+          if (checkedCookingSteps.has(idx)) checkedCookingSteps.delete(idx);
+          else checkedCookingSteps.add(idx);
+          playClickSound(600, 0.02);
+          openRecipeDetail(rec.id);
         });
-      }
+      });
+
+      document.getElementById('detail-edit-rec-btn').addEventListener('click', () => {
+        const target = recipes.find(r => r.id === rec.id);
+        closeRecipeDetail();
+        if (target) openRecipeConstructor(target);
+      });
+
+      document.getElementById('detail-del-rec-btn').addEventListener('click', async () => {
+        const targetId = rec.id;
+        closeRecipeDetail();
+        await removeRecipe(targetId);
+        showToast('Рецепт удалён', 'info');
+      });
+
+      detailPanel.style.transform = '';
+      detailBackdrop.style.opacity = '';
+      detailModal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        detailBackdrop.classList.remove('opacity-0');
+        detailPanel.classList.remove('translate-y-full');
+      });
     }
 
     // =========================================================
-    // 12.1 ФОТО-ПАМЯТКА ПРОДУКТА (ПРИ УДЕРЖАНИИ НА НЕКУПЛЕННЫЙ ТОВАР)
+    // 12.1 ФОТО-ПАМЯТКА ПРОДУКТА (1-4 ФОТО, ПРОСМОТР В ПОЛНЫЙ РАЗМЕР И СВАЙП ВНИЗ)
     // =========================================================
     const photoModal = document.getElementById('product-photo-modal');
     const photoBackdrop = document.getElementById('photo-modal-backdrop');
     const photoPanel = document.getElementById('photo-modal-panel');
+    const photoScrollEl = document.getElementById('photo-modal-scroll');
     const photoFileInput = document.getElementById('product-photo-file-input');
+
+    const fsViewer = document.getElementById('fullscreen-photo-viewer');
+    const fsImg = document.getElementById('fs-photo-img');
+    const fsCounter = document.getElementById('fs-photo-counter');
+    const fsNav = document.getElementById('fs-photo-nav');
+    let activeFsPhotos = [];
+    let activeFsIndex = 0;
+
+    function openFullscreenPhoto(photosArr, index = 0) {
+      if (!photosArr || !photosArr.length) return;
+      activeFsPhotos = photosArr;
+      activeFsIndex = Math.max(0, Math.min(index, photosArr.length - 1));
+      renderFullscreenPhoto();
+      fsViewer.classList.remove('hidden');
+    }
+
+    function renderFullscreenPhoto() {
+      fsImg.src = activeFsPhotos[activeFsIndex];
+      fsCounter.textContent = `Фото ${activeFsIndex + 1} из ${activeFsPhotos.length}`;
+      if (activeFsPhotos.length > 1) {
+        fsNav.classList.remove('hidden');
+        fsNav.classList.add('flex');
+      } else {
+        fsNav.classList.add('hidden');
+        fsNav.classList.remove('flex');
+      }
+    }
+
+    function closeFullscreenPhoto() {
+      fsViewer.classList.add('hidden');
+      fsImg.src = '';
+    }
+
+    document.getElementById('close-fs-photo-btn').addEventListener('click', closeFullscreenPhoto);
+    document.getElementById('fs-prev-photo-btn').addEventListener('click', () => {
+      activeFsIndex = (activeFsIndex - 1 + activeFsPhotos.length) % activeFsPhotos.length;
+      playClickSound(600, 0.02);
+      renderFullscreenPhoto();
+    });
+    document.getElementById('fs-next-photo-btn').addEventListener('click', () => {
+      activeFsIndex = (activeFsIndex + 1) % activeFsPhotos.length;
+      playClickSound(600, 0.02);
+      renderFullscreenPhoto();
+    });
 
     function openProductPhotoModal(productId) {
       const item = products.find(p => p.id === productId);
       if (!item) return;
 
+      const itemPhotos = Array.isArray(item.photos) && item.photos.length ? item.photos : (item.photo ? [item.photo] : []);
       document.getElementById('photo-modal-prod-id').value = item.id;
-      document.getElementById('photo-modal-title').textContent = item.name;
+      document.getElementById('photo-modal-title').textContent = `${item.name} (${itemPhotos.length}/4 фото)`;
       document.getElementById('photo-modal-subtitle').textContent =
-        item.status === 'buy' ? `🛒 Нужно купить: ${formatStockQuantity(item.amount, item.unit)}` : 'Фото-памятка продукта';
+        item.status === 'buy'
+          ? `🛒 Купить: ${formatStockQuantity(item.amount, item.unit)} • Тапните по фото для полного размера`
+          : 'Тапните по фото, чтобы открыть в полном размере';
 
-      const imgEl = document.getElementById('photo-preview-img');
+      const gridEl = document.getElementById('photo-gallery-grid');
       const placeholderEl = document.getElementById('photo-empty-placeholder');
-      const removeBtn = document.getElementById('remove-product-photo-btn');
+      const uploadBtn = document.getElementById('upload-product-photo-btn');
+      const uploadLabel = document.getElementById('upload-photo-btn-label');
 
-      if (item.photo) {
-        imgEl.src = item.photo;
-        imgEl.classList.remove('hidden');
+      if (itemPhotos.length > 0) {
         placeholderEl.classList.add('hidden');
-        removeBtn.classList.remove('hidden');
+        gridEl.classList.remove('hidden');
+        gridEl.classList.add('grid');
+        gridEl.className = itemPhotos.length === 1 ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-2 gap-2.5';
+
+        gridEl.innerHTML = itemPhotos.map((src, idx) => `
+          <div class="relative rounded-2xl overflow-hidden ios-input border group ${itemPhotos.length === 1 ? 'aspect-[4/3] max-h-[290px] mx-auto w-full' : 'aspect-square'}" style="border-color: var(--border-subtle);">
+            <img src="${src}" data-view-photo-idx="${idx}" alt="Фото ${idx + 1}" class="w-full h-full object-cover cursor-zoom-in active:scale-98 transition" />
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/65 text-white text-[10px] font-extrabold pointer-events-none">#${idx + 1}</span>
+            <button type="button" data-del-photo-idx="${idx}" title="Удалить это фото" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 text-white text-xs font-bold flex items-center justify-center active:scale-90 transition">✕</button>
+            <div data-view-photo-idx="${idx}" class="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/65 text-white text-[10px] font-bold cursor-zoom-in">🔍 Увеличить</div>
+          </div>
+        `).join('');
+
+        gridEl.querySelectorAll('[data-view-photo-idx]').forEach(el => {
+          el.addEventListener('click', () => {
+            playClickSound(660, 0.03);
+            openFullscreenPhoto(itemPhotos, Number(el.dataset.viewPhotoIdx));
+          });
+        });
+
+        gridEl.querySelectorAll('[data-del-photo-idx]').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const delIdx = Number(btn.dataset.delPhotoIdx);
+            const nextPhotos = itemPhotos.filter((_, i) => i !== delIdx);
+            await saveProduct({
+              id: item.id,
+              photos: nextPhotos,
+              photo: nextPhotos[0] || null,
+              updatedAt: Date.now()
+            });
+            playClickSound(460);
+            openProductPhotoModal(item.id);
+            showToast('Фото удалено', 'info');
+          });
+        });
       } else {
-        imgEl.src = '';
-        imgEl.classList.add('hidden');
+        gridEl.innerHTML = '';
+        gridEl.classList.add('hidden');
+        gridEl.classList.remove('grid');
         placeholderEl.classList.remove('hidden');
-        removeBtn.classList.add('hidden');
       }
 
+      if (itemPhotos.length >= 4) {
+        uploadBtn.disabled = true;
+        uploadBtn.classList.add('opacity-50');
+        uploadLabel.textContent = 'Максимум 4 фото прикреплено';
+      } else {
+        uploadBtn.disabled = false;
+        uploadBtn.classList.remove('opacity-50');
+        uploadLabel.textContent = itemPhotos.length > 0
+          ? `📷 Добавить ещё фото (${itemPhotos.length}/4)`
+          : '📷 Прикрепить фото (до 4 шт.)';
+      }
+
+      photoPanel.style.transform = '';
+      photoBackdrop.style.opacity = '';
       photoModal.classList.remove('hidden');
       requestAnimationFrame(() => {
         photoBackdrop.classList.remove('opacity-0');
@@ -3119,20 +3169,85 @@
     }
 
     function closeProductPhotoModal() {
+      photoPanel.style.transform = '';
+      photoPanel.style.transition = '';
+      photoBackdrop.style.opacity = '';
       photoBackdrop.classList.add('opacity-0');
       photoPanel.classList.add('translate-y-full');
-      setTimeout(() => photoModal.classList.add('hidden'), 300);
+      setTimeout(() => {
+        photoModal.classList.add('hidden');
+        photoPanel.style.transform = '';
+      }, 300);
     }
 
     photoBackdrop.addEventListener('click', closeProductPhotoModal);
     document.getElementById('close-photo-modal-btn').addEventListener('click', closeProductPhotoModal);
+
+    // Свайп сверху вниз для закрытия окна фотографий товара
+    (function setupPhotoModalSwipeToClose() {
+      if (!photoPanel || !photoModal || !photoScrollEl) return;
+      let startY = 0;
+      let currentY = 0;
+      let isDragging = false;
+      let startedOnHandle = false;
+
+      photoPanel.addEventListener('touchstart', (e) => {
+        if (photoModal.classList.contains('hidden')) return;
+        if (e.target.closest('button')) return;
+        if (!e.touches || !e.touches[0]) return;
+
+        startedOnHandle = Boolean(e.target.closest('#photo-modal-drag-handle'));
+        if (!startedOnHandle && photoScrollEl.scrollTop > 4) return;
+
+        startY = e.touches[0].clientY;
+        currentY = startY;
+        isDragging = true;
+      }, { passive: true });
+
+      photoPanel.addEventListener('touchmove', (e) => {
+        if (!isDragging || !e.touches || !e.touches[0]) return;
+        currentY = e.touches[0].clientY;
+        const deltaY = currentY - startY;
+
+        if (deltaY <= 0) {
+          if (!startedOnHandle) {
+            isDragging = false;
+            photoPanel.style.transform = '';
+            photoPanel.style.transition = '';
+          }
+          return;
+        }
+
+        if (e.cancelable) e.preventDefault();
+        photoPanel.style.transition = 'none';
+        photoPanel.style.transform = `translateY(${deltaY}px)`;
+        photoBackdrop.style.opacity = String(Math.max(0.15, 1 - deltaY / 380));
+      }, { passive: false });
+
+      const finishSwipe = () => {
+        if (!isDragging) return;
+        const deltaY = currentY - startY;
+        isDragging = false;
+        photoPanel.style.transition = '';
+
+        if (deltaY > 105) {
+          closeProductPhotoModal();
+        } else {
+          photoPanel.style.transform = '';
+          photoBackdrop.style.opacity = '';
+        }
+      };
+
+      photoPanel.addEventListener('touchend', finishSwipe);
+      photoPanel.addEventListener('touchcancel', finishSwipe);
+    })();
 
     document.getElementById('upload-product-photo-btn').addEventListener('click', () => {
       photoFileInput.value = '';
       photoFileInput.click();
     });
 
-    function compressImageToDataUrl(file, maxSize = 380, quality = 0.72) {
+    function compressImageToDataUrl(file, maxSize = 1024, quality = 0.85) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
@@ -3163,38 +3278,38 @@
     }
 
     photoFileInput.addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
+      const files = Array.from(e.target.files || []);
       const prodId = document.getElementById('photo-modal-prod-id').value;
-      if (!file || !prodId) return;
+      const item = products.find(p => p.id === prodId);
+      if (!files.length || !item) return;
+
+      const existingPhotos = Array.isArray(item.photos) && item.photos.length ? [...item.photos] : (item.photo ? [item.photo] : []);
+      const slotsLeft = 4 - existingPhotos.length;
+      if (slotsLeft <= 0) {
+        showToast('Можно прикрепить максимум 4 фото', 'warning');
+        return;
+      }
 
       try {
-        const compressedDataUrl = await compressImageToDataUrl(file);
+        const toProcess = files.slice(0, slotsLeft);
+        for (const f of toProcess) {
+          const hdDataUrl = await compressImageToDataUrl(f, 1024, 0.85);
+          existingPhotos.push(hdDataUrl);
+        }
         await saveProduct({
           id: prodId,
-          photo: compressedDataUrl,
+          photos: existingPhotos,
+          photo: existingPhotos[0] || null,
           addedBy: currentUser?.name || 'Семья',
           updatedAt: Date.now()
         });
         playClickSound(760, 0.06);
         haptic(15);
         openProductPhotoModal(prodId);
-        showToast('Фото продукта сохранено! 📷', 'success');
+        showToast(`Добавлено фото (${existingPhotos.length}/4) в высоком качестве! 📷`, 'success');
       } catch (err) {
-        showToast('Не удалось обработать фото', 'warning');
+        showToast('Не удалось обработать фото (возможно, слишком большой размер для облака)', 'warning');
       }
-    });
-
-    document.getElementById('remove-product-photo-btn').addEventListener('click', async () => {
-      const prodId = document.getElementById('photo-modal-prod-id').value;
-      if (!prodId) return;
-      await saveProduct({
-        id: prodId,
-        photo: null,
-        updatedAt: Date.now()
-      });
-      playClickSound(460);
-      openProductPhotoModal(prodId);
-      showToast('Фото удалено', 'info');
     });
 
     // =========================================================
@@ -3906,7 +4021,7 @@
 
     // Экспорт / импорт состояния и настроек облака в ссылке prorab196.ru/family/chek.html#sync=...
     function encodeSyncPayload() {
-      const compactProducts = products.map(({ photo, ...rest }) => rest);
+      const compactProducts = products.map(({ photo, photos, ...rest }) => rest);
       const fbCfg = getResolvedFirebaseConfig();
       const data = {
         p: compactProducts,
