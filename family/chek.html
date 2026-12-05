@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Наша Кухня — Продукты и Рецепты</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 20px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F6F7F9;
+      color: #1C1C1E;
+      overscroll-behavior-y: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Предотвращение авто-зума на iPhone при фокусе на input */
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+
+    /* Стекломорфизм iOS */
+    .ios-glass {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .ios-card {
+      background: #FFFFFF;
+      box-shadow: 0 4px 20px -2px rgba(17, 24, 39, 0.05), 0 1px 3px rgba(17, 24, 39, 0.03);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, opacity 0.25s ease;
+    }
+
+    .ios-card:active {
+      transform: scale(0.985);
+    }
+
+    /* Клавиши PIN-пада */
+    .pin-btn {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease;
+      user-select: none;
+    }
+    .pin-btn:active {
+      transform: scale(0.9);
+      background-color: rgba(249, 115, 22, 0.15);
+    }
+
+    /* Анимация тряски при неверном PIN */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
+    }
+    .animate-shake {
+      animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Плавное появление элементов */
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-item {
+      animation: slideUpFade 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Модальное окно снизу (Bottom Sheet) */
+    .sheet-backdrop {
+      transition: opacity 0.28s ease;
+    }
+    .sheet-panel {
+      transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    /* Скрытие скроллбара для горизонтальных тегов */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-100 selection:text-orange-900">
+
+  <!-- ТОСТ-УВЕДОМЛЕНИЯ (вместо alert) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none w-[92%] max-w-md" style="padding-top: env(safe-area-inset-top, 0px);"></div>
+
+  <!-- ========================================================= -->
+  <!-- ЭКРАН 1: ВХОД ПО PIN-КОДУ (iOS Lock Screen Style)         -->
+  <!-- ========================================================= -->
+  <div id="lock-screen" class="fixed inset-0 z-50 flex flex-col justify-between items-center bg-gradient-to-b from-orange-50/90 via-white to-amber-50/70 px-6 py-10 transition-all duration-500" style="padding-top: max(2.5rem, var(--safe-top)); padding-bottom: max(2rem, var(--safe-bottom));">
+    <!-- Верхний заголовок -->
+    <div class="flex flex-col items-center text-center mt-2">
+      <div class="w-16 h-16 rounded-3xl bg-gradient-to-tr from-orange-500 to-amber-400 shadow-lg shadow-orange-500/25 flex items-center justify-center text-3xl mb-4">
+        🏡
+      </div>
+      <h1 class="text-2xl font-extrabold tracking-tight text-gray-900">Наша Кухня</h1>
+      <p id="pin-subtitle" class="text-sm text-gray-500 mt-1 font-medium">Введите семейный код доступа</p>
+
+      <!-- Точки индикатора ввода PIN -->
+      <div id="pin-dots" class="flex items-center gap-4 mt-7">
+        <div class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-orange-400 transition-all duration-200"></div>
+        <div class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-orange-400 transition-all duration-200"></div>
+        <div class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-orange-400 transition-all duration-200"></div>
+        <div class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-orange-400 transition-all duration-200"></div>
+      </div>
+      <p id="pin-error" class="text-xs font-semibold text-rose-500 h-4 mt-3 opacity-0 transition-opacity">Неверный код. Попробуйте ещё раз</p>
+    </div>
+
+    <!-- Цифровая клавиатура iOS -->
+    <div class="w-full max-w-[300px] grid grid-cols-3 gap-y-4 gap-x-6 my-auto">
+      <button type="button" data-num="1" class="pin-btn w-20 h-20 mx-auto rounded-full bg-white/90 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-2xl font-semibold text-gray-900">1</button>
+      <button type="button" data-num="2" class="pin-btn w-20 h-20 mx-auto rounded-full bg-white/90 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-2xl font-semibold text-gray-900">2<span class="text-[9px] tracking-widest text-gray-400 font-bold -mt-1">ABC</span></button>
+      <button type="button" data-num="3" class="pin-btn w-20 h-20 mx-auto rounded-full bg-white/90 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-2xl font-semibold text-gray-900">3<span class="text-[9px] tracking-widest text-gray-400 font-bold -mt-1">DEF</span></button>
+      <button type="button" data-num="4" class="pin-btn w-20 h-20 mx-auto rounded-full bg-white/90 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-2xl font-semibold text-gray-900">4<span class="text-[9px] tracking-widest text-gray-400 font-bold -mt-1">GHI</span></button>
+      <button type="button" data-num="5" class="pin-btn w-20 h-20 mx-auto rounded-full bg-white/90 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-2xl font-semibold text-gray-900">5<span class="text-[9px] tracking-widest text-gray-400 font-bold -mt-1">JKL</span></button>
+      <button type="button" data-num="6" class="pin-btn w-20 h-20 mx-auto rounded-full bg-white/90 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-2xl font-semibold text-gray-900">6<span class="text-[9px] tracking-widest text-gray-400 font-bold -mt-1">MNO</span></button>
+      <button type="button" data-num="7" class="pin-btn w-20 h-20 mx-auto rounded-full bg-white/90 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-2xl font-semibold text-gray-900">7<span class="text-[9px] tracking-widest text-gray-400 font-bold -mt-1">PQRS</span></button>
+      <button type="button" data-num="8" class="pin-btn w-20 h-20 mx-auto rounded-full bg-white/90 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-2xl font-semibold text-gray-900">8<span class="text-[9px] tracking-widest text-gray-400 font-bold -mt-1">TUV</span></button>
+      <button type="button" data-num="9" class="pin-btn w-20 h-20 mx-auto rounded-full bg-white/90 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-2xl font-semibold text-gray-900">9<span class="text-[9px] tracking-widest text-gray-400 font-bold -mt-1">WXYZ</span></button>
+      <div class="w-20 h-20 mx-auto flex items-center justify-center">
+        <span class="text-xs text-gray-400 font-medium text-center leading-tight">2556<br>или 5620</span>
+      </div>
+      <button type="button" data-num="0" class="pin-btn w-20 h-20 mx-auto rounded-full bg-white/90 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-2xl font-semibold text-gray-900">0</button>
+      <button type="button" id="pin-backspace" class="pin-btn w-20 h-20 mx-auto rounded-full flex items-center justify-center text-gray-600 active:text-orange-600" aria-label="Удалить цифру">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="text-xs text-gray-400 font-medium flex items-center gap-1.5">
+      <span id="sync-dot-lock" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+      <span id="sync-status-lock">Подключение к облаку семьи...</span>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ (скрыто до ввода верного PIN)         -->
+  <!-- ========================================================= -->
+  <div id="main-app" class="hidden min-h-screen flex flex-col max-w-lg mx-auto relative pb-28">
+
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ (Sticky Glass Header) -->
+    <header class="sticky top-0 z-30 ios-glass border-b border-gray-200/60 px-4 pb-3" style="padding-top: max(1rem, var(--safe-top));">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div id="user-avatar" class="w-10 h-10 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-xl shadow-inner font-bold">
+            👨🏻
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="user-greeting" class="text-base font-bold text-gray-900 leading-tight">Привет!</h2>
+              <span id="cloud-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200/60">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Онлайн
+              </span>
+            </div>
+            <p id="header-subtitle" class="text-xs text-gray-500 font-medium">Общий список семьи</p>
+          </div>
+        </div>
+
+        <button type="button" id="logout-btn" class="px-3 py-2 rounded-2xl bg-gray-100/90 hover:bg-gray-200/80 active:scale-95 text-xs font-semibold text-gray-600 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          Сменить
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- ВКЛАДКА 1: ПРОДУКТЫ                                       -->
+    <!-- ========================================================= -->
+    <main id="tab-products" class="flex-1 px-4 pt-4 space-y-4">
+      <!-- Форма быстрого добавления продукта -->
+      <form id="add-product-form" class="ios-card rounded-3xl p-3.5 space-y-3 border border-gray-100">
+        <div class="flex items-center gap-2">
+          <input
+            type="text"
+            id="product-name-input"
+            placeholder="Что нужно купить или добавить? (напр. Сыр)"
+            autocomplete="off"
+            class="flex-1 bg-gray-100/90 focus:bg-white focus:ring-2 focus:ring-orange-400/50 rounded-2xl px-4 py-3 text-gray-900 placeholder-gray-400 outline-none transition"
+          />
+          <button
+            type="submit"
+            class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/25 flex items-center justify-center active:scale-90 transition shrink-0"
+            aria-label="Добавить продукт"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Выбор категории + начального статуса -->
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="category-selector">
+            <button type="button" data-cat="auto" class="cat-chip active px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-orange-500 text-white shadow-sm whitespace-nowrap transition">✨ Авто</button>
+            <button type="button" data-cat="produce" class="cat-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-600 whitespace-nowrap transition">🥦 Овощи/Фрукты</button>
+            <button type="button" data-cat="dairy" class="cat-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-600 whitespace-nowrap transition">🧀 Молочное</button>
+            <button type="button" data-cat="meat" class="cat-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-600 whitespace-nowrap transition">🥩 Мясо/Рыба</button>
+            <button type="button" data-cat="grocery" class="cat-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-600 whitespace-nowrap transition">🍝 Бакалея</button>
+            <button type="button" data-cat="other" class="cat-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-600 whitespace-nowrap transition">🛒 Другое</button>
+          </div>
+        </div>
+
+        <!-- Переключатель при добавлении: Купить / Уже есть -->
+        <div class="flex items-center justify-between text-xs pt-1 border-t border-gray-100">
+          <span class="text-gray-400 font-medium">Добавить со статусом:</span>
+          <div class="inline-flex rounded-xl bg-gray-100 p-0.5">
+            <button type="button" id="new-status-buy" class="px-2.5 py-1 rounded-lg font-semibold bg-white text-orange-600 shadow-xs transition">🛒 Нужно купить</button>
+            <button type="button" id="new-status-home" class="px-2.5 py-1 rounded-lg font-semibold text-gray-500 transition">✅ Есть дома</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Фильтры списка (Segmented Control iOS) -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex-1 grid grid-cols-3 bg-gray-200/75 p-1 rounded-2xl text-xs font-semibold">
+          <button type="button" data-filter="all" class="filter-btn py-2 rounded-xl bg-white text-gray-900 shadow-xs transition">
+            Все <span id="count-all" class="text-gray-400 ml-0.5">0</span>
+          </button>
+          <button type="button" data-filter="buy" class="filter-btn py-2 rounded-xl text-gray-600 transition flex items-center justify-center gap-1">
+            Купить <span id="count-buy" class="px-1.5 py-0.2 rounded-full bg-orange-500 text-white text-[10px] font-bold">0</span>
+          </button>
+          <button type="button" data-filter="home" class="filter-btn py-2 rounded-xl text-gray-600 transition">
+            Дома <span id="count-home" class="text-gray-400 ml-0.5">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Кнопка быстрого действия (Перенести купленное или очистить) -->
+      <div id="bulk-actions" class="hidden flex items-center justify-between px-1">
+        <span id="bulk-hint" class="text-xs text-gray-500 font-medium">Нажмите на продукт, чтобы изменить статус</span>
+        <button type="button" id="mark-all-home-btn" class="text-xs font-semibold text-orange-600 active:opacity-70">
+          Всё куплено ✓
+        </button>
+      </div>
+
+      <!-- Список продуктов -->
+      <div id="products-list" class="space-y-2.5 pb-6">
+        <!-- Карточки продуктов рендерятся из JS -->
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- ВКЛАДКА 2: РЕЦЕПТЫ                                        -->
+    <!-- ========================================================= -->
+    <main id="tab-recipes" class="hidden flex-1 px-4 pt-4 space-y-4">
+      <!-- Баннер-сводка и кнопка создания рецепта -->
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-gray-900">Семейные рецепты</h3>
+          <p id="recipes-summary" class="text-xs text-gray-500 font-medium">Проверяем наличие продуктов дома...</p>
+        </div>
+        <button type="button" id="open-recipe-modal-btn" class="px-4 py-2.5 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white text-xs font-bold shadow-md shadow-orange-500/20 flex items-center gap-1.5 active:scale-95 transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Новый рецепт
+        </button>
+      </div>
+
+      <!-- Фильтр рецептов -->
+      <div class="grid grid-cols-2 bg-gray-200/75 p-1 rounded-2xl text-xs font-semibold">
+        <button type="button" data-rfilter="all" class="rfilter-btn py-2 rounded-xl bg-white text-gray-900 shadow-xs transition">
+          Все рецепты
+        </button>
+        <button type="button" data-rfilter="ready" class="rfilter-btn py-2 rounded-xl text-gray-600 transition">
+          Можно приготовить ✨
+        </button>
+      </div>
+
+      <!-- Список карточек рецептов -->
+      <div id="recipes-list" class="space-y-3.5 pb-6">
+        <!-- Карточки рецептов рендерятся из JS -->
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ (iOS Tab Bar)                     -->
+    <!-- ========================================================= -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 ios-glass border-t border-gray-200/70" style="padding-bottom: max(0.6rem, var(--safe-bottom));">
+      <div class="max-w-lg mx-auto grid grid-cols-2 pt-2 px-6">
+        <button type="button" data-tab="products" class="nav-tab flex flex-col items-center justify-center gap-1 py-1 text-orange-600 transition">
+          <div class="relative">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <span id="tab-badge-buy" class="hidden absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center shadow-xs">0</span>
+          </div>
+          <span class="text-[11px] font-bold">Продукты</span>
+        </button>
+
+        <button type="button" data-tab="recipes" class="nav-tab flex flex-col items-center justify-center gap-1 py-1 text-gray-400 transition">
+          <div class="relative">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span id="tab-badge-ready" class="hidden absolute -top-1 -right-2 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+          </div>
+          <span class="text-[11px] font-bold">Рецепты</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ РЕЦЕПТА       -->
+  <!-- ========================================================= -->
+  <div id="recipe-modal" class="fixed inset-0 z-50 hidden">
+    <div id="recipe-modal-backdrop" class="sheet-backdrop fixed inset-0 bg-black/40 backdrop-blur-xs opacity-0"></div>
+    <div id="recipe-modal-panel" class="sheet-panel fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white rounded-t-[32px] shadow-2xl translate-y-full max-h-[90vh] flex flex-col" style="padding-bottom: max(1.25rem, var(--safe-bottom));">
+      <!-- Индикатор шторки iOS -->
+      <div class="w-10 h-1.5 bg-gray-300 rounded-full mx-auto mt-3 mb-2 shrink-0"></div>
+
+      <div class="px-5 pb-3 border-b border-gray-100 flex items-center justify-between shrink-0">
+        <h3 class="text-lg font-extrabold text-gray-900">Новый рецепт</h3>
+        <button type="button" id="close-recipe-modal-btn" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <form id="recipe-form" class="p-5 space-y-4 overflow-y-auto flex-1">
+        <div>
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Название блюда</label>
+          <input type="text" id="recipe-title-input" required placeholder="Например: Паста Карбонара" class="w-full bg-gray-100 focus:bg-white focus:ring-2 focus:ring-orange-400 rounded-2xl px-4 py-3 text-gray-900 outline-none transition" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Время готовки</label>
+            <input type="text" id="recipe-time-input" placeholder="20 мин" class="w-full bg-gray-100 focus:bg-white focus:ring-2 focus:ring-orange-400 rounded-2xl px-4 py-3 text-gray-900 outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Иконка</label>
+            <select id="recipe-emoji-input" class="w-full bg-gray-100 focus:bg-white focus:ring-2 focus:ring-orange-400 rounded-2xl px-4 py-3 text-gray-900 outline-none transition">
+              <option value="🍝">🍝 Паста / Ужин</option>
+              <option value="🍳">🍳 Завтрак</option>
+              <option value="🥗">🥗 Салат</option>
+              <option value="🍲">🍲 Суп / Рагу</option>
+              <option value="🥩">🥩 Мясо / Гриль</option>
+              <option value="🥞">🥞 Выпечка / Десерт</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Добавление ингредиентов -->
+        <div>
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Ингредиенты</label>
+          <div class="flex gap-2">
+            <input type="text" id="ingredient-input" placeholder="Введите продукт (напр. Сыр)" class="flex-1 bg-gray-100 focus:bg-white focus:ring-2 focus:ring-orange-400 rounded-2xl px-4 py-2.5 text-gray-900 outline-none transition" />
+            <button type="button" id="add-ingredient-btn" class="px-4 py-2.5 rounded-2xl bg-gray-900 text-white text-xs font-bold active:scale-95 transition">Добавить</button>
+          </div>
+
+          <!-- Быстрые подсказки из существующих продуктов -->
+          <div class="mt-2.5">
+            <p class="text-[11px] text-gray-400 font-medium mb-1.5">Быстрый выбор из ваших продуктов:</p>
+            <div id="existing-products-chips" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
+              <!-- Чипсы существующих продуктов -->
+            </div>
+          </div>
+
+          <!-- Выбранные ингредиенты для рецепта -->
+          <div id="selected-ingredients-list" class="flex flex-wrap gap-2 mt-3 min-h-[36px] p-2.5 rounded-2xl bg-orange-50/60 border border-orange-100">
+            <span class="text-xs text-gray-400 self-center">Добавьте хотя бы 1 ингредиент...</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Заметка или шаги (необязательно)</label>
+          <textarea id="recipe-notes-input" rows="2" placeholder="Обжарить бекон, смешать желтки с тёртым сыром..." class="w-full bg-gray-100 focus:bg-white focus:ring-2 focus:ring-orange-400 rounded-2xl px-4 py-2.5 text-gray-900 outline-none transition resize-none"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white font-bold text-sm shadow-lg shadow-orange-500/25 active:scale-98 transition">
+          Сохранить рецепт в книгу
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- МОДАЛЬНОЕ ОКНО: ПРОСМОТР ДЕТАЛЕЙ РЕЦЕПТА                  -->
+  <!-- ========================================================= -->
+  <div id="recipe-detail-modal" class="fixed inset-0 z-50 hidden">
+    <div id="detail-backdrop" class="sheet-backdrop fixed inset-0 bg-black/40 backdrop-blur-xs opacity-0"></div>
+    <div id="detail-panel" class="sheet-panel fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white rounded-t-[32px] shadow-2xl translate-y-full max-h-[88vh] flex flex-col" style="padding-bottom: max(1.25rem, var(--safe-bottom));">
+      <div class="w-10 h-1.5 bg-gray-300 rounded-full mx-auto mt-3 mb-2 shrink-0"></div>
+      <div id="detail-content" class="p-5 overflow-y-auto flex-1 space-y-4">
+        <!-- Детали рецепта подставляются динамически -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- СКРИПТ ПРИЛОЖЕНИЯ (Firebase + Offline Sync + UI Logic)    -->
+  <!-- ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================
+    // 1. КОНФИГУРАЦИЯ ПОЛЬЗОВАТЕЛЕЙ (PIN-КОДЫ)
+    // =========================================================
+    const USERS = {
+      '2556': { id: 'husband', name: 'Александр', role: 'Муж', avatar: '👨🏻', badgeBg: 'bg-blue-100 text-blue-600' },
+      '5620': { id: 'wife', name: 'Любимая', role: 'Жена', avatar: '👩🏼', badgeBg: 'bg-rose-100 text-rose-600' }
+    };
+
+    // =========================================================
+    // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+    // =========================================================
+    let currentUser = null;
+    let pinBuffer = '';
+    let activeTab = 'products';
+    let productFilter = 'all'; // 'all' | 'buy' | 'home'
+    let recipeFilter = 'all';  // 'all' | 'ready'
+    let selectedCategory = 'auto';
+    let newProductStatus = 'buy'; // 'buy' | 'home'
+    let tempRecipeIngredients = [];
+
+    let products = [];
+    let recipes = [];
+
+    // Firebase переменные
+    let db = null;
+    let auth = null;
+    let fbUser = null;
+    let useCloud = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'family-kitchen-2556-5620';
+
+    const LOCAL_PRODUCTS_KEY = 'fk_products_v1';
+    const LOCAL_RECIPES_KEY = 'fk_recipes_v1';
+    const LOCAL_SEEDED_KEY = 'fk_seeded_v1';
+
+    // Стартовые данные для демонстрации связки «Продукты <-> Рецепты»
+    const DEFAULT_PRODUCTS = [
+      { id: 'p1', name: 'Сыр', status: 'buy', category: 'dairy', addedBy: 'Александр', updatedAt: Date.now() - 3000 },
+      { id: 'p2', name: 'Помидоры', status: 'buy', category: 'produce', addedBy: 'Любимая', updatedAt: Date.now() - 2000 },
+      { id: 'p3', name: 'Яйца', status: 'home', category: 'dairy', addedBy: 'Александр', updatedAt: Date.now() - 1000 },
+      { id: 'p4', name: 'Спагетти', status: 'home', category: 'grocery', addedBy: 'Любимая', updatedAt: Date.now() - 500 },
+      { id: 'p5', name: 'Бекон', status: 'buy', category: 'meat', addedBy: 'Александр', updatedAt: Date.now() - 400 }
+    ];
+
+    const DEFAULT_RECIPES = [
+      {
+        id: 'r1',
+        title: 'Омлет с сыром и томатами',
+        time: '15 мин',
+        emoji: '🍳',
+        ingredients: ['Яйца', 'Сыр', 'Помидоры'],
+        notes: 'Взбить яйца с щепоткой соли, вылить на сковороду, добавить нарезанные томаты и тёртый сыр под крышку на 5 минут.',
+        createdBy: 'Любимая',
+        createdAt: Date.now() - 2000
+      },
+      {
+        id: 'r2',
+        title: 'Паста Карбонара',
+        time: '25 мин',
+        emoji: '🍝',
+        ingredients: ['Спагетти', 'Бекон', 'Яйца', 'Сыр'],
+        notes: 'Отварить спагетти аль денте. Обжарить бекон до хруста, смешать с желтками, сыром и ложкой воды от пасты.',
+        createdBy: 'Александр',
+        createdAt: Date.now() - 1000
+      }
+    ];
+
+    // =========================================================
+    // 3. УТИЛИТЫ (Категории, Эмодзи, Тосты, Нормализация)
+    // =========================================================
+    const CATEGORY_META = {
+      produce: { label: 'Овощи/Фрукты', emoji: '🥦', color: 'bg-emerald-50 text-emerald-700' },
+      dairy:   { label: 'Молочное', emoji: '🧀', color: 'bg-amber-50 text-amber-700' },
+      meat:    { label: 'Мясо/Рыба', emoji: '🥩', color: 'bg-rose-50 text-rose-700' },
+      grocery: { label: 'Бакалея', emoji: '🍝', color: 'bg-orange-50 text-orange-700' },
+      other:   { label: 'Другое', emoji: '🛒', color: 'bg-slate-100 text-slate-700' }
+    };
+
+    function detectCategory(name) {
+      const n = name.toLowerCase();
+      if (/(помидор|томат|огур|картош|картофел|лук|чеснок|морков|яблок|банан|зелен|салат|перец|лимон|авокадо|ягод|клубник)/.test(n)) return 'produce';
+      if (/(сыр|молок|яйц|яиц|сметан|творог|кефир|йогурт|масл|сливк)/.test(n)) return 'dairy';
+      if (/(мяс|куриц|курин|филе|фарш|бекон|колбас|сосиск|рыб|лосос|кревет|индейк|свинин|говядин)/.test(n)) return 'meat';
+      if (/(макарон|спагетти|рис|греч|мук|сахар|соль|хлеб|батон|круп|овсян|чай|кофе|масло олив|соус)/.test(n)) return 'grocery';
+      return 'other';
+    }
+
+    function getProductEmoji(name, category) {
+      const n = name.toLowerCase();
+      if (n.includes('сыр')) return '🧀';
+      if (n.includes('помидор') || n.includes('томат')) return '🍅';
+      if (n.includes('яйц') || n.includes('яиц')) return '🥚';
+      if (n.includes('молок')) return '🥛';
+      if (n.includes('хлеб') || n.includes('батон')) return '🥖';
+      if (n.includes('бекон') || n.includes('мяс') || n.includes('стейк')) return '🥓';
+      if (n.includes('куриц') || n.includes('курин')) return '🍗';
+      if (n.includes('рыб') || n.includes('лосос')) return '🐟';
+      if (n.includes('яблок')) return '🍎';
+      if (n.includes('банан')) return '🍌';
+      if (n.includes('карто')) return '🥔';
+      if (n.includes('огур')) return '🥒';
+      if (n.includes('спагетти') || n.includes('паст') || n.includes('макарон')) return '🍝';
+      if (n.includes('кофе')) return '☕';
+      return CATEGORY_META[category]?.emoji || '🛒';
+    }
+
+    function normalizeName(str) {
+      return str.trim().toLowerCase().replace(/ё/g, 'е');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-gray-900/95 text-white border-emerald-500/40',
+        warning: 'bg-amber-600/95 text-white border-amber-300/40',
+        info: 'bg-gray-900/95 text-white border-white/10'
+      };
+      toast.className = `px-4 py-2.5 rounded-2xl shadow-xl border backdrop-blur-md text-xs font-semibold flex items-center gap-2 transition-all duration-300 opacity-0 -translate-y-2 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', '-translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2500);
+    }
+
+    // =========================================================
+    // 4. СИНХРОНИЗАЦИЯ ДАННЫХ (Firebase Firestore + Fallback)
+    // =========================================================
+    function saveLocalBackup() {
+      try {
+        localStorage.setItem(LOCAL_PRODUCTS_KEY, JSON.stringify(products));
+        localStorage.setItem(LOCAL_RECIPES_KEY, JSON.stringify(recipes));
+      } catch (e) {
+        console.warn('LocalStorage backup skipped:', e);
+      }
+    }
+
+    function loadLocalBackup() {
+      try {
+        const seeded = localStorage.getItem(LOCAL_SEEDED_KEY);
+        if (!seeded) {
+          products = [...DEFAULT_PRODUCTS];
+          recipes = [...DEFAULT_RECIPES];
+          localStorage.setItem(LOCAL_SEEDED_KEY, '1');
+          saveLocalBackup();
+        } else {
+          products = JSON.parse(localStorage.getItem(LOCAL_PRODUCTS_KEY) || '[]');
+          recipes = JSON.parse(localStorage.getItem(LOCAL_RECIPES_KEY) || '[]');
+        }
+      } catch (e) {
+        products = [...DEFAULT_PRODUCTS];
+        recipes = [...DEFAULT_RECIPES];
+      }
+      renderAll();
+    }
+
+    function updateSyncUI(isOnline) {
+      const lockDot = document.getElementById('sync-dot-lock');
+      const lockText = document.getElementById('sync-status-lock');
+      const headerBadge = document.getElementById('cloud-badge');
+
+      if (isOnline) {
+        lockDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        lockText.textContent = 'Синхронизация с облаком активна';
+        headerBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200/60';
+        headerBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Синхронизировано';
+      } else {
+        lockDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        lockText.textContent = 'Локальный режим (офлайн)';
+        headerBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/60';
+        headerBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Локально';
+      }
+    }
+
+    async function initStorage() {
+      // Сначала загружаем локальный кэш для мгновенного отклика
+      loadLocalBackup();
+
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          updateSyncUI(false);
+          return;
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          fbUser = user;
+          if (!user) return;
+          useCloud = true;
+          updateSyncUI(true);
+          subscribeToCloudData();
+        });
+      } catch (err) {
+        console.warn('Firebase init fallback to local:', err);
+        useCloud = false;
+        updateSyncUI(false);
+      }
+    }
+
+    function subscribeToCloudData() {
+      if (!db || !fbUser) return;
+
+      const productsCol = collection(db, 'artifacts', appId, 'public', 'data', 'family_products');
+      const recipesCol = collection(db, 'artifacts', appId, 'public', 'data', 'family_recipes');
+
+      let initialProductsChecked = false;
+      let initialRecipesChecked = false;
+
+      onSnapshot(productsCol, async (snapshot) => {
+        if (snapshot.empty && !initialProductsChecked) {
+          initialProductsChecked = true;
+          // Засеиваем стартовые продукты в облако при самом первом запуске семьи
+          for (const item of DEFAULT_PRODUCTS) {
+            const { id, ...data } = item;
+            await setDoc(doc(productsCol, id), data);
+          }
+          return;
+        }
+        initialProductsChecked = true;
+        products = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveLocalBackup();
+        renderAll();
+      }, (error) => {
+        console.error('Products snapshot error:', error);
+        updateSyncUI(false);
+      });
+
+      onSnapshot(recipesCol, async (snapshot) => {
+        if (snapshot.empty && !initialRecipesChecked) {
+          initialRecipesChecked = true;
+          for (const rec of DEFAULT_RECIPES) {
+            const { id, ...data } = rec;
+            await setDoc(doc(recipesCol, id), data);
+          }
+          return;
+        }
+        initialRecipesChecked = true;
+        recipes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveLocalBackup();
+        renderAll();
+      }, (error) => {
+        console.error('Recipes snapshot error:', error);
+        updateSyncUI(false);
+      });
+    }
+
+    // CRUD операции (работают и с Firestore, и с локальным состоянием)
+    async function saveProductToStore(productObj) {
+      if (useCloud && db && fbUser) {
+        const productsCol = collection(db, 'artifacts', appId, 'public', 'data', 'family_products');
+        if (productObj.id) {
+          const { id, ...rest } = productObj;
+          await setDoc(doc(productsCol, id), rest, { merge: true });
+        } else {
+          await addDoc(productsCol, productObj);
+        }
+      } else {
+        if (productObj.id) {
+          const idx = products.findIndex(p => p.id === productObj.id);
+          if (idx > -1) products[idx] = { ...products[idx], ...productObj };
+        } else {
+          products.unshift({ ...productObj, id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) });
+        }
+        saveLocalBackup();
+        renderAll();
+      }
+    }
+
+    async function removeProductFromStore(productId) {
+      if (useCloud && db && fbUser) {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'family_products', productId);
+        await deleteDoc(docRef);
+      } else {
+        products = products.filter(p => p.id !== productId);
+        saveLocalBackup();
+        renderAll();
+      }
+    }
+
+    async function saveRecipeToStore(recipeObj) {
+      if (useCloud && db && fbUser) {
+        const recipesCol = collection(db, 'artifacts', appId, 'public', 'data', 'family_recipes');
+        await addDoc(recipesCol, recipeObj);
+      } else {
+        recipes.unshift({ ...recipeObj, id: 'r_' + Date.now() });
+        saveLocalBackup();
+        renderAll();
+      }
+    }
+
+    async function removeRecipeFromStore(recipeId) {
+      if (useCloud && db && fbUser) {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'family_recipes', recipeId);
+        await deleteDoc(docRef);
+      } else {
+        recipes = recipes.filter(r => r.id !== recipeId);
+        saveLocalBackup();
+        renderAll();
+      }
+    }
+
+    // =========================================================
+    // 5. ЛОГИКА ЭКРАНА БЛОКИРОВКИ (PIN 2556 / 5620)
+    // =========================================================
+    const lockScreen = document.getElementById('lock-screen');
+    const mainApp = document.getElementById('main-app');
+    const pinDots = document.querySelectorAll('.pin-dot');
+    const pinDotsContainer = document.getElementById('pin-dots');
+    const pinError = document.getElementById('pin-error');
+
+    function updatePinDots() {
+      pinDots.forEach((dot, idx) => {
+        if (idx < pinBuffer.length) {
+          dot.classList.add('bg-orange-500', 'scale-110');
+        } else {
+          dot.classList.remove('bg-orange-500', 'scale-110');
+        }
+      });
+    }
+
+    function handlePinInput(digit) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit;
+      pinError.classList.add('opacity-0');
+      updatePinDots();
+
+      if (pinBuffer.length === 4) {
+        setTimeout(() => {
+          const matchedUser = USERS[pinBuffer];
+          if (matchedUser) {
+            unlockApp(matchedUser);
+          } else {
+            // Ошибка ввода
+            pinDotsContainer.classList.add('animate-shake');
+            pinError.classList.remove('opacity-0');
+            if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
+            setTimeout(() => {
+              pinDotsContainer.classList.remove('animate-shake');
+              pinBuffer = '';
+              updatePinDots();
+            }, 420);
+          }
+        }, 120);
+      }
+    }
+
+    function unlockApp(user) {
+      currentUser = user;
+      pinBuffer = '';
+      updatePinDots();
+
+      document.getElementById('user-avatar').textContent = user.avatar;
+      document.getElementById('user-avatar').className = `w-10 h-10 rounded-2xl flex items-center justify-center text-xl shadow-inner font-bold ${user.badgeBg}`;
+      document.getElementById('user-greeting').textContent = `Привет, ${user.name}!`;
+      document.getElementById('header-subtitle').textContent = `Профиль: ${user.role} • Общий доступ`;
+
+      lockScreen.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
+      mainApp.classList.remove('hidden');
+      renderAll();
+      showToast(`Добро пожаловать, ${user.name}! ${user.avatar}`, 'success');
+    }
+
+    function lockApp() {
+      currentUser = null;
+      pinBuffer = '';
+      updatePinDots();
+      lockScreen.classList.remove('opacity-0', 'scale-105', 'pointer-events-none');
+      mainApp.classList.add('hidden');
+    }
+
+    document.querySelectorAll('.pin-btn[data-num]').forEach(btn => {
+      btn.addEventListener('click', () => handlePinInput(btn.dataset.num));
+    });
+
+    document.getElementById('pin-backspace').addEventListener('click', () => {
+      if (pinBuffer.length > 0) {
+        pinBuffer = pinBuffer.slice(0, -1);
+        updatePinDots();
+      }
+    });
+
+    // Поддержка физической клавиатуры для PIN
+    document.addEventListener('keydown', (e) => {
+      if (currentUser) return;
+      if (/^[0-9]$/.test(e.key)) handlePinInput(e.key);
+      if (e.key === 'Backspace') {
+        pinBuffer = pinBuffer.slice(0, -1);
+        updatePinDots();
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', lockApp);
+
+    // =========================================================
+    // 6. УМНАЯ ЛОГИКА ПРОВЕРКИ РЕЦЕПТОВ И ПРОДУКТОВ
+    // =========================================================
+    /**
+     * Проверяет наличие ингредиентов рецепта в общем списке продуктов.
+     * Ингредиент считается В НАЛИЧИИ только если:
+     * 1) Он есть в списке products (сравнение без учета регистра)
+     * 2) Его статус === 'home' (то есть НЕ отмечен как 'buy' / «Нужно купить»)
+     */
+    function evaluateRecipeAvailability(recipe) {
+      const missing = [];
+      const inBuyList = [];
+      const available = [];
+
+      const ingredients = Array.isArray(recipe.ingredients) ? recipe.ingredients : [];
+
+      for (const ingName of ingredients) {
+        const normIng = normalizeName(ingName);
+        const foundProduct = products.find(p => normalizeName(p.name) === normIng);
+
+        if (!foundProduct) {
+          missing.push({ name: ingName, reason: 'нет в списке' });
+        } else if (foundProduct.status === 'buy') {
+          missing.push({ name: ingName, reason: 'нужно купить', productId: foundProduct.id });
+          inBuyList.push(ingName);
+        } else {
+          available.push({ name: ingName, productId: foundProduct.id });
+        }
+      }
+
+      return {
+        isReady: ingredients.length > 0 && missing.length === 0,
+        missing,
+        available
+      };
+    }
+
+    /**
+     * Добавляет все недостающие ингредиенты рецепта в список покупок со статусом 'buy'
+     */
+    async function addMissingIngredientsToShoppingList(recipe) {
+      const check = evaluateRecipeAvailability(recipe);
+      if (check.missing.length === 0) {
+        showToast('Все продукты для этого рецепта уже есть дома!', 'success');
+        return;
+      }
+
+      let addedCount = 0;
+      for (const item of check.missing) {
+        if (item.productId) {
+          // Продукт уже есть в списке, но на всякий случай убеждаемся что статус 'buy'
+          await saveProductToStore({
+            id: item.productId,
+            status: 'buy',
+            addedBy: currentUser?.name || 'Семья',
+            updatedAt: Date.now()
+          });
+        } else {
+          // Создаём новый продукт в списке со статусом 'buy'
+          const cat = detectCategory(item.name);
+          await saveProductToStore({
+            name: item.name.trim(),
+            status: 'buy',
+            category: cat,
+            addedBy: currentUser?.name || 'Семья',
+            updatedAt: Date.now()
+          });
+          addedCount++;
+        }
+      }
+
+      showToast(`Добавлено в покупки: ${check.missing.map(m => m.name).join(', ')} 🛒`, 'success');
+    }
+
+    // =========================================================
+    // 7. РЕНДЕРИНГ ВКЛАДКИ «ПРОДУКТЫ»
+    // =========================================================
+    function renderProducts() {
+      const listEl = document.getElementById('products-list');
+      const sorted = [...products].sort((a, b) => {
+        // Сначала те, что нужно купить, затем по времени обновления
+        if (a.status !== b.status) return a.status === 'buy' ? -1 : 1;
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+
+      const buyCount = sorted.filter(p => p.status === 'buy').length;
+      const homeCount = sorted.filter(p => p.status === 'home').length;
+
+      document.getElementById('count-all').textContent = sorted.length;
+      document.getElementById('count-buy').textContent = buyCount;
+      document.getElementById('count-home').textContent = homeCount;
+
+      const tabBadgeBuy = document.getElementById('tab-badge-buy');
+      if (buyCount > 0) {
+        tabBadgeBuy.textContent = buyCount;
+        tabBadgeBuy.classList.remove('hidden');
+      } else {
+        tabBadgeBuy.classList.add('hidden');
+      }
+
+      const bulkActions = document.getElementById('bulk-actions');
+      if (buyCount > 0) {
+        bulkActions.classList.remove('hidden');
+      } else {
+        bulkActions.classList.add('hidden');
+      }
+
+      const filtered = sorted.filter(p => {
+        if (productFilter === 'buy') return p.status === 'buy';
+        if (productFilter === 'home') return p.status === 'home';
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        const emptyText = productFilter === 'buy'
+          ? 'Список покупок пуст — всё куплено! 🎉'
+          : productFilter === 'home'
+            ? 'Пока нет отмеченных продуктов дома'
+            : 'Добавьте первый продукт выше';
+        listEl.innerHTML = `
+          <div class="ios-card rounded-3xl p-8 text-center border border-gray-100">
+            <div class="text-4xl mb-2">🧺</div>
+            <p class="text-sm font-semibold text-gray-700">${emptyText}</p>
+            <p class="text-xs text-gray-400 mt-1">Список мгновенно синхронизируется между вами</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const isBuy = item.status === 'buy';
+        const emoji = getProductEmoji(item.name, item.category);
+        const catMeta = CATEGORY_META[item.category] || CATEGORY_META.other;
+
+        return `
+          <div class="ios-card animate-item rounded-2xl p-3.5 flex items-center justify-between gap-3 border ${isBuy ? 'border-orange-200/80 bg-white' : 'border-gray-100 bg-white/75'}">
+            <button type="button" data-toggle-id="${item.id}" class="flex-1 flex items-center gap-3.5 text-left min-w-0">
+              <!-- Чекбокс статуса -->
+              <div class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-all ${isBuy ? 'border-2 border-orange-500 bg-orange-50 text-transparent' : 'bg-emerald-500 text-white shadow-xs'}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+
+              <!-- Эмодзи и название -->
+              <div class="w-10 h-10 rounded-2xl ${catMeta.color} flex items-center justify-center text-xl shrink-0">
+                ${emoji}
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[15px] font-bold truncate ${isBuy ? 'text-gray-900' : 'text-gray-400 line-through'}">
+                    ${escapeHtml(item.name)}
+                  </span>
+                </div>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold ${isBuy ? 'bg-orange-100 text-orange-700' : 'bg-emerald-50 text-emerald-600'}">
+                    ${isBuy ? '🛒 Нужно купить' : '✅ Есть дома'}
+                  </span>
+                  ${item.addedBy ? `<span class="text-[11px] text-gray-400 truncate">• ${escapeHtml(item.addedBy)}</span>` : ''}
+                </div>
+              </div>
+            </button>
+
+            <!-- Кнопка удаления -->
+            <button type="button" data-delete-id="${item.id}" class="w-9 h-9 rounded-xl text-gray-300 hover:text-rose-500 hover:bg-rose-50 active:scale-90 flex items-center justify-center transition shrink-0" aria-label="Удалить">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // Привязка кликов по продуктам
+      listEl.querySelectorAll('[data-toggle-id]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.toggleId;
+          const prod = products.find(p => p.id === id);
+          if (!prod) return;
+          const nextStatus = prod.status === 'buy' ? 'home' : 'buy';
+          await saveProductToStore({
+            id: prod.id,
+            status: nextStatus,
+            addedBy: currentUser?.name || prod.addedBy,
+            updatedAt: Date.now()
+          });
+          showToast(
+            nextStatus === 'home' ? `«${prod.name}» отмечено как купленное ✅` : `«${prod.name}» добавлено в покупки 🛒`,
+            nextStatus === 'home' ? 'success' : 'info'
+          );
+        });
+      });
+
+      listEl.querySelectorAll('[data-delete-id]').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.deleteId;
+          const prod = products.find(p => p.id === id);
+          await removeProductFromStore(id);
+          if (prod) showToast(`Удалено: ${prod.name}`, 'info');
+        });
+      });
+    }
+
+    // =========================================================
+    // 8. РЕНДЕРИНГ ВКЛАДКИ «РЕЦЕПТЫ»
+    // =========================================================
+    function renderRecipes() {
+      const listEl = document.getElementById('recipes-list');
+      const evaluated = recipes.map(r => ({
+        ...r,
+        check: evaluateRecipeAvailability(r)
+      })).sort((a, b) => {
+        // Сначала те, которые можно приготовить прямо сейчас
+        if (a.check.isReady !== b.check.isReady) return a.check.isReady ? -1 : 1;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      const readyCount = evaluated.filter(r => r.check.isReady).length;
+      document.getElementById('recipes-summary').textContent =
+        readyCount > 0
+          ? `Можно приготовить сейчас: ${readyCount} из ${evaluated.length}`
+          : `Всего рецептов: ${evaluated.length} • Проверьте список покупок`;
+
+      const badgeReady = document.getElementById('tab-badge-ready');
+      if (readyCount > 0) badgeReady.classList.remove('hidden');
+      else badgeReady.classList.add('hidden');
+
+      const filtered = recipeFilter === 'ready'
+        ? evaluated.filter(r => r.check.isReady)
+        : evaluated;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="ios-card rounded-3xl p-8 text-center border border-gray-100">
+            <div class="text-4xl mb-2">📖</div>
+            <p class="text-sm font-semibold text-gray-700">
+              ${recipeFilter === 'ready' ? 'Пока не хватает продуктов для рецептов' : 'Книга рецептов пока пуста'}
+            </p>
+            <p class="text-xs text-gray-400 mt-1">Нажмите «Новый рецепт», чтобы добавить любимое блюдо</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(recipe => {
+        const { isReady, missing } = recipe.check;
+
+        return `
+          <div class="ios-card animate-item rounded-3xl p-4 border transition-all ${isReady ? 'border-emerald-200 bg-gradient-to-br from-white to-emerald-50/40' : 'border-amber-200/80 bg-white'}">
+            <div data-open-recipe="${recipe.id}" class="cursor-pointer">
+              <!-- Верхняя строка: Иконка, Название, Бейдж статуса -->
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl ${isReady ? 'bg-emerald-100' : 'bg-orange-100'} flex items-center justify-center text-2xl shrink-0">
+                    ${recipe.emoji || '🍽️'}
+                  </div>
+                  <div class="min-w-0">
+                    <h4 class="text-base font-extrabold text-gray-900 truncate">${escapeHtml(recipe.title)}</h4>
+                    <div class="flex items-center gap-2 text-xs text-gray-400 font-medium mt-0.5">
+                      ${recipe.time ? `<span>⏱ ${escapeHtml(recipe.time)}</span>` : ''}
+                      <span>• ${recipe.ingredients.length} ингр.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Статус наличия продуктов -->
+              <div class="mt-3">
+                ${isReady ? `
+                  <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-700 text-xs font-bold">
+                    <span>✅ Все продукты есть — можно готовить!</span>
+                  </div>
+                ` : `
+                  <div class="p-2.5 rounded-2xl bg-amber-50 border border-amber-200/70 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-extrabold text-amber-800">⚠️ Не хватает продуктов (${missing.length})</span>
+                    </div>
+                    <p class="text-xs text-amber-900/90 font-medium leading-relaxed">
+                      Не хватает: <span class="font-bold underline decoration-amber-400">${missing.map(m => escapeHtml(m.name)).join(', ')}</span>
+                    </p>
+                  </div>
+                `}
+              </div>
+
+              <!-- Чипсы всех ингредиентов с цветовой индикацией -->
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                ${recipe.ingredients.map(ing => {
+                  const isMissing = missing.some(m => normalizeName(m.name) === normalizeName(ing));
+                  return `
+                    <span class="px-2.5 py-1 rounded-xl text-[11px] font-semibold ${isMissing ? 'bg-rose-50 text-rose-600 border border-rose-200/70' : 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'}">
+                      ${isMissing ? '🛒' : '✓'} ${escapeHtml(ing)}
+                    </span>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Кнопка быстрого добавления недостающих продуктов в список покупок -->
+            ${!isReady ? `
+              <div class="mt-3.5 pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+                <button type="button" data-buy-missing="${recipe.id}" class="flex-1 py-2.5 px-3 rounded-2xl bg-orange-500 hover:bg-orange-600 active:scale-98 text-white text-xs font-bold shadow-sm shadow-orange-500/20 flex items-center justify-center gap-1.5 transition">
+                  <span>🛒 Добавить недостающее в покупки</span>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Открытие детальной карточки рецепта
+      listEl.querySelectorAll('[data-open-recipe]').forEach(el => {
+        el.addEventListener('click', () => {
+          const rec = recipes.find(r => r.id === el.dataset.openRecipe);
+          if (rec) openRecipeDetailModal(rec);
+        });
+      });
+
+      // Кнопка «Добавить недостающее в покупки»
+      listEl.querySelectorAll('[data-buy-missing]').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const rec = recipes.find(r => r.id === btn.dataset.buyMissing);
+          if (rec) await addMissingIngredientsToShoppingList(rec);
+        });
+      });
+    }
+
+    function renderAll() {
+      renderProducts();
+      renderRecipes();
+    }
+
+    // =========================================================
+    // 9. ОБРАБОТЧИКИ ФОРМЫ ПРОДУКТОВ И ФИЛЬТРОВ
+    // =========================================================
+    document.getElementById('add-product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('product-name-input');
+      const rawName = input.value.trim();
+      if (!rawName) return;
+
+      const finalCategory = selectedCategory === 'auto' ? detectCategory(rawName) : selectedCategory;
+
+      // Проверяем, нет ли уже такого продукта в списке
+      const existing = products.find(p => normalizeName(p.name) === normalizeName(rawName));
+      if (existing) {
+        await saveProductToStore({
+          id: existing.id,
+          status: newProductStatus,
+          category: finalCategory,
+          addedBy: currentUser?.name || 'Семья',
+          updatedAt: Date.now()
+        });
+        showToast(`Статус «${existing.name}» обновлён!`, 'info');
+      } else {
+        await saveProductToStore({
+          name: rawName,
+          status: newProductStatus,
+          category: finalCategory,
+          addedBy: currentUser?.name || 'Семья',
+          updatedAt: Date.now()
+        });
+        showToast(`Добавлено: ${rawName}`, 'success');
+      }
+
+      input.value = '';
+    });
+
+    // Выбор категории
+    document.querySelectorAll('.cat-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        selectedCategory = chip.dataset.cat;
+        document.querySelectorAll('.cat-chip').forEach(c => {
+          c.className = 'cat-chip px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-gray-100 text-gray-600 whitespace-nowrap transition';
+        });
+        chip.className = 'cat-chip active px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-orange-500 text-white shadow-sm whitespace-nowrap transition';
+      });
+    });
+
+    // Выбор начального статуса (Купить / Есть дома)
+    const btnStatusBuy = document.getElementById('new-status-buy');
+    const btnStatusHome = document.getElementById('new-status-home');
+
+    btnStatusBuy.addEventListener('click', () => {
+      newProductStatus = 'buy';
+      btnStatusBuy.className = 'px-2.5 py-1 rounded-lg font-semibold bg-white text-orange-600 shadow-xs transition';
+      btnStatusHome.className = 'px-2.5 py-1 rounded-lg font-semibold text-gray-500 transition';
+    });
+
+    btnStatusHome.addEventListener('click', () => {
+      newProductStatus = 'home';
+      btnStatusHome.className = 'px-2.5 py-1 rounded-lg font-semibold bg-white text-emerald-600 shadow-xs transition';
+      btnStatusBuy.className = 'px-2.5 py-1 rounded-lg font-semibold text-gray-500 transition';
+    });
+
+    // Фильтры продуктов
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        productFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.classList.remove('bg-white', 'text-gray-900', 'shadow-xs');
+          b.classList.add('text-gray-600');
+        });
+        btn.classList.add('bg-white', 'text-gray-900', 'shadow-xs');
+        btn.classList.remove('text-gray-600');
+        renderProducts();
+      });
+    });
+
+    // Кнопка «Всё куплено»
+    document.getElementById('mark-all-home-btn').addEventListener('click', async () => {
+      const toBuy = products.filter(p => p.status === 'buy');
+      for (const item of toBuy) {
+        await saveProductToStore({
+          id: item.id,
+          status: 'home',
+          addedBy: currentUser?.name || item.addedBy,
+          updatedAt: Date.now()
+        });
+      }
+      showToast('Все покупки отмечены как купленные! 🎉', 'success');
+    });
+
+    // Фильтры рецептов
+    document.querySelectorAll('.rfilter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        recipeFilter = btn.dataset.rfilter;
+        document.querySelectorAll('.rfilter-btn').forEach(b => {
+          b.classList.remove('bg-white', 'text-gray-900', 'shadow-xs');
+          b.classList.add('text-gray-600');
+        });
+        btn.classList.add('bg-white', 'text-gray-900', 'shadow-xs');
+        btn.classList.remove('text-gray-600');
+        renderRecipes();
+      });
+    });
+
+    // =========================================================
+    // 10. ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК (iOS Tab Bar)
+    // =========================================================
+    document.querySelectorAll('.nav-tab').forEach(tabBtn => {
+      tabBtn.addEventListener('click', () => {
+        activeTab = tabBtn.dataset.tab;
+
+        document.querySelectorAll('.nav-tab').forEach(t => {
+          t.classList.remove('text-orange-600');
+          t.classList.add('text-gray-400');
+        });
+        tabBtn.classList.add('text-orange-600');
+        tabBtn.classList.remove('text-gray-400');
+
+        if (activeTab === 'products') {
+          document.getElementById('tab-products').classList.remove('hidden');
+          document.getElementById('tab-recipes').classList.add('hidden');
+        } else {
+          document.getElementById('tab-products').classList.add('hidden');
+          document.getElementById('tab-recipes').classList.remove('hidden');
+          renderRecipes();
+        }
+      });
+    });
+
+    // =========================================================
+    // 11. МОДАЛЬНЫЕ ОКНА РЕЦЕПТОВ (Создание и Просмотр)
+    // =========================================================
+    const recipeModal = document.getElementById('recipe-modal');
+    const recipeBackdrop = document.getElementById('recipe-modal-backdrop');
+    const recipePanel = document.getElementById('recipe-modal-panel');
+
+    function openNewRecipeModal() {
+      tempRecipeIngredients = [];
+      document.getElementById('recipe-form').reset();
+      renderTempIngredients();
+      renderExistingProductChips();
+
+      recipeModal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        recipeBackdrop.classList.remove('opacity-0');
+        recipePanel.classList.remove('translate-y-full');
+      });
+    }
+
+    function closeNewRecipeModal() {
+      recipeBackdrop.classList.add('opacity-0');
+      recipePanel.classList.add('translate-y-full');
+      setTimeout(() => recipeModal.classList.add('hidden'), 320);
+    }
+
+    function renderExistingProductChips() {
+      const container = document.getElementById('existing-products-chips');
+      if (products.length === 0) {
+        container.innerHTML = '<span class="text-xs text-gray-400">Список продуктов пока пуст</span>';
+        return;
+      }
+      container.innerHTML = products.map(p => `
+        <button type="button" data-quick-ing="${escapeHtml(p.name)}" class="px-2.5 py-1 rounded-xl bg-gray-100 hover:bg-orange-100 text-gray-700 text-xs font-medium transition">
+          + ${escapeHtml(p.name)}
+        </button>
+      `).join('');
+
+      container.querySelectorAll('[data-quick-ing]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          addTempIngredient(btn.dataset.quickIng);
+        });
+      });
+    }
+
+    function addTempIngredient(raw) {
+      const clean = raw.trim();
+      if (!clean) return;
+      if (!tempRecipeIngredients.some(i => normalizeName(i) === normalizeName(clean))) {
+        tempRecipeIngredients.push(clean);
+        renderTempIngredients();
+      }
+    }
+
+    function renderTempIngredients() {
+      const list = document.getElementById('selected-ingredients-list');
+      if (tempRecipeIngredients.length === 0) {
+        list.innerHTML = '<span class="text-xs text-gray-400 self-center">Добавьте хотя бы 1 ингредиент...</span>';
+        return;
+      }
+      list.innerHTML = tempRecipeIngredients.map((ing, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-gray-800 text-xs font-bold shadow-xs border border-orange-200/70">
+          ${escapeHtml(ing)}
+          <button type="button" data-remove-temp="${idx}" class="text-gray-400 hover:text-rose-500 font-bold">✕</button>
+        </span>
+      `).join('');
+
+      list.querySelectorAll('[data-remove-temp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          tempRecipeIngredients.splice(Number(btn.dataset.removeTemp), 1);
+          renderTempIngredients();
+        });
+      });
+    }
+
+    document.getElementById('open-recipe-modal-btn').addEventListener('click', openNewRecipeModal);
+    document.getElementById('close-recipe-modal-btn').addEventListener('click', closeNewRecipeModal);
+    recipeBackdrop.addEventListener('click', closeNewRecipeModal);
+
+    document.getElementById('add-ingredient-btn').addEventListener('click', () => {
+      const ingInput = document.getElementById('ingredient-input');
+      addTempIngredient(ingInput.value);
+      ingInput.value = '';
+      ingInput.focus();
+    });
+
+    document.getElementById('ingredient-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const ingInput = document.getElementById('ingredient-input');
+        addTempIngredient(ingInput.value);
+        ingInput.value = '';
+      }
+    });
+
+    document.getElementById('recipe-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('recipe-title-input').value.trim();
+      const time = document.getElementById('recipe-time-input').value.trim();
+      const emoji = document.getElementById('recipe-emoji-input').value;
+      const notes = document.getElementById('recipe-notes-input').value.trim();
+
+      // Если пользователь ввёл ингредиент в поле, но забыл нажать «Добавить»
+      const pendingIng = document.getElementById('ingredient-input').value.trim();
+      if (pendingIng) addTempIngredient(pendingIng);
+
+      if (!title || tempRecipeIngredients.length === 0) {
+        showToast('Укажите название и хотя бы один ингредиент', 'warning');
+        return;
+      }
+
+      await saveRecipeToStore({
+        title,
+        time,
+        emoji,
+        ingredients: [...tempRecipeIngredients],
+        notes,
+        createdBy: currentUser?.name || 'Семья',
+        createdAt: Date.now()
+      });
+
+      closeNewRecipeModal();
+      showToast(`Рецепт «${title}» сохранён! 📖`, 'success');
+    });
+
+    // Детальное окно рецепта
+    const detailModal = document.getElementById('recipe-detail-modal');
+    const detailBackdrop = document.getElementById('detail-backdrop');
+    const detailPanel = document.getElementById('detail-panel');
+
+    function closeRecipeDetailModal() {
+      detailBackdrop.classList.add('opacity-0');
+      detailPanel.classList.add('translate-y-full');
+      setTimeout(() => detailModal.classList.add('hidden'), 320);
+    }
+
+    detailBackdrop.addEventListener('click', closeRecipeDetailModal);
+
+    function openRecipeDetailModal(recipe) {
+      const check = evaluateRecipeAvailability(recipe);
+      const content = document.getElementById('detail-content');
+
+      content.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-orange-100 flex items-center justify-center text-3xl">${recipe.emoji || '🍽️'}</div>
+            <div>
+              <h3 class="text-xl font-extrabold text-gray-900">${escapeHtml(recipe.title)}</h3>
+              <p class="text-xs text-gray-500 font-medium mt-0.5">
+                ${recipe.time ? `⏱ ${escapeHtml(recipe.time)} • ` : ''}Добавил(а): ${escapeHtml(recipe.createdBy || 'Семья')}
+              </p>
+            </div>
+          </div>
+          <button type="button" id="close-detail-x" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 font-bold flex items-center justify-center">✕</button>
+        </div>
+
+        <div class="p-3.5 rounded-2xl ${check.isReady ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-amber-50 border border-amber-200 text-amber-900'}">
+          <p class="text-xs font-extrabold">
+            ${check.isReady
+              ? '✅ Все необходимые продукты есть дома! Можно начинать готовить.'
+              : `⚠️ Не хватает продуктов: ${check.missing.map(m => escapeHtml(m.name)).join(', ')}`}
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Состав блюда и статус</h4>
+          <div class="space-y-2">
+            ${recipe.ingredients.map(ing => {
+              const missObj = check.missing.find(m => normalizeName(m.name) === normalizeName(ing));
+              return `
+                <div class="flex items-center justify-between p-3 rounded-2xl bg-gray-50 border border-gray-100">
+                  <span class="text-sm font-bold text-gray-800">${escapeHtml(ing)}</span>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-xl ${missObj ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                    ${missObj ? (missObj.reason === 'нужно купить' ? '🛒 В списке покупок' : '❌ Нет в списке') : '✅ Есть дома'}
+                  </span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        ${recipe.notes ? `
+          <div>
+            <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Приготовление</h4>
+            <p class="text-sm text-gray-700 leading-relaxed bg-gray-50 p-3.5 rounded-2xl border border-gray-100">${escapeHtml(recipe.notes)}</p>
+          </div>
+        ` : ''}
+
+        <div class="pt-2 flex flex-col gap-2">
+          ${!check.isReady ? `
+            <button type="button" id="detail-add-missing-btn" class="w-full py-3.5 rounded-2xl bg-orange-500 text-white font-bold text-sm shadow-md shadow-orange-500/20 active:scale-98 transition">
+              🛒 Добавить недостающее в список покупок
+            </button>
+          ` : ''}
+          <button type="button" id="detail-delete-recipe-btn" class="w-full py-3 rounded-2xl bg-rose-50 text-rose-600 font-bold text-xs active:scale-98 transition">
+            Удалить рецепт
+          </button>
+        </div>
+      `;
+
+      document.getElementById('close-detail-x').addEventListener('click', closeRecipeDetailModal);
+
+      const addMissingBtn = document.getElementById('detail-add-missing-btn');
+      if (addMissingBtn) {
+        addMissingBtn.addEventListener('click', async () => {
+          await addMissingIngredientsToShoppingList(recipe);
+          closeRecipeDetailModal();
+        });
+      }
+
+      document.getElementById('detail-delete-recipe-btn').addEventListener('click', async () => {
+        await removeRecipeFromStore(recipe.id);
+        closeRecipeDetailModal();
+        showToast('Рецепт удалён', 'info');
+      });
+
+      detailModal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        detailBackdrop.classList.remove('opacity-0');
+        detailPanel.classList.remove('translate-y-full');
+      });
+    }
+
+    // =========================================================
+    // 12. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initStorage();
+    });
+  </script>
+</body>
+</html>
