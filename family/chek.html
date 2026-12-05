@@ -1266,9 +1266,14 @@
     }
 
     // Firebase — единый общий ID комнаты для обоих телефонов (Муж и Жена)
-    // Можете вставить сюда свой firebaseConfig перед загрузкой на GitHub (prorab196.ru/family/chek.html),
-    // чтобы облако работало автоматически на всех устройствах без ручной настройки!
-    const DEFAULT_FIREBASE_CONFIG = null;
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDJtqUQ1oMsqjxqnZD6qdsW_I6kb1yZx18",
+      authDomain: "our-kitchen-aad23.firebaseapp.com",
+      projectId: "our-kitchen-aad23",
+      storageBucket: "our-kitchen-aad23.firebasestorage.app",
+      messagingSenderId: "250868657232",
+      appId: "1:250868657232:web:70e04cdd2ee73c07597555"
+    };
 
     let db = null;
     let auth = null;
