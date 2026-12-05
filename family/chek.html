@@ -4,8 +4,38 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Наша Кухня" />
+  <meta id="theme-color-meta" name="theme-color" content="#F6F5F0" />
   <title>Наша Кухня — Продукты, Рецепты и КБЖУ</title>
+  <script>
+    // Динамически генерируем SVG-иконку и Web App Manifest для красивого добавления на экран «Домой» iPhone
+    (function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#568464"/><stop offset="100%" stop-color="#3F664B"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#g)"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="250">🌿</text></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = iconUrl;
+      document.head.appendChild(appleIcon);
+
+      const manifest = {
+        name: 'Наша Кухня — Продукты и Рецепты',
+        short_name: 'Наша Кухня',
+        start_url: window.location.href,
+        display: 'standalone',
+        background_color: '#F6F5F0',
+        theme_color: '#4E7A5B',
+        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -18,8 +48,10 @@
 
   <style>
     :root {
-      --safe-top: env(safe-area-inset-top, 20px);
-      --safe-bottom: env(safe-area-inset-bottom, 20px);
+      /* Автоматическая подстройка под Safe Area iPhone (Dynamic Island / Notch и Home Indicator) */
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --app-height: 100dvh;
 
       /* Светлая тёплая шалфейно-кремовая тема */
       --bg-app: #F6F5F0;
@@ -65,8 +97,12 @@
 
     html, body {
       max-width: 100%;
+      width: 100%;
       height: 100%;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
       overflow-x: hidden;
+      overscroll-behavior: none;
     }
 
     body {
@@ -78,6 +114,17 @@
       transition: background-color 0.28s ease, color 0.28s ease;
     }
 
+    /* На мобильных (и в режиме экрана «Домой» Standalone) фиксируем каркас строго по реальной высоте окна без пустот */
+    @media (max-width: 639px) {
+      #main-app, #lock-screen {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: var(--app-height, 100dvh);
+        max-width: 100%;
+      }
+    }
+
     /* Десктопное оформление карточки без блокировки скролла */
     @media (min-width: 640px) {
       body {
@@ -86,6 +133,7 @@
         background-color: color-mix(in srgb, var(--bg-app) 88%, #2d3b32 12%);
       }
       #main-app {
+        height: 100dvh;
         background-color: var(--bg-app);
         border-left: 1px solid var(--border-subtle);
         border-right: 1px solid var(--border-subtle);
@@ -99,6 +147,26 @@
       overflow-y: auto;
       overscroll-behavior-y: contain;
       -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(5.75rem + var(--safe-bottom)) !important;
+    }
+
+    /* Отступы безопасных зон iOS для шапки, нижней панели и экрана блокировки */
+    .app-header-safe {
+      padding-top: calc(0.65rem + var(--safe-top));
+    }
+
+    .app-nav-safe {
+      padding-bottom: calc(0.35rem + var(--safe-bottom));
+    }
+
+    .lock-screen-safe {
+      padding-top: calc(1.25rem + var(--safe-top));
+      padding-bottom: calc(1.25rem + var(--safe-bottom));
+    }
+
+    .modal-sheet-safe {
+      max-height: calc(var(--app-height, 100dvh) - max(1rem, var(--safe-top)));
+      padding-bottom: calc(1rem + var(--safe-bottom));
     }
 
     input, textarea, select {
@@ -272,47 +340,47 @@
   <!-- ========================================================= -->
   <!-- ЭКРАН 1: ЧИСТЫЙ ЭКРАН ВХОДА ПО PIN-КОДУ (БЕЗ ПОДСКАЗОК)    -->
   <!-- ========================================================= -->
-  <div id="lock-screen" class="fixed inset-0 z-50 flex flex-col justify-between items-center px-6 py-8 transition-all duration-500" style="background: var(--bg-app); padding-top: max(2.6rem, var(--safe-top)); padding-bottom: max(2rem, var(--safe-bottom));">
-    <div class="flex flex-col items-center text-center mt-2">
-      <div class="w-16 h-16 rounded-[24px] sage-btn flex items-center justify-center text-3xl mb-4">
+  <div id="lock-screen" class="lock-screen-safe fixed inset-0 z-50 flex flex-col justify-between items-center px-5 transition-all duration-500" style="background: var(--bg-app);">
+    <div class="flex flex-col items-center text-center mt-1">
+      <div class="w-15 h-15 sm:w-16 sm:h-16 rounded-[22px] sage-btn flex items-center justify-center text-3xl mb-3">
         🌿
       </div>
       <h1 class="text-2xl font-extrabold tracking-tight">Наша Кухня</h1>
-      <p class="text-xs text-muted mt-1.5 font-medium">Введите код доступа</p>
+      <p class="text-xs text-muted mt-1 font-medium">Введите код доступа</p>
 
       <!-- Точки PIN -->
-      <div id="pin-dots" class="flex items-center gap-4 mt-7">
+      <div id="pin-dots" class="flex items-center gap-4 mt-5">
         <div class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#4E7A5B] dark:border-[#6D9E7B] transition-all duration-200"></div>
         <div class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#4E7A5B] dark:border-[#6D9E7B] transition-all duration-200"></div>
         <div class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#4E7A5B] dark:border-[#6D9E7B] transition-all duration-200"></div>
         <div class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#4E7A5B] dark:border-[#6D9E7B] transition-all duration-200"></div>
       </div>
-      <p id="pin-error" class="text-xs font-semibold text-[#C86D51] dark:text-[#DC8568] h-4 mt-3 opacity-0 transition-opacity">Неверный код доступа</p>
+      <p id="pin-error" class="text-xs font-semibold text-[#C86D51] dark:text-[#DC8568] h-4 mt-2 opacity-0 transition-opacity">Неверный код доступа</p>
     </div>
 
     <!-- Цифровая клавиатура без лишних подсказок -->
-    <div class="w-full max-w-[280px] grid grid-cols-3 gap-y-3.5 gap-x-5 my-auto">
-      <button type="button" data-num="1" class="pin-btn w-[74px] h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">1</button>
-      <button type="button" data-num="2" class="pin-btn w-[74px] h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">2</button>
-      <button type="button" data-num="3" class="pin-btn w-[74px] h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">3</button>
-      <button type="button" data-num="4" class="pin-btn w-[74px] h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">4</button>
-      <button type="button" data-num="5" class="pin-btn w-[74px] h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">5</button>
-      <button type="button" data-num="6" class="pin-btn w-[74px] h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">6</button>
-      <button type="button" data-num="7" class="pin-btn w-[74px] h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">7</button>
-      <button type="button" data-num="8" class="pin-btn w-[74px] h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">8</button>
-      <button type="button" data-num="9" class="pin-btn w-[74px] h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">9</button>
-      <div class="w-[74px] h-[74px] mx-auto flex items-center justify-center">
+    <div class="w-full max-w-[272px] grid grid-cols-3 gap-y-2.5 sm:gap-y-3.5 gap-x-4 my-auto">
+      <button type="button" data-num="1" class="pin-btn w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">1</button>
+      <button type="button" data-num="2" class="pin-btn w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">2</button>
+      <button type="button" data-num="3" class="pin-btn w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">3</button>
+      <button type="button" data-num="4" class="pin-btn w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">4</button>
+      <button type="button" data-num="5" class="pin-btn w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">5</button>
+      <button type="button" data-num="6" class="pin-btn w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">6</button>
+      <button type="button" data-num="7" class="pin-btn w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">7</button>
+      <button type="button" data-num="8" class="pin-btn w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">8</button>
+      <button type="button" data-num="9" class="pin-btn w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">9</button>
+      <div class="w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] mx-auto flex items-center justify-center">
         <button type="button" id="lock-theme-toggle" class="w-11 h-11 rounded-full ios-input flex items-center justify-center text-base active:scale-90 transition" title="Сменить тему">🌓</button>
       </div>
-      <button type="button" data-num="0" class="pin-btn w-[74px] h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">0</button>
-      <button type="button" id="pin-backspace" class="pin-btn w-[74px] h-[74px] mx-auto rounded-full border flex items-center justify-center text-muted active:sage-text" aria-label="Удалить цифру">
+      <button type="button" data-num="0" class="pin-btn w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] mx-auto rounded-full border flex items-center justify-center text-2xl font-semibold">0</button>
+      <button type="button" id="pin-backspace" class="pin-btn w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] mx-auto rounded-full border flex items-center justify-center text-muted active:sage-text" aria-label="Удалить цифру">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z" />
         </svg>
       </button>
     </div>
 
-    <div class="text-[11px] text-muted font-medium flex items-center gap-1.5">
+    <div class="text-[11px] text-muted font-medium flex items-center gap-1.5 pb-1">
       <span id="sync-dot-lock" class="w-2 h-2 rounded-full bg-[#4E7A5B] animate-pulse"></span>
       <span id="sync-status-lock">Подключение...</span>
     </div>
@@ -321,10 +389,10 @@
   <!-- ========================================================= -->
   <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ                                      -->
   <!-- ========================================================= -->
-  <div id="main-app" class="hidden w-full max-w-[480px] h-[100dvh] flex flex-col mx-auto relative overflow-hidden">
+  <div id="main-app" class="hidden w-full max-w-[480px] flex flex-col mx-auto relative overflow-hidden">
 
     <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
-    <header class="shrink-0 z-30 ios-glass border-b px-4 pb-3" style="padding-top: max(0.85rem, var(--safe-top));">
+    <header class="app-header-safe shrink-0 z-30 ios-glass border-b px-4 pb-2.5">
       <div class="flex items-center justify-between gap-2">
         <button type="button" id="header-profile-btn" class="flex items-center gap-3 text-left active:scale-98 transition min-w-0">
           <div id="user-avatar" class="w-10 h-10 rounded-2xl sage-soft flex items-center justify-center text-xl font-bold shrink-0">
@@ -356,48 +424,50 @@
     <!-- ========================================================= -->
     <!-- ВКЛАДКА 1: ПОКУПКИ (ПРОДУКТЫ)                             -->
     <!-- ========================================================= -->
-    <main id="tab-products" class="scroll-area px-4 pt-3.5 pb-28 space-y-3.5">
+    <main id="tab-products" class="scroll-area px-3.5 sm:px-4 pt-3 space-y-3">
 
-      <!-- Форма добавления продукта -->
-      <form id="add-product-form" class="ios-card rounded-3xl p-3.5 space-y-2.5 border">
-        <div class="flex items-center gap-1.5">
+      <!-- Форма добавления продукта (адаптивная для iPhone и Safari) -->
+      <form id="add-product-form" class="ios-card rounded-3xl p-3 sm:p-3.5 space-y-2.5 border">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <input
             type="text"
             id="product-name-input"
-            placeholder="Продукт (напр. Яйца)"
+            placeholder="Продукт (напр. Яйца или Сыр)"
             autocomplete="off"
-            class="flex-1 min-w-0 ios-input rounded-2xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#4E7A5B]/50 transition"
+            class="w-full sm:flex-1 min-w-0 ios-input rounded-2xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-[#4E7A5B]/50 transition"
           />
-          <input
-            type="number"
-            inputmode="decimal"
-            step="any"
-            min="0"
-            id="product-amount-input"
-            placeholder="Кол-во"
-            autocomplete="off"
-            class="w-[68px] ios-input rounded-2xl px-2 py-2.5 text-center font-bold outline-none focus:ring-2 focus:ring-[#4E7A5B]/50 transition shrink-0"
-          />
-          <select
-            id="product-unit-input"
-            aria-label="Единица измерения"
-            class="w-[64px] ios-input rounded-2xl px-1.5 py-2.5 text-center font-bold text-xs outline-none focus:ring-2 focus:ring-[#4E7A5B]/50 transition shrink-0"
-          >
-            <option value="г">г</option>
-            <option value="кг">кг</option>
-            <option value="мл">мл</option>
-            <option value="л">л</option>
-            <option value="шт">шт</option>
-          </select>
-          <button
-            type="submit"
-            class="w-11 h-11 rounded-2xl sage-btn flex items-center justify-center active:scale-90 transition shrink-0"
-            aria-label="Добавить продукт"
-          >
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input
+              type="number"
+              inputmode="decimal"
+              step="any"
+              min="0"
+              id="product-amount-input"
+              placeholder="Кол-во"
+              autocomplete="off"
+              class="flex-1 sm:w-[74px] ios-input rounded-2xl px-2.5 py-2.5 text-center font-bold outline-none focus:ring-2 focus:ring-[#4E7A5B]/50 transition"
+            />
+            <select
+              id="product-unit-input"
+              aria-label="Единица измерения"
+              class="w-[74px] sm:w-[66px] ios-input rounded-2xl px-2 py-2.5 text-center font-bold text-sm outline-none focus:ring-2 focus:ring-[#4E7A5B]/50 transition shrink-0"
+            >
+              <option value="г">г</option>
+              <option value="кг">кг</option>
+              <option value="мл">мл</option>
+              <option value="л">л</option>
+              <option value="шт">шт</option>
+            </select>
+            <button
+              type="submit"
+              class="w-11 h-11 rounded-2xl sage-btn flex items-center justify-center active:scale-90 transition shrink-0"
+              aria-label="Добавить продукт"
+            >
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <!-- Быстрые чипсы -->
@@ -642,7 +712,7 @@
     <!-- ========================================================= -->
     <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ                                   -->
     <!-- ========================================================= -->
-    <nav class="absolute bottom-0 left-0 right-0 z-30 ios-glass border-t" style="padding-bottom: max(0.5rem, var(--safe-bottom));">
+    <nav class="app-nav-safe shrink-0 z-30 ios-glass border-t">
       <div class="w-full grid grid-cols-4 pt-1.5 px-2">
         <button type="button" data-tab="products" class="nav-tab flex flex-col items-center justify-center gap-0.5 py-1 sage-text transition">
           <div class="relative">
@@ -687,7 +757,7 @@
   <!-- ========================================================= -->
   <div id="recipe-modal" class="fixed inset-0 z-50 hidden">
     <div id="recipe-modal-backdrop" class="sheet-backdrop fixed inset-0 bg-black/50 backdrop-blur-xs opacity-0"></div>
-    <div id="recipe-modal-panel" class="sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto rounded-t-[32px] shadow-2xl translate-y-full max-h-[90dvh] flex flex-col overflow-hidden" style="padding-bottom: max(1.25rem, var(--safe-bottom));">
+    <div id="recipe-modal-panel" class="modal-sheet-safe sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto rounded-t-[32px] shadow-2xl translate-y-full flex flex-col overflow-hidden">
       <div class="w-10 h-1.5 rounded-full mx-auto mt-3 mb-2 shrink-0" style="background: var(--border-subtle);"></div>
 
       <div class="px-5 pb-3 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-subtle);">
@@ -821,7 +891,7 @@
   <!-- ========================================================= -->
   <div id="qty-edit-modal" class="fixed inset-0 z-50 hidden">
     <div id="qty-edit-backdrop" class="sheet-backdrop fixed inset-0 bg-black/50 backdrop-blur-xs opacity-0"></div>
-    <div id="qty-edit-panel" class="sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto rounded-t-[32px] shadow-2xl translate-y-full flex flex-col overflow-hidden" style="padding-bottom: max(1.25rem, var(--safe-bottom));">
+    <div id="qty-edit-panel" class="modal-sheet-safe sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto rounded-t-[32px] shadow-2xl translate-y-full flex flex-col overflow-hidden">
       <div class="w-10 h-1.5 rounded-full mx-auto mt-3 mb-2 shrink-0" style="background: var(--border-subtle);"></div>
       <div class="px-5 pb-3 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
         <div>
@@ -875,7 +945,7 @@
   <!-- ========================================================= -->
   <div id="recipe-detail-modal" class="fixed inset-0 z-50 hidden">
     <div id="detail-backdrop" class="sheet-backdrop fixed inset-0 bg-black/50 backdrop-blur-xs opacity-0"></div>
-    <div id="detail-panel" class="sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto rounded-t-[32px] shadow-2xl translate-y-full max-h-[92dvh] flex flex-col overflow-hidden" style="padding-bottom: max(1.25rem, var(--safe-bottom));">
+    <div id="detail-panel" class="modal-sheet-safe sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto rounded-t-[32px] shadow-2xl translate-y-full flex flex-col overflow-hidden">
       <div class="w-10 h-1.5 rounded-full mx-auto mt-3 mb-2 shrink-0" style="background: var(--border-subtle);"></div>
       <div id="detail-content" class="p-5 space-y-4 overflow-y-auto overscroll-contain flex-1 min-h-0"></div>
     </div>
@@ -886,7 +956,7 @@
   <!-- ========================================================= -->
   <div id="planner-pick-modal" class="fixed inset-0 z-50 hidden">
     <div id="planner-pick-backdrop" class="sheet-backdrop fixed inset-0 bg-black/50 backdrop-blur-xs opacity-0"></div>
-    <div id="planner-pick-panel" class="sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto rounded-t-[32px] shadow-2xl translate-y-full max-h-[85dvh] flex flex-col overflow-hidden" style="padding-bottom: max(1.25rem, var(--safe-bottom));">
+    <div id="planner-pick-panel" class="modal-sheet-safe sheet-panel fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto rounded-t-[32px] shadow-2xl translate-y-full flex flex-col overflow-hidden">
       <div class="w-10 h-1.5 rounded-full mx-auto mt-3 mb-2 shrink-0" style="background: var(--border-subtle);"></div>
       <div class="px-5 pb-3 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-subtle);">
         <h3 class="text-base font-extrabold">Выберите рецепт</h3>
@@ -1490,13 +1560,22 @@
     // =========================================================
     // 5. ТЕМЫ И ПРОФИЛИ
     // =========================================================
+    function updateMetaThemeColor(isDark) {
+      const meta = document.getElementById('theme-color-meta');
+      if (meta) {
+        meta.setAttribute('content', isDark ? '#141916' : '#F6F5F0');
+      }
+    }
+
     function applySavedTheme() {
       const savedTheme = localStorage.getItem('fk_theme_v3');
-      if (savedTheme === 'dark') {
+      const isDark = savedTheme === 'dark';
+      if (isDark) {
         document.documentElement.classList.add('dark');
       } else {
         document.documentElement.classList.remove('dark');
       }
+      updateMetaThemeColor(isDark);
     }
 
     function toggleTheme() {
@@ -1504,6 +1583,7 @@
       haptic(10);
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('fk_theme_v3', isDark ? 'dark' : 'light');
+      updateMetaThemeColor(isDark);
       showToast(isDark ? 'Включена тёмная хвойная тема 🌙' : 'Включена светлая шалфейная тема 🌿', 'info');
     }
 
@@ -3708,7 +3788,27 @@
     // =========================================================
     // 16. СТАРТ ПРИЛОЖЕНИЯ
     // =========================================================
+    // 16. АДАПТАЦИЯ ВЫСОТЫ ДЛЯ SAFARI И РЕЖИМА «ЭКРАН ДОМОЙ» (PWA)
+    // =========================================================
+    function syncViewportHeight() {
+      // Используем visualViewport / innerHeight, чтобы убрать пустую полосу снизу
+      // при переключении между Safari (поиск сверху/снизу) и запуском с экрана «Домой»
+      const vv = window.visualViewport;
+      const height = vv ? vv.height : window.innerHeight;
+      document.documentElement.style.setProperty('--app-height', `${height}px`);
+    }
+
+    window.addEventListener('resize', syncViewportHeight, { passive: true });
+    window.addEventListener('orientationchange', () => setTimeout(syncViewportHeight, 120), { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewportHeight, { passive: true });
+    }
+
+    // =========================================================
+    // 17. СТАРТ ПРИЛОЖЕНИЯ
+    // =========================================================
     window.addEventListener('DOMContentLoaded', () => {
+      syncViewportHeight();
       applySavedTheme();
       syncProfileLabels();
       updateSoundBtnUI();
