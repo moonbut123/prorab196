@@ -1308,20 +1308,31 @@
     let fbUser = null;
     let useCloud = false;
     let unsubCloudListeners = [];
+    let productPhotosMap = JSON.parse(localStorage.getItem('fk_product_photos_v4') || '{}');
+    function saveLocalPhotosMap() {
+      try {
+        localStorage.setItem('fk_product_photos_v4', JSON.stringify(productPhotosMap));
+      } catch (e) {}
+    }
     const FAMILY_SHARED_SPACE_ID = 'family-kitchen-shared-2556-5620';
     const appId = typeof __app_id !== 'undefined' && __app_id && __app_id !== 'default-app-id'
       ? __app_id
       : FAMILY_SHARED_SPACE_ID;
 
     // =========================================================
-    // 7. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ, СИНХРОНИЗАЦИЯ И ОБЛАКО
+    // 7. ОБЩИЕ УТИЛИТЫ, PIN-ЭКРАН И ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ
     // =========================================================
     function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function normalizeName(str) {
-      return String(str || '').trim().toLowerCase().replace(/ё/g, 'е');
+      return String(str || '').toLowerCase().trim().replace(/\s+/g, ' ');
     }
 
     function isSameProduct(a, b) {
@@ -1333,143 +1344,227 @@
       return false;
     }
 
-    function showToast(text, type = 'info') {
+    function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const styles = {
-        info: 'ios-card',
-        success: 'sage-btn',
-        warning: 'warn-btn'
-      };
-      toast.className = `${styles[type] || styles.info} px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold text-center animate-item max-w-full`;
-      toast.textContent = text;
-      container.appendChild(toast);
+      if (!container) return;
+      const el = document.createElement('div');
+      const tone = type === 'success'
+        ? 'sage-btn'
+        : type === 'warning'
+          ? 'warn-btn'
+          : 'ios-card';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-lg animate-item text-center ${tone}`;
+      el.textContent = message;
+      container.appendChild(el);
       setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-8px)';
-        toast.style.transition = 'all 0.25s ease';
-        setTimeout(() => toast.remove(), 260);
-      }, 2400);
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
     }
 
     function loadLocalState() {
-      const rawP = localStorage.getItem('fk_products_v4');
-      const rawR = localStorage.getItem('fk_recipes_v4');
-      const rawW = localStorage.getItem('fk_week_v4');
-      products = (rawP ? JSON.parse(rawP) : SEED_PRODUCTS).map(normalizeProductItem);
-      recipes = rawR ? JSON.parse(rawR) : [...SEED_RECIPES];
-      weekPlan = rawW ? JSON.parse(rawW) : {};
+      try {
+        const pRaw = localStorage.getItem('fk_products_v4');
+        const rRaw = localStorage.getItem('fk_recipes_v4');
+        const wRaw = localStorage.getItem('fk_weekplan_v4');
+        products = pRaw ? JSON.parse(pRaw).map(normalizeProductItem) : SEED_PRODUCTS.map(normalizeProductItem);
+        recipes = rRaw ? JSON.parse(rRaw) : [...SEED_RECIPES];
+        weekPlan = wRaw ? JSON.parse(wRaw) : {};
+      } catch (e) {
+        products = SEED_PRODUCTS.map(normalizeProductItem);
+        recipes = [...SEED_RECIPES];
+        weekPlan = {};
+      }
+      products = products.map(p => {
+        const ph = productPhotosMap[p.id] || p.photos || [];
+        return { ...p, photos: ph, photo: ph[0] || null };
+      });
     }
 
     function saveLocalState() {
-      localStorage.setItem('fk_products_v4', JSON.stringify(products));
-      localStorage.setItem('fk_recipes_v4', JSON.stringify(recipes));
-      localStorage.setItem('fk_week_v4', JSON.stringify(weekPlan));
+      try {
+        const compactProducts = products.map(({ photo, photos, ...rest }) => rest);
+        localStorage.setItem('fk_products_v4', JSON.stringify(compactProducts));
+        localStorage.setItem('fk_recipes_v4', JSON.stringify(recipes));
+        localStorage.setItem('fk_weekplan_v4', JSON.stringify(weekPlan));
+      } catch (e) {}
     }
 
-    function updateSyncBadge(online, errorReason = '') {
-      const badge = document.getElementById('sync-badge');
-      const diagEl = document.getElementById('cloud-diag-text');
-      if (badge) {
-        if (online) {
-          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold sage-soft shrink-0';
-          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full sage-bg animate-pulse"></span> Синхр.';
+    function syncProfileLabels() {
+      const p1 = profiles['2556'] || DEFAULT_PROFILES['2556'];
+      const p2 = profiles['5620'] || DEFAULT_PROFILES['5620'];
+
+      const e1 = document.getElementById('prof-2556-emoji');
+      const n1 = document.getElementById('prof-2556-name');
+      const e2 = document.getElementById('prof-5620-emoji');
+      const n2 = document.getElementById('prof-5620-name');
+      if (e1) e1.value = p1.emoji;
+      if (n1) n1.value = p1.name;
+      if (e2) e2.value = p2.emoji;
+      if (n2) n2.value = p2.name;
+
+      if (currentUser && profiles[currentUser.code]) {
+        currentUser = profiles[currentUser.code];
+        const avatarEl = document.getElementById('user-avatar');
+        const greetEl = document.getElementById('user-greeting');
+        if (avatarEl) avatarEl.textContent = currentUser.emoji || '🌿';
+        if (greetEl) greetEl.textContent = `Привет, ${currentUser.name}!`;
+      }
+      const b1 = document.getElementById('badge-current-2556');
+      const b2 = document.getElementById('badge-current-5620');
+      if (b1) b1.classList.toggle('hidden', currentUser?.code !== '2556');
+      if (b2) b2.classList.toggle('hidden', currentUser?.code !== '5620');
+    }
+
+    let pinBuffer = '';
+    function updatePinDots(isError = false) {
+      const dots = document.querySelectorAll('#pin-dots-container .pin-dot');
+      dots.forEach((dot, idx) => {
+        dot.classList.remove('filled', 'error');
+        if (isError) dot.classList.add('error');
+        else if (idx < pinBuffer.length) dot.classList.add('filled');
+      });
+    }
+
+    function unlockApp(userProfile) {
+      currentUser = userProfile;
+      sessionStorage.setItem('fk_active_code', userProfile.code);
+      syncProfileLabels();
+      document.getElementById('lock-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      renderAll();
+    }
+
+    function handlePinDigit(digit) {
+      if (pinBuffer.length >= 4) return;
+      playClickSound(640 + pinBuffer.length * 45, 0.025);
+      haptic(8);
+      pinBuffer += String(digit);
+      updatePinDots();
+
+      if (pinBuffer.length === 4) {
+        const matched = profiles[pinBuffer];
+        if (matched) {
+          playClickSound(840, 0.06);
+          haptic([12, 20, 12]);
+          setTimeout(() => {
+            pinBuffer = '';
+            updatePinDots();
+            unlockApp(matched);
+          }, 140);
         } else {
-          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold warn-soft shrink-0';
-          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full warn-btn"></span> Локально';
+          playClickSound(260, 0.12);
+          haptic([30, 40, 30]);
+          const dotsBox = document.getElementById('pin-dots-container');
+          const statusEl = document.getElementById('pin-status-text');
+          updatePinDots(true);
+          if (dotsBox) dotsBox.classList.add('animate-shake');
+          if (statusEl) statusEl.textContent = 'Неверный код доступа';
+          setTimeout(() => {
+            if (dotsBox) dotsBox.classList.remove('animate-shake');
+            if (statusEl) statusEl.textContent = 'Введите код доступа';
+            pinBuffer = '';
+            updatePinDots();
+          }, 550);
         }
       }
-      if (diagEl) {
-        if (online) {
-          diagEl.innerHTML = `<span class="sage-text font-bold">✅ Подключено к общему облаку!</span> Все изменения между кодами <b>2556</b> и <b>5620</b> синхронизируются автоматически в реальном времени.`;
-        } else {
-          diagEl.innerHTML = `<span class="text-[#C86D51] dark:text-[#DC8568] font-bold">⚠️ Сейчас работает локальный режим (только внутри этого iPhone).</span> ${errorReason ? `(${escapeHtml(errorReason)}) ` : ''}Чтобы изменения у жены сразу появлялись у вас, подключите бесплатный Firebase ниже или перешлите актуальный список кнопкой «Отправить список жене».`;
-        }
+    }
+
+    function parseLooseFirebaseConfig(raw) {
+      const str = String(raw || '').trim();
+      try {
+        const obj = JSON.parse(str);
+        if (obj && obj.apiKey && obj.projectId) return obj;
+      } catch (e) {}
+
+      const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'databaseURL'];
+      const extracted = {};
+      for (const k of keys) {
+        const re = new RegExp(`["']?${k}["']?\\s*:\\s*["']([^"']+)["']`);
+        const m = str.match(re);
+        if (m) extracted[k] = m[1];
       }
+      if (!extracted.apiKey || !extracted.projectId) {
+        throw new Error('Не найдены apiKey и projectId');
+      }
+      return extracted;
     }
 
     function getResolvedFirebaseConfig() {
-      if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
-        return DEFAULT_FIREBASE_CONFIG;
-      }
+      try {
+        const customRaw = localStorage.getItem('fk_custom_fb_config');
+        if (customRaw) {
+          const parsed = JSON.parse(customRaw);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        }
+      } catch (e) {}
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
         try {
           return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
         } catch (e) {}
       }
-      const savedCustom = localStorage.getItem('fk_custom_fb_config');
-      if (savedCustom) {
-        try {
-          return JSON.parse(savedCustom);
-        } catch (e) {}
-      }
-      return null;
+      return DEFAULT_FIREBASE_CONFIG;
     }
 
-    function parseLooseFirebaseConfig(rawText) {
-      const text = String(rawText || '').trim();
-      const braceStart = text.indexOf('{');
-      const braceEnd = text.lastIndexOf('}');
-      if (braceStart === -1 || braceEnd === -1 || braceEnd <= braceStart) {
-        throw new Error('Не найден объект { ... }');
+    function updateSyncBadge(connected, errMsg = '') {
+      const badge = document.getElementById('sync-badge');
+      const diag = document.getElementById('cloud-diag-text');
+      if (badge) {
+        badge.innerHTML = connected
+          ? `<span class="w-1.5 h-1.5 rounded-full sage-bg"></span> Синхр.`
+          : `<span class="w-1.5 h-1.5 rounded-full bg-[#C86D51]"></span> Локально`;
+        badge.className = connected
+          ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold sage-soft shrink-0'
+          : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold warn-soft shrink-0';
       }
-      let objStr = text.slice(braceStart, braceEnd + 1);
-      // Превращаем JS-объект из консоли Firebase (где ключи без кавычек) в валидный JSON
-      objStr = objStr
-        .replace(/\/\/.*$/gm, '')
-        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-        .replace(/:\s*'([^']*)'/g, ': "$1"')
-        .replace(/,\s*}/g, '}');
-      const parsed = JSON.parse(objStr);
-      if (!parsed.apiKey || !parsed.projectId) {
-        throw new Error('В объекте отсутствуют apiKey или projectId');
+      if (diag) {
+        diag.textContent = connected
+          ? '✅ Облако подключено: оба iPhone (2556 и 5620) синхронизируются в реальном времени.'
+          : `⚠️ Работает локально на этом телефоне${errMsg ? ' (' + errMsg + ')' : ''}.`;
       }
-      return parsed;
     }
 
     async function initCloudSync() {
       loadLocalState();
-      const customInp = document.getElementById('custom-fb-config-input');
-      const savedCustom = localStorage.getItem('fk_custom_fb_config');
-      if (customInp && savedCustom) customInp.value = savedCustom;
+      const cfg = getResolvedFirebaseConfig();
+      if (!cfg || !cfg.apiKey || !cfg.projectId) {
+        useCloud = false;
+        updateSyncBadge(false, 'не задан конфиг Firebase');
+        return;
+      }
 
       try {
-        const firebaseConfig = getResolvedFirebaseConfig();
-        if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
-          updateSyncBadge(false, 'не задан конфиг облачной базы');
-          return;
+        if (!db || !auth) {
+          const app = initializeApp(cfg);
+          auth = getAuth(app);
+          db = getFirestore(app);
         }
-
-        const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
+        if (!auth.currentUser) {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
         }
         fbUser = auth.currentUser;
-        if (!fbUser) {
-          updateSyncBadge(false, 'не удалось авторизоваться');
-          return;
-        }
-
-        useCloud = true;
-        updateSyncBadge(true);
-        subscribeCloudCollections();
-      } catch (err) {
+        useCloud = Boolean(fbUser);
+        updateSyncBadge(useCloud);
+        if (useCloud) subscribeCloudCollections();
+      } catch (e) {
         useCloud = false;
-        updateSyncBadge(false, err?.message || 'ошибка сети или правил доступа');
+        updateSyncBadge(false, e?.message || 'ошибка входа в Firebase');
       }
     }
 
     function subscribeCloudCollections() {
-      if (!db || !fbUser) return;
+      if (!useCloud || !db || !fbUser) return;
       unsubCloudListeners.forEach(fn => { try { fn(); } catch (e) {} });
       unsubCloudListeners = [];
 
       const prodCol = collection(db, 'artifacts', appId, 'public', 'data', 'fk4_products');
+      const photosCol = collection(db, 'artifacts', appId, 'public', 'data', 'fk4_product_photos');
       const recCol = collection(db, 'artifacts', appId, 'public', 'data', 'fk4_recipes');
       const metaDoc = doc(db, 'artifacts', appId, 'public', 'data', 'fk4_meta', 'shared');
 
@@ -1481,16 +1576,64 @@
           seededProd = true;
           const initialList = products.length > 0 ? products : SEED_PRODUCTS;
           for (const p of initialList) {
-            const { id, ...data } = p;
+            const { id, photo, photos, ...data } = p;
             await setDoc(doc(prodCol, id), data);
           }
           return;
         }
         seededProd = true;
-        products = snap.docs.map(d => normalizeProductItem({ id: d.id, ...d.data() }));
+        products = snap.docs.map(d => {
+          const item = normalizeProductItem({ id: d.id, ...d.data() });
+          if (Array.isArray(productPhotosMap[d.id]) && productPhotosMap[d.id].length > 0) {
+            item.photos = productPhotosMap[d.id];
+            item.photo = item.photos[0];
+          }
+          return item;
+        });
         saveLocalState();
         renderAll();
       }, (err) => updateSyncBadge(false, err?.message || 'нет доступа к коллекции продуктов'));
+
+      const uPhotos = onSnapshot(photosCol, (snap) => {
+        const nextMap = {};
+        snap.docs.forEach(d => {
+          const data = d.data();
+          if (!data || !data.productId || !data.dataUrl) return;
+          if (!nextMap[data.productId]) nextMap[data.productId] = [];
+          nextMap[data.productId].push({
+            id: d.id,
+            dataUrl: data.dataUrl,
+            createdAt: data.createdAt || 0
+          });
+        });
+
+        const cleanMap = {};
+        for (const [prodId, arr] of Object.entries(nextMap)) {
+          arr.sort((a, b) => a.createdAt - b.createdAt);
+          cleanMap[prodId] = arr.slice(0, 4).map(x => x.dataUrl);
+        }
+
+        for (const p of products) {
+          if (!cleanMap[p.id] && Array.isArray(p.photos) && p.photos.length > 0) {
+            cleanMap[p.id] = p.photos;
+          }
+        }
+
+        productPhotosMap = cleanMap;
+        saveLocalPhotosMap();
+        products = products.map(p => {
+          const ph = productPhotosMap[p.id] || p.photos || [];
+          return { ...p, photos: ph, photo: ph[0] || null };
+        });
+        saveLocalState();
+        renderProducts();
+
+        const openPhotoProdId = document.getElementById('photo-modal-prod-id')?.value;
+        const photoModalEl = document.getElementById('product-photo-modal');
+        if (openPhotoProdId && photoModalEl && !photoModalEl.classList.contains('hidden')) {
+          openProductPhotoModal(openPhotoProdId);
+        }
+      }, () => {});
 
       const u2 = onSnapshot(recCol, async (snap) => {
         if (snap.empty && !seededRec) {
@@ -1522,7 +1665,7 @@
         }
       }, () => {});
 
-      unsubCloudListeners.push(u1, u2, u3);
+      unsubCloudListeners.push(u1, uPhotos, u2, u3);
     }
 
     async function forceCloudSyncNow(silent = false) {
@@ -1535,17 +1678,39 @@
         }
         if (useCloud && db && fbUser) {
           const prodCol = collection(db, 'artifacts', appId, 'public', 'data', 'fk4_products');
+          const photosCol = collection(db, 'artifacts', appId, 'public', 'data', 'fk4_product_photos');
           const recCol = collection(db, 'artifacts', appId, 'public', 'data', 'fk4_recipes');
           const metaDoc = doc(db, 'artifacts', appId, 'public', 'data', 'fk4_meta', 'shared');
 
-          const [pSnap, rSnap, mSnap] = await Promise.all([
+          const [pSnap, phSnap, rSnap, mSnap] = await Promise.all([
             getDocs(prodCol),
+            getDocs(photosCol),
             getDocs(recCol),
             getDoc(metaDoc)
           ]);
 
+          if (!phSnap.empty) {
+            const nextMap = {};
+            phSnap.docs.forEach(d => {
+              const data = d.data();
+              if (data?.productId && data?.dataUrl) {
+                if (!nextMap[data.productId]) nextMap[data.productId] = [];
+                nextMap[data.productId].push({ dataUrl: data.dataUrl, createdAt: data.createdAt || 0 });
+              }
+            });
+            for (const [k, arr] of Object.entries(nextMap)) {
+              arr.sort((a, b) => a.createdAt - b.createdAt);
+              productPhotosMap[k] = arr.slice(0, 4).map(x => x.dataUrl);
+            }
+            saveLocalPhotosMap();
+          }
+
           if (!pSnap.empty) {
-            products = pSnap.docs.map(d => normalizeProductItem({ id: d.id, ...d.data() }));
+            products = pSnap.docs.map(d => {
+              const item = normalizeProductItem({ id: d.id, ...d.data() });
+              const ph = productPhotosMap[d.id] || item.photos || [];
+              return { ...item, photos: ph, photo: ph[0] || null };
+            });
           }
           if (!rSnap.empty) {
             recipes = rSnap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1702,6 +1867,14 @@
       const id = item.id || 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const existing = products.find(p => p.id === id) || {};
       const payload = normalizeProductItem({ ...existing, ...item, id });
+      if (item.photos !== undefined) {
+        productPhotosMap[id] = payload.photos;
+        saveLocalPhotosMap();
+      } else if (productPhotosMap[id]) {
+        payload.photos = productPhotosMap[id];
+        payload.photo = payload.photos[0] || null;
+      }
+
       const idx = products.findIndex(p => p.id === id);
       if (idx >= 0) products[idx] = payload;
       else products.unshift(payload);
@@ -1709,17 +1882,70 @@
       renderAll();
 
       if (useCloud && db && fbUser) {
-        const { id: docId, ...data } = payload;
-        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'fk4_products', docId), data);
+        const { id: docId, photo, photos, ...cloudData } = payload;
+        cloudData.photoCount = payload.photos.length;
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'fk4_products', docId), cloudData);
+      }
+    }
+
+    async function syncProductPhotosToCloud(productId, photosArray) {
+      const cleanPhotos = (photosArray || []).filter(Boolean).slice(0, 4);
+      productPhotosMap[productId] = cleanPhotos;
+      saveLocalPhotosMap();
+
+      const idx = products.findIndex(p => p.id === productId);
+      if (idx >= 0) {
+        products[idx] = {
+          ...products[idx],
+          photos: cleanPhotos,
+          photo: cleanPhotos[0] || null,
+          updatedAt: Date.now()
+        };
+        saveLocalState();
+        renderProducts();
+      }
+
+      if (useCloud && db && fbUser) {
+        const photosCol = collection(db, 'artifacts', appId, 'public', 'data', 'fk4_product_photos');
+        const existingSnap = await getDocs(photosCol);
+        for (const d of existingSnap.docs) {
+          if (d.data()?.productId === productId) {
+            await deleteDoc(doc(photosCol, d.id));
+          }
+        }
+        const now = Date.now();
+        for (let i = 0; i < cleanPhotos.length; i++) {
+          const phDocId = `${productId}_ph_${i}_${now}`;
+          await setDoc(doc(photosCol, phDocId), {
+            productId,
+            index: i,
+            dataUrl: cleanPhotos[i],
+            createdAt: now + i
+          });
+        }
+        if (idx >= 0) {
+          const { id: docId, photo, photos, ...cloudData } = products[idx];
+          cloudData.photoCount = cleanPhotos.length;
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'fk4_products', docId), cloudData);
+        }
       }
     }
 
     async function removeProduct(id) {
       products = products.filter(p => p.id !== id);
+      delete productPhotosMap[id];
+      saveLocalPhotosMap();
       saveLocalState();
       renderAll();
       if (useCloud && db && fbUser) {
         await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'fk4_products', id));
+        const photosCol = collection(db, 'artifacts', appId, 'public', 'data', 'fk4_product_photos');
+        const snap = await getDocs(photosCol);
+        for (const d of snap.docs) {
+          if (d.data()?.productId === id) {
+            await deleteDoc(doc(photosCol, d.id));
+          }
+        }
       }
     }
 
@@ -1892,45 +2118,37 @@
 
       for (const ing of normalized) {
         const homeMatch = products.find(p => p.status === 'home' && isSameProduct(p.name, ing.name));
-        const buyMatch = products.find(p => p.status === 'buy' && isSameProduct(p.name, ing.name));
-
         if (!homeMatch) {
           missing.push({
             ...ing,
+            reason: 'not_home',
             missingAmount: ing.amount,
             missingUnit: ing.unit,
-            reason: buyMatch ? 'marked_to_buy' : 'not_in_list'
+            homeAmountLabel: '0'
           });
           continue;
         }
 
-        const ingDim = getUnitDimension(ing.unit);
-        const homeDim = getUnitDimension(homeMatch.unit);
-
-        if (ingDim === homeDim) {
-          const reqBase = toBaseAmount(ing.amount, ing.unit);
+        if (getUnitDimension(homeMatch.unit) === getUnitDimension(ing.unit)) {
           const homeBase = toBaseAmount(homeMatch.amount, homeMatch.unit);
-          const remainingBase = Math.max(0, homeBase - reqBase);
-          const remainingInHomeUnit = fromBaseAmount(remainingBase, homeMatch.unit);
-
-          if (homeBase + 0.001 >= reqBase) {
+          const reqBase = toBaseAmount(ing.amount, ing.unit);
+          if (homeBase + 0.0001 < reqBase) {
+            const diffBase = reqBase - homeBase;
+            missing.push({
+              ...ing,
+              reason: 'insufficient_stock',
+              missingAmount: fromBaseAmount(diffBase, ing.unit),
+              missingUnit: ing.unit,
+              homeAmountLabel: formatShortAmount(homeMatch.amount, homeMatch.unit)
+            });
+          } else {
+            const remBase = Math.max(0, homeBase - reqBase);
             available.push({
               ...ing,
               homeProduct: homeMatch,
               homeAmountLabel: formatShortAmount(homeMatch.amount, homeMatch.unit),
-              remainingAfterLabel: formatShortAmount(remainingInHomeUnit, homeMatch.unit),
+              remainingAfterLabel: formatShortAmount(fromBaseAmount(remBase, homeMatch.unit), homeMatch.unit),
               lowStock: Boolean(homeMatch.lowStock)
-            });
-          } else {
-            const diffBase = reqBase - homeBase;
-            const missingInIngUnit = fromBaseAmount(diffBase, ing.unit);
-            missing.push({
-              ...ing,
-              homeProduct: homeMatch,
-              homeAmountLabel: formatShortAmount(homeMatch.amount, homeMatch.unit),
-              missingAmount: missingInIngUnit,
-              missingUnit: ing.unit,
-              reason: 'insufficient_stock'
             });
           }
         } else {
@@ -1950,94 +2168,6 @@
         available,
         all: normalized
       };
-    }
-
-    // =========================================================
-    // 9. ЭКРАН ВХОДА ПО PIN (2556 И 5620)
-    // =========================================================
-    let pinBuffer = '';
-    const pinDots = document.querySelectorAll('.pin-dot');
-    const pinDotsContainer = document.getElementById('pin-dots-container');
-    const pinStatusText = document.getElementById('pin-status-text');
-
-    function syncProfileLabels() {
-      document.getElementById('prof-2556-emoji').value = profiles['2556'].emoji;
-      document.getElementById('prof-2556-name').value = profiles['2556'].name;
-      document.getElementById('prof-5620-emoji').value = profiles['5620'].emoji;
-      document.getElementById('prof-5620-name').value = profiles['5620'].name;
-
-      if (currentUser && profiles[currentUser.code]) {
-        currentUser = profiles[currentUser.code];
-        document.getElementById('user-greeting').textContent = `Привет, ${currentUser.name}!`;
-        document.getElementById('user-avatar').textContent = currentUser.emoji;
-      }
-    }
-
-    function updatePinDots(isError = false) {
-      pinDots.forEach((dot, i) => {
-        dot.classList.remove('filled', 'error');
-        if (isError) dot.classList.add('error');
-        else if (i < pinBuffer.length) dot.classList.add('filled');
-      });
-    }
-
-    function unlockApp(profile) {
-      currentUser = profile;
-      sessionStorage.setItem('fk_active_code', profile.code);
-      syncProfileLabels();
-      document.getElementById('badge-current-2556').classList.toggle('hidden', profile.code !== '2556');
-      document.getElementById('badge-current-5620').classList.toggle('hidden', profile.code !== '5620');
-
-      const lockEl = document.getElementById('lock-screen');
-      const appEl = document.getElementById('main-app');
-      lockEl.style.opacity = '0';
-      lockEl.style.transform = 'scale(1.03)';
-      setTimeout(() => {
-        lockEl.classList.add('hidden');
-        lockEl.style.opacity = '';
-        lockEl.style.transform = '';
-        appEl.classList.remove('hidden');
-        renderAll();
-      }, 220);
-    }
-
-    function handlePinDigit(digit) {
-      if (pinBuffer.length >= 4) return;
-      playClickSound(680);
-      haptic(10);
-      pinBuffer += digit;
-      updatePinDots();
-
-      if (pinBuffer.length === 4) {
-        const matched = profiles[pinBuffer];
-        if (matched) {
-          playClickSound(880, 0.08);
-          haptic([15, 30, 15]);
-          pinStatusText.textContent = `Добро пожаловать, ${matched.name}!`;
-          pinStatusText.className = 'text-sm sage-text mt-1 h-5 font-bold';
-          setTimeout(() => {
-            unlockApp(matched);
-            pinBuffer = '';
-            updatePinDots();
-            pinStatusText.textContent = 'Введите код доступа';
-            pinStatusText.className = 'text-sm text-muted mt-1 h-5 font-medium';
-          }, 220);
-        } else {
-          playClickSound(210, 0.14);
-          haptic([40, 30, 40]);
-          updatePinDots(true);
-          pinStatusText.textContent = 'Неверный код';
-          pinStatusText.className = 'text-sm text-[#C86D51] mt-1 h-5 font-semibold';
-          pinDotsContainer.classList.add('animate-shake');
-          setTimeout(() => {
-            pinDotsContainer.classList.remove('animate-shake');
-            pinBuffer = '';
-            updatePinDots();
-            pinStatusText.textContent = 'Введите код доступа';
-            pinStatusText.className = 'text-sm text-muted mt-1 h-5 font-medium';
-          }, 560);
-        }
-      }
     }
 
     document.querySelectorAll('[data-key]').forEach(btn => {
@@ -3129,12 +3259,7 @@
             e.stopPropagation();
             const delIdx = Number(btn.dataset.delPhotoIdx);
             const nextPhotos = itemPhotos.filter((_, i) => i !== delIdx);
-            await saveProduct({
-              id: item.id,
-              photos: nextPhotos,
-              photo: nextPhotos[0] || null,
-              updatedAt: Date.now()
-            });
+            await syncProductPhotosToCloud(item.id, nextPhotos);
             playClickSound(460);
             openProductPhotoModal(item.id);
             showToast('Фото удалено', 'info');
@@ -3243,11 +3368,12 @@
     })();
 
     document.getElementById('upload-product-photo-btn').addEventListener('click', () => {
+      playClickSound(640);
       photoFileInput.value = '';
       photoFileInput.click();
     });
 
-    function compressImageToDataUrl(file, maxSize = 1024, quality = 0.85) {
+    function compressImageToDataUrl(file, maxSize = 1280, startQuality = 0.84) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
@@ -3267,7 +3393,15 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
+
+            // Автоподбор качества, чтобы каждый снимок был чётким, но строго меньше 480 КБ для Firestore
+            let q = startQuality;
+            let dataUrl = canvas.toDataURL('image/jpeg', q);
+            while (dataUrl.length > 480000 && q > 0.45) {
+              q = Math.round((q - 0.1) * 100) / 100;
+              dataUrl = canvas.toDataURL('image/jpeg', q);
+            }
+            resolve(dataUrl);
           };
           img.onerror = reject;
           img.src = ev.target.result;
@@ -3290,25 +3424,26 @@
         return;
       }
 
+      const uploadBtn = document.getElementById('upload-product-photo-btn');
+      const uploadLabel = document.getElementById('upload-photo-btn-label');
+      uploadBtn.disabled = true;
+      uploadLabel.textContent = '⏳ Загружаем в облако...';
+
       try {
         const toProcess = files.slice(0, slotsLeft);
         for (const f of toProcess) {
-          const hdDataUrl = await compressImageToDataUrl(f, 1024, 0.85);
+          const hdDataUrl = await compressImageToDataUrl(f, 1280, 0.84);
           existingPhotos.push(hdDataUrl);
         }
-        await saveProduct({
-          id: prodId,
-          photos: existingPhotos,
-          photo: existingPhotos[0] || null,
-          addedBy: currentUser?.name || 'Семья',
-          updatedAt: Date.now()
-        });
+        await syncProductPhotosToCloud(prodId, existingPhotos);
         playClickSound(760, 0.06);
         haptic(15);
         openProductPhotoModal(prodId);
         showToast(`Добавлено фото (${existingPhotos.length}/4) в высоком качестве! 📷`, 'success');
       } catch (err) {
-        showToast('Не удалось обработать фото (возможно, слишком большой размер для облака)', 'warning');
+        uploadBtn.disabled = false;
+        uploadLabel.textContent = '📷 Добавить фото (до 4 шт.)';
+        showToast('Ошибка загрузки фото: ' + (err?.message || 'проверьте сеть'), 'warning');
       }
     });
 
