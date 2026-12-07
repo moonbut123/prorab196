@@ -3,104 +3,178 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Gemini Voice</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      display: grid;
-      place-items: center;
+    html, body {
       margin: 0;
-      height: 100dvh;
+      padding: 0;
+      width: 100%;
+      height: 100%;
       background: #0f172a;
+      color: #e2e8f0;
       font-family: system-ui, -apple-system, sans-serif;
-      user-select: none;
-      cursor: pointer;
       overflow: hidden;
     }
-    .wrap { text-align: center; padding: 24px; width: 100%; }
+    .screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      padding: 16px;
+      text-align: center;
+    }
     .v {
-      font-size: 24vh;
+      font-size: 22vh;
       line-height: 1;
       font-weight: 700;
       color: #2dd4bf;
-      transition: transform .15s ease, color .2s ease;
+      transition: transform .15s, color .2s;
     }
     .l {
       margin-top: 2vh;
-      font-size: 5.5vh;
+      font-size: 5vh;
       font-weight: 600;
       color: #8a94a3;
-      letter-spacing: .12em;
-      text-transform: uppercase;
+      letter-spacing: .1em;
     }
     .sub {
-      margin-top: 2vh;
-      font-size: 2vh;
-      color: #64748b;
+      margin-top: 1.5vh;
+      font-size: 2.2vh;
+      color: #94a3b8;
+      max-width: 90%;
       word-break: break-word;
     }
-    .talk { transform: scale(1.12); color: #38bdf8; }
+    .talk { transform: scale(1.1); color: #38bdf8; }
     .err { color: #f87171; }
+    
+    /* Форма ввода ключа вместо заблокированного prompt() */
+    .key-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      width: 90%;
+      max-width: 400px;
+    }
+    .key-box input {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #fff;
+      outline: none;
+    }
+    .key-box button {
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      background: #2dd4bf;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .reset-btn {
+      position: fixed;
+      bottom: 8px;
+      right: 10px;
+      font-size: 11px;
+      color: #475569;
+      background: none;
+      border: none;
+      padding: 6px;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap" id="box">
+
+  <!-- Экран ввода ключа -->
+  <div class="screen key-box" id="keyScreen">
+    <div style="font-size: 18px; font-weight: 600;">Вставь Gemini API Key</div>
+    <input type="text" id="keyInput" placeholder="AIzaSy...">
+    <button id="saveKeyBtn">Сохранить</button>
+  </div>
+
+  <!-- Главный экран -->
+  <div class="screen" id="mainScreen">
     <div class="v" id="v">●</div>
     <div class="l" id="l">НАЖМИ</div>
     <div class="sub" id="sub"></div>
   </div>
 
+  <button class="reset-btn" id="resetBtn">Сброс ключа</button>
+
   <script>
     const MODEL = 'models/gemini-2.0-flash-exp';
-    const box = document.getElementById('box');
+    const keyScreen = document.getElementById('keyScreen');
+    const mainScreen = document.getElementById('mainScreen');
+    const keyInput = document.getElementById('keyInput');
+    const saveKeyBtn = document.getElementById('saveKeyBtn');
+    const resetBtn = document.getElementById('resetBtn');
     const v = document.getElementById('v');
     const l = document.getElementById('l');
     const sub = document.getElementById('sub');
 
     let ws = null, actx = null, stream = null, proc = null, active = false, playTime = 0;
 
-    // Ключ сохраняется в памяти браузера телефона, чтобы не светить его в открытом репозитории GitHub
-    function getApiKey() {
-      let key = localStorage.getItem('gemini_api_key');
-      if (!key) {
-        key = prompt('Вставь свой Gemini API Key (сохранится только на этом устройстве):');
-        if (key && key.trim()) {
-          localStorage.setItem('gemini_api_key', key.trim());
-        }
+    function checkKey() {
+      const k = localStorage.getItem('gemini_api_key');
+      if (!k) {
+        mainScreen.style.display = 'none';
+        keyScreen.style.display = 'flex';
+      } else {
+        keyScreen.style.display = 'none';
+        mainScreen.style.display = 'flex';
       }
-      return key ? key.trim() : '';
     }
 
-    // Долгое нажатие сбрасывает сохранённый ключ, если нужно поменять
-    let pressTimer;
-    box.ontouchstart = () => { pressTimer = setTimeout(() => { localStorage.removeItem('gemini_api_key'); alert('Ключ сброшен'); }, 2000); };
-    box.ontouchend = () => clearTimeout(pressTimer);
+    saveKeyBtn.onclick = () => {
+      const val = keyInput.value.trim();
+      if (val) {
+        localStorage.setItem('gemini_api_key', val);
+        checkKey();
+      }
+    };
 
-    box.onclick = async () => {
+    resetBtn.onclick = (e) => {
+      e.stopPropagation();
+      stop();
+      localStorage.removeItem('gemini_api_key');
+      keyInput.value = '';
+      checkKey();
+    };
+
+    checkKey();
+
+    mainScreen.onclick = async () => {
       if (active) { stop(); return; }
 
-      const apiKey = getApiKey();
-      if (!apiKey) {
-        setError('НЕТ КЛЮЧА', 'Нажми на экран и вставь API Key');
-        return;
-      }
+      const apiKey = localStorage.getItem('gemini_api_key');
+      if (!apiKey) { checkKey(); return; }
 
       try {
-        sub.textContent = '';
         v.classList.remove('err');
-        l.textContent = 'МИКРОФОН...';
+        l.textContent = 'ШАГ 1...';
+        sub.textContent = 'Проверка API микрофона';
 
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }
-        });
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('WebView блокирует mediaDevices (нужен браузер)');
+        }
 
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+        l.textContent = 'ШАГ 2...';
+        sub.textContent = 'Запуск звука';
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         actx = new AudioCtx({ sampleRate: 16000 });
         if (actx.state === 'suspended') await actx.resume();
 
-        l.textContent = 'СВЯЗЬ...';
+        l.textContent = 'ШАГ 3...';
+        sub.textContent = 'Подключение к Google';
         const uri = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${apiKey}`;
         ws = new WebSocket(uri);
 
@@ -108,6 +182,7 @@
           active = true;
           v.classList.remove('err');
           l.textContent = 'СЛУШАЮ';
+          sub.textContent = '';
 
           ws.send(JSON.stringify({
             setup: {
@@ -117,7 +192,7 @@
                 speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Aoede' } } }
               },
               systemInstruction: {
-                parts: [{ text: 'Отвечай на русском языке максимально кратко, прямо и по делу, без длинных вступлений.' }]
+                parts: [{ text: 'Отвечай на русском языке максимально кратко, прямо и по делу.' }]
               }
             }
           }));
@@ -142,13 +217,13 @@
           }
         };
 
-        ws.onerror = () => setError('ОШИБКА СЕТИ', 'Проверь ключ или интернет');
+        ws.onerror = () => setError('ОШИБКА WS', 'Неверный API-ключ или нет сети');
         ws.onclose = (ev) => {
-          if (active) setError('ОТКЛЮЧЕНО', ev.reason || `Код: ${ev.code}`);
+          if (active) setError('ЗАКРЫТО', ev.reason || `Код ${ev.code}`);
           cleanup();
         };
       } catch (err) {
-        setError('НЕТ ДОСТУПА', err.name + ': ' + err.message);
+        setError('ОШИБКА', (err.name || '') + ': ' + (err.message || err));
         cleanup();
       }
     };
@@ -167,7 +242,6 @@
         let binary = '';
         const bytes = new Uint8Array(i16.buffer);
         for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
-
         ws.send(JSON.stringify({
           realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: btoa(binary) }] }
         }));
@@ -180,7 +254,6 @@
       if (!actx) return;
       v.classList.add('talk');
       l.textContent = 'ГОВОРЮ';
-
       const bin = atob(b64);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
