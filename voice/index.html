@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Gemini Voice</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      display: grid;
+      place-items: center;
+      margin: 0;
+      height: 100dvh;
+      background: #0f172a;
+      font-family: system-ui, -apple-system, sans-serif;
+      user-select: none;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .wrap { text-align: center; padding: 24px; width: 100%; }
+    .v {
+      font-size: 24vh;
+      line-height: 1;
+      font-weight: 700;
+      color: #2dd4bf;
+      transition: transform .15s ease, color .2s ease;
+    }
+    .l {
+      margin-top: 2vh;
+      font-size: 5.5vh;
+      font-weight: 600;
+      color: #8a94a3;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .sub {
+      margin-top: 2vh;
+      font-size: 2vh;
+      color: #64748b;
+      word-break: break-word;
+    }
+    .talk { transform: scale(1.12); color: #38bdf8; }
+    .err { color: #f87171; }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="box">
+    <div class="v" id="v">●</div>
+    <div class="l" id="l">НАЖМИ</div>
+    <div class="sub" id="sub"></div>
+  </div>
+
+  <script>
+    const MODEL = 'models/gemini-2.0-flash-exp';
+    const box = document.getElementById('box');
+    const v = document.getElementById('v');
+    const l = document.getElementById('l');
+    const sub = document.getElementById('sub');
+
+    let ws = null, actx = null, stream = null, proc = null, active = false, playTime = 0;
+
+    // Ключ сохраняется в памяти браузера телефона, чтобы не светить его в открытом репозитории GitHub
+    function getApiKey() {
+      let key = localStorage.getItem('gemini_api_key');
+      if (!key) {
+        key = prompt('Вставь свой Gemini API Key (сохранится только на этом устройстве):');
+        if (key && key.trim()) {
+          localStorage.setItem('gemini_api_key', key.trim());
+        }
+      }
+      return key ? key.trim() : '';
+    }
+
+    // Долгое нажатие сбрасывает сохранённый ключ, если нужно поменять
+    let pressTimer;
+    box.ontouchstart = () => { pressTimer = setTimeout(() => { localStorage.removeItem('gemini_api_key'); alert('Ключ сброшен'); }, 2000); };
+    box.ontouchend = () => clearTimeout(pressTimer);
+
+    box.onclick = async () => {
+      if (active) { stop(); return; }
+
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        setError('НЕТ КЛЮЧА', 'Нажми на экран и вставь API Key');
+        return;
+      }
+
+      try {
+        sub.textContent = '';
+        v.classList.remove('err');
+        l.textContent = 'МИКРОФОН...';
+
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }
+        });
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        actx = new AudioCtx({ sampleRate: 16000 });
+        if (actx.state === 'suspended') await actx.resume();
+
+        l.textContent = 'СВЯЗЬ...';
+        const uri = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${apiKey}`;
+        ws = new WebSocket(uri);
+
+        ws.onopen = () => {
+          active = true;
+          v.classList.remove('err');
+          l.textContent = 'СЛУШАЮ';
+
+          ws.send(JSON.stringify({
+            setup: {
+              model: MODEL,
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Aoede' } } }
+              },
+              systemInstruction: {
+                parts: [{ text: 'Отвечай на русском языке максимально кратко, прямо и по делу, без длинных вступлений.' }]
+              }
+            }
+          }));
+
+          startMic();
+        };
+
+        ws.onmessage = async (e) => {
+          const raw = e.data instanceof Blob ? await e.data.text() : e.data;
+          const data = JSON.parse(raw);
+          const parts = data.serverContent?.modelTurn?.parts;
+          if (parts) {
+            for (const p of parts) {
+              if (p.inlineData?.mimeType?.startsWith('audio/pcm')) {
+                playAudio(p.inlineData.data);
+              }
+            }
+          }
+          if (data.serverContent?.turnComplete) {
+            v.classList.remove('talk');
+            if (active) l.textContent = 'СЛУШАЮ';
+          }
+        };
+
+        ws.onerror = () => setError('ОШИБКА СЕТИ', 'Проверь ключ или интернет');
+        ws.onclose = (ev) => {
+          if (active) setError('ОТКЛЮЧЕНО', ev.reason || `Код: ${ev.code}`);
+          cleanup();
+        };
+      } catch (err) {
+        setError('НЕТ ДОСТУПА', err.name + ': ' + err.message);
+        cleanup();
+      }
+    };
+
+    function startMic() {
+      const src = actx.createMediaStreamSource(stream);
+      proc = actx.createScriptProcessor(4096, 1, 1);
+      proc.onaudioprocess = (e) => {
+        if (!active || !ws || ws.readyState !== WebSocket.OPEN) return;
+        const f32 = e.inputBuffer.getChannelData(0);
+        const i16 = new Int16Array(f32.length);
+        for (let i = 0; i < f32.length; i++) {
+          const s = Math.max(-1, Math.min(1, f32[i]));
+          i16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+        }
+        let binary = '';
+        const bytes = new Uint8Array(i16.buffer);
+        for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+
+        ws.send(JSON.stringify({
+          realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: btoa(binary) }] }
+        }));
+      };
+      src.connect(proc);
+      proc.connect(actx.destination);
+    }
+
+    function playAudio(b64) {
+      if (!actx) return;
+      v.classList.add('talk');
+      l.textContent = 'ГОВОРЮ';
+
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const i16 = new Int16Array(bytes.buffer);
+      const f32 = new Float32Array(i16.length);
+      for (let i = 0; i < i16.length; i++) f32[i] = i16[i] / 0x8000;
+
+      const buf = actx.createBuffer(1, f32.length, 24000);
+      buf.getChannelData(0).set(f32);
+      const src = actx.createBufferSource();
+      src.buffer = buf;
+      src.connect(actx.destination);
+
+      const now = actx.currentTime;
+      playTime = Math.max(playTime, now);
+      src.start(playTime);
+      playTime += buf.duration;
+    }
+
+    function setError(title, details) {
+      v.classList.remove('talk');
+      v.classList.add('err');
+      l.textContent = title;
+      sub.textContent = details || '';
+    }
+
+    function cleanup() {
+      active = false;
+      playTime = 0;
+      v.classList.remove('talk');
+      if (proc) { try { proc.disconnect(); } catch (e) {} proc = null; }
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      if (actx) { try { actx.close(); } catch (e) {} actx = null; }
+    }
+
+    function stop() {
+      l.textContent = 'НАЖМИ';
+      sub.textContent = '';
+      if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+      cleanup();
+    }
+  </script>
+</body>
+</html>
