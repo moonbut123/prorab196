@@ -1,0 +1,112 @@
+<style>
+  body { display: grid; place-items: center; margin: 0; height: 100vh; background: #0f172a; font-family: system-ui, sans-serif; user-select: none; cursor: pointer; }
+  .v { font-size: 28vh; font-weight: 700; color: #2dd4bf; text-align: center; transition: transform .15s, color .2s; }
+  .l { font-size: 7vh; color: #8a94a3; letter-spacing: .12em; text-align: center; text-transform: uppercase; }
+  .talk { transform: scale(1.1); color: #38bdf8; }
+  .err { color: #f87171; }
+</style>
+<div id="box">
+  <div class="v" id="v">●</div>
+  <div class="l" id="l">НАЖМИ</div>
+</div>
+<script>
+  const API_KEY = 'ВСТАВЬ_СВОЙ_GEMINI_API_KEY';
+  const MODEL = 'models/gemini-2.0-flash-exp'; // Актуальная модель с поддержкой Live Audio API
+  const URI = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${API_KEY}`;
+
+  let ws, actx, stream, proc, active = false, playTime = 0;
+
+  box.onclick = async () => {
+    if (active) { stop(); return; }
+    try {
+      l.textContent = 'СВЯЗЬ...';
+      actx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 16000 } });
+      ws = new WebSocket(URI);
+
+      ws.onopen = () => {
+        active = true;
+        v.classList.remove('err');
+        l.textContent = 'СЛУШАЮ';
+        ws.send(JSON.stringify({
+          setup: {
+            model: MODEL,
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } }
+            },
+            systemInstruction: { parts: [{ text: "Отвечай кратко, по делу и на русском языке." }] }
+          }
+        }));
+        startMic();
+      };
+
+      ws.onmessage = async (e) => {
+        const data = JSON.parse(e.data instanceof Blob ? await e.data.text() : e.data);
+        const parts = data.serverContent?.modelTurn?.parts;
+        if (parts) {
+          for (const p of parts) {
+            if (p.inlineData?.mimeType?.startsWith('audio/pcm')) {
+              playAudio(p.inlineData.data);
+            }
+          }
+        }
+        if (data.serverContent?.turnComplete) {
+          v.classList.remove('talk');
+          l.textContent = 'СЛУШАЮ';
+        }
+      };
+
+      ws.onerror = () => { v.classList.add('err'); l.textContent = 'ОШИБКА'; };
+      ws.onclose = () => stop();
+    } catch (err) {
+      v.classList.add('err');
+      l.textContent = 'НЕТ МИКРО';
+    }
+  };
+
+  function startMic() {
+    const src = actx.createMediaStreamSource(stream);
+    proc = actx.createScriptProcessor(4096, 1, 1);
+    proc.onaudioprocess = (e) => {
+      if (!active || ws.readyState !== 1) return;
+      const f32 = e.inputBuffer.getChannelData(0);
+      const i16 = new Int16Array(f32.length);
+      for (let i = 0; i < f32.length; i++) i16[i] = Math.max(-1, Math.min(1, f32[i])) * 0x7FFF;
+      const b64 = btoa(String.fromCharCode(...new Uint8Array(i16.buffer)));
+      ws.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: b64 }] } }));
+    };
+    src.connect(proc);
+    proc.connect(actx.destination);
+  }
+
+  function playAudio(b64) {
+    v.classList.add('talk');
+    l.textContent = 'ГОВОРЮ';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const i16 = new Int16Array(bytes.buffer);
+    const f32 = new Float32Array(i16.length);
+    for (let i = 0; i < i16.length; i++) f32[i] = i16[i] / 0x8000;
+
+    const buf = actx.createBuffer(1, f32.length, 24000); // Gemini отдает аудио в 24kHz
+    buf.getChannelData(0).set(f32);
+    const src = actx.createBufferSource();
+    src.buffer = buf;
+    src.connect(actx.destination);
+    const now = actx.currentTime;
+    playTime = Math.max(playTime, now);
+    src.start(playTime);
+    playTime += buf.duration;
+  }
+
+  function stop() {
+    active = false;
+    v.classList.remove('talk');
+    l.textContent = 'НАЖМИ';
+    proc?.disconnect();
+    stream?.getTracks().forEach(t => t.stop());
+    ws?.close();
+  }
+</script>
