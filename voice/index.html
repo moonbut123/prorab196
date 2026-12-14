@@ -3,22 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Биржа ремонта — Telegram Mini App</title>
-  <!-- Официальный скрипт Telegram WebApp -->
+  <title>Мастера ЕКБ — Биржа ремонта</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Leaflet для легкой интерактивной карты Екатеринбурга -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #ffffff);
-      --secondary-bg: var(--tg-theme-secondary-bg-color, #f4f4f5);
-      --text: var(--tg-theme-text-color, #18181b);
-      --hint: var(--tg-theme-hint-color, #71717a);
-      --link: var(--tg-theme-link-color, #2563eb);
-      --btn: var(--tg-theme-button-color, #2563eb);
-      --btn-text: var(--tg-theme-button-text-color, #ffffff);
-      --border: rgba(128, 128, 128, 0.18);
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --hint: #6b7280;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --primary-text: #ffffff;
+      --border: #e5e7eb;
       --success: #16a34a;
-      --warning: #ea580c;
-      --radius: 14px;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(17, 24, 39, 0.05);
     }
 
     * {
@@ -32,12 +40,12 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 84px;
-      line-height: 1.4;
+      padding-bottom: 90px;
+      line-height: 1.45;
     }
 
     .container {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       padding: 14px;
     }
@@ -48,33 +56,32 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
-      padding: 10px 14px;
-      background: var(--secondary-bg);
+      padding: 12px 16px;
+      background: var(--card);
       border-radius: var(--radius);
-    }
-
-    .user-info {
-      display: flex;
-      flex-direction: column;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
     }
 
     .user-name {
       font-weight: 700;
       font-size: 15px;
+      color: var(--text);
     }
 
     .user-sub {
       font-size: 12px;
       color: var(--hint);
+      margin-top: 2px;
     }
 
     .balance-badge {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 7px 12px;
+      border-radius: 12px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -83,251 +90,309 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      background: var(--secondary-bg);
+      background: #e5e9f0;
       padding: 4px;
-      border-radius: 12px;
+      border-radius: 14px;
       margin-bottom: 16px;
     }
 
     .role-btn {
       border: none;
       background: transparent;
-      color: var(--hint);
-      padding: 9px;
+      color: var(--text-secondary);
+      padding: 10px;
       font-size: 14px;
       font-weight: 600;
-      border-radius: 9px;
+      border-radius: 11px;
       cursor: pointer;
       transition: all 0.2s;
     }
 
     .role-btn.active {
-      background: var(--bg);
+      background: var(--card);
       color: var(--text);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
 
-    /* Табы внутри роли */
+    /* Табы */
     .sub-tabs {
       display: flex;
       gap: 8px;
       margin-bottom: 14px;
       overflow-x: auto;
+      padding-bottom: 2px;
     }
 
     .sub-tab {
       border: 1px solid var(--border);
-      background: var(--secondary-bg);
-      color: var(--text);
-      padding: 7px 13px;
+      background: var(--card);
+      color: var(--text-secondary);
+      padding: 8px 14px;
       border-radius: 20px;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
 
     .sub-tab.active {
-      background: var(--btn);
-      color: var(--btn-text);
-      border-color: var(--btn);
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
     }
 
     /* Карточки */
     .card {
-      background: var(--secondary-bg);
+      background: var(--card);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 16px;
       margin-bottom: 12px;
       border: 1px solid var(--border);
+      box-shadow: var(--shadow);
     }
 
-    .card-header {
+    .card.clickable {
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .card.clickable:active {
+      transform: scale(0.99);
+    }
+
+    .card-top-row {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 8px;
       margin-bottom: 8px;
     }
 
+    .order-num {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--hint);
+    }
+
     .tag {
       display: inline-block;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(37, 99, 235, 0.14);
-      color: var(--link);
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
     }
 
     .slots-badge {
       font-size: 12px;
       font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(22, 163, 74, 0.14);
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--success-bg);
       color: var(--success);
     }
 
     .slots-badge.full {
-      background: rgba(234, 88, 12, 0.14);
+      background: var(--warning-bg);
       color: var(--warning);
     }
 
+    .slots-badge.canceled {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
     .card-title {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .card-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
       margin-bottom: 6px;
     }
 
     .card-desc {
       font-size: 14px;
-      color: var(--text);
-      margin-bottom: 10px;
-      opacity: 0.9;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .card-meta {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 12px;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
       color: var(--hint);
-      margin-bottom: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     /* Формы */
     .form-group {
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     label {
       display: block;
       font-size: 13px;
       font-weight: 600;
-      margin-bottom: 5px;
-      color: var(--hint);
+      margin-bottom: 6px;
+      color: var(--text-secondary);
     }
 
     select, input, textarea {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
+      padding: 12px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: #f9fafb;
       color: var(--text);
       font-size: 15px;
       font-family: inherit;
+      outline: none;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--primary);
+      background: #ffffff;
     }
 
     textarea {
-      min-height: 85px;
+      min-height: 90px;
       resize: vertical;
     }
 
-    .budget-chips {
+    .chips-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
     .chip {
-      padding: 9px;
+      padding: 10px 8px;
       text-align: center;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: #f9fafb;
       font-size: 13px;
       font-weight: 500;
+      color: var(--text-secondary);
       cursor: pointer;
     }
 
     .chip.selected {
-      border-color: var(--btn);
-      background: rgba(37, 99, 235, 0.12);
-      color: var(--link);
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
       font-weight: 700;
+    }
+
+    /* Карта */
+    .map-box {
+      width: 100%;
+      height: 170px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      background: #e5e7eb;
+      z-index: 1;
+    }
+
+    .address-hint {
+      font-size: 12px;
+      color: var(--hint);
+      margin-top: 5px;
     }
 
     /* Кнопки */
     .btn {
       width: 100%;
-      padding: 12px;
+      padding: 13px;
       border: none;
-      border-radius: 11px;
-      background: var(--btn);
-      color: var(--btn-text);
+      border-radius: 12px;
+      background: var(--primary);
+      color: var(--primary-text);
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       transition: opacity 0.15s;
     }
 
-    .btn:active {
-      opacity: 0.85;
+    .btn:active { opacity: 0.88; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger-outline {
+      background: #fff;
+      border: 1px solid #fca5a5;
+      color: var(--danger);
+      padding: 9px;
+      font-size: 13px;
+      margin-top: 10px;
     }
 
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--btn);
-      color: var(--link);
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #fff;
-    }
-
-    /* Отклики внутри карточки заказчика */
+    /* Отклики */
     .response-item {
-      background: var(--bg);
+      background: #f9fafb;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      margin-top: 8px;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
     }
 
     .response-top {
       display: flex;
       justify-content: space-between;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 14px;
       margin-bottom: 4px;
     }
 
     .response-text {
       font-size: 13px;
-      color: var(--hint);
-      margin-bottom: 8px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
     }
 
-    /* Модальное окно */
+    /* Модальные окна */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(17, 24, 39, 0.5);
       display: none;
       align-items: flex-end;
       justify-content: center;
       z-index: 100;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
-      background: var(--bg);
+      background: var(--card);
       width: 100%;
-      max-width: 520px;
-      border-radius: 18px 18px 0 0;
-      padding: 18px 16px 28px;
-      animation: slideUp 0.2s ease-out;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 22px 22px 0 0;
+      padding: 20px 16px 32px;
+      animation: slideUp 0.22s ease-out;
     }
 
     @keyframes slideUp {
@@ -339,44 +404,73 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .close-btn {
-      background: var(--secondary-bg);
+      background: #f3f4f6;
       border: none;
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       color: var(--text);
       font-size: 18px;
       cursor: pointer;
     }
 
-    .info-box {
-      font-size: 12px;
-      color: var(--hint);
-      background: var(--secondary-bg);
-      padding: 9px 11px;
-      border-radius: 9px;
-      margin-bottom: 12px;
+    .detail-block {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
     }
 
-    .hidden {
-      display: none !important;
+    .detail-block:last-of-type {
+      border-bottom: none;
     }
+
+    .detail-label {
+      font-size: 12px;
+      color: var(--hint);
+      margin-bottom: 3px;
+    }
+
+    .detail-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .client-card-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f9fafb;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .info-box {
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: var(--primary-light);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Шапка пользователя -->
+    <!-- Шапка -->
     <div class="header">
-      <div class="user-info">
-        <span class="user-name" id="userName">Загрузка...</span>
-        <span class="user-sub" id="userSub">Екатеринбург • Прямой сервис</span>
+      <div>
+        <div class="user-name" id="userName">Загрузка...</div>
+        <div class="user-sub">Екатеринбург • Прямой сервис</div>
       </div>
-      <div class="balance-badge" id="balanceBadge" onclick="topUpDemo()">
-        💰 Баланс: <span id="balanceAmount">1500</span> ₽
+      <div class="balance-badge" onclick="topUpDemo()">
+        💰 <span id="balanceAmount">1500</span> ₽
       </div>
     </div>
 
@@ -389,19 +483,19 @@
     <!-- ЭКРАН ЗАКАЗЧИКА -->
     <div id="clientView">
       <div class="sub-tabs">
-        <button class="sub-tab active" id="tabCreateOrder" onclick="switchClientTab('create')">+ Новая заявка</button>
-        <button class="sub-tab" id="tabMyOrders" onclick="switchClientTab('my')">Мои заявки (<span id="myOrdersCount">0</span>)</button>
+        <button class="sub-tab active" id="tabCreateOrder" onclick="switchClientTab('create')">+ Создать заказ</button>
+        <button class="sub-tab" id="tabMyOrders" onclick="switchClientTab('my')">Мои заказы (<span id="myOrdersCount">0</span>)</button>
       </div>
 
       <!-- Форма создания заявки -->
       <div id="clientCreateSection" class="card">
-        <div class="card-title">Опишите задачу — мастера сами предложат цену</div>
+        <div class="card-title">Новая заявка на ремонт</div>
         <div class="info-box">
-          🛡 Никакого спама: откликнуться могут максимум 5 проверенных мастеров. Ваши контакты увидит только тот, кого вы выберете сами.
+          🛡 Откликнуться смогут до 5 мастеров. Ваш номер телефона и квартира скрыты — контакт откроется только выбранному специалисту.
         </div>
 
         <div class="form-group">
-          <label>Категория работ</label>
+          <label>Вид работ</label>
           <select id="orderCategory">
             <option value="Ванная и санузел">🛁 Ванная и санузел под ключ</option>
             <option value="Электрика">⚡ Электрика и монтаж</option>
@@ -412,7 +506,7 @@
         </div>
 
         <div class="form-group">
-          <label>Район города</label>
+          <label>Район Екатеринбурга</label>
           <select id="orderDistrict">
             <option value="Центр / Ленинский">Центр / Ленинский</option>
             <option value="Верх-Исетский (ВИЗ)">Верх-Исетский (ВИЗ)</option>
@@ -424,21 +518,33 @@
         </div>
 
         <div class="form-group">
-          <label>Ориентировочный бюджет</label>
-          <div class="budget-chips" id="budgetChips">
-            <div class="chip selected" onclick="selectBudget(this, 'До 5 000 ₽')">До 5 000 ₽</div>
-            <div class="chip" onclick="selectBudget(this, '5 000 – 15 000 ₽')">5 000 – 15 000 ₽</div>
-            <div class="chip" onclick="selectBudget(this, '15 000 – 50 000 ₽')">15 000 – 50 000 ₽</div>
-            <div class="chip" onclick="selectBudget(this, 'От 50 000 ₽ / Под ключ')">От 50 000 ₽</div>
+          <label>Адрес объекта (улица и дом, без квартиры)</label>
+          <input type="text" id="orderAddress" placeholder="Например: ул. Малышева, 51" oninput="debouncedGeocode()" />
+          <div class="address-hint" id="geocodeStatus">📍 Укажите улицу и дом — точка появится на карте ЕКБ</div>
+          <div id="createMapPreview" class="map-box hidden"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Когда нужно выполнить работу</label>
+          <div class="chips-grid" id="timingChips">
+            <div class="chip selected" onclick="selectChip('timingChips', this, 'Срочно (сегодня–завтра)')">Срочно (1–2 дня)</div>
+            <div class="chip" onclick="selectChip('timingChips', this, 'На этой неделе')">На этой неделе</div>
+            <div class="chip" onclick="selectChip('timingChips', this, 'В течение месяца')">В течение месяца</div>
+            <div class="chip" onclick="selectChip('timingChips', this, 'По договоренности')">По договоренности</div>
           </div>
         </div>
 
         <div class="form-group">
-          <label>Что нужно сделать (площадь, детали, сроки)</label>
-          <textarea id="orderDesc" placeholder="Например: Санузел 4 кв.м, нужно демонтировать старую плитку, развести трубы и уложить керамогранит. Материалы помогите рассчитать."></textarea>
+          <label>Бюджет (укажите сумму или оставьте пустым)</label>
+          <input type="number" id="orderBudgetInput" placeholder="Например: 15000 (или по договоренности)" />
         </div>
 
-        <button class="btn" onclick="createOrder()">Опубликовать заявку бесплатно</button>
+        <div class="form-group">
+          <label>Подробное описание задачи</label>
+          <textarea id="orderDesc" placeholder="Опишите объем работ, площадь, наличие материалов и пожелания..."></textarea>
+        </div>
+
+        <button class="btn" onclick="createOrder()">Опубликовать заказ</button>
       </div>
 
       <!-- Список заявок заказчика -->
@@ -454,55 +560,104 @@
         <button class="sub-tab" onclick="filterMasterOrders('Отделка и ремонт', this)">Отделка</button>
       </div>
 
-      <div class="info-box">
-        💡 <b>Честный отклик:</b> отправка предложения — <b>0 ₽</b>. Списание (250 ₽) происходит только если заказчик выберет вас и откроет контакты.
-      </div>
-
       <div id="masterOrdersFeed"></div>
     </div>
   </div>
 
-  <!-- Модальное окно отклика мастера -->
-  <div class="modal-backdrop" id="respondModal">
+  <!-- МОДАЛЬНОЕ ОКНО: ДЕТАЛИ ЗАКАЗА ДЛЯ МАСТЕРА (КАК НА ПРОФИ.РУ) -->
+  <div class="modal-backdrop" id="orderDetailModal">
     <div class="modal">
       <div class="modal-header">
-        <h3 style="font-size: 17px;">Предложить услуги (0 ₽)</h3>
-        <button class="close-btn" onclick="closeModal()">×</button>
+        <div>
+          <span class="order-num" id="detailOrderNum">Заказ № 1041</span>
+          <h3 style="font-size: 18px; margin-top: 2px;" id="detailCategory">Ванная и санузел</h3>
+        </div>
+        <button class="close-btn" onclick="closeDetailModal()">×</button>
       </div>
-      <div class="info-box" id="modalOrderSummary"></div>
-      <div class="form-group">
-        <label>Ваша предварительная цена (₽)</label>
-        <input type="number" id="offerPrice" placeholder="Например: 12000" />
+
+      <div class="detail-block">
+        <div class="detail-label">Бюджет заказчика</div>
+        <div class="detail-value" style="font-size: 18px; color: var(--primary);" id="detailBudget">От 50 000 ₽</div>
       </div>
-      <div class="form-group">
-        <label>Комментарий заказчику (опыт, когда готовы выехать)</label>
-        <textarea id="offerComment" placeholder="Работаю по договору, весь инструмент свой. Могу приехать на замер завтра в 18:00."></textarea>
+
+      <div class="detail-block">
+        <div class="detail-label">Что нужно сделать</div>
+        <div style="font-size: 15px; color: var(--text); margin-top: 4px;" id="detailDesc"></div>
       </div>
-      <button class="btn" onclick="submitResponse()">Отправить предложение бесплатно</button>
+
+      <div class="detail-block">
+        <div class="detail-label">Когда нужно сделать</div>
+        <div class="detail-value" id="detailTiming">На этой неделе</div>
+      </div>
+
+      <div class="detail-block">
+        <div class="detail-label">Адрес и район (квартира скрыта)</div>
+        <div class="detail-value" id="detailAddress">г. Екатеринбург, ул. Вильгельма де Геннина, 34</div>
+        <div style="font-size: 13px; color: var(--hint); margin-top: 2px;" id="detailDistrict">Район: Академический</div>
+        <div id="detailMap" class="map-box"></div>
+      </div>
+
+      <div class="detail-block">
+        <div class="detail-label">Заказчик</div>
+        <div class="client-card-box" style="margin-top: 6px;">
+          <div>
+            <div style="font-weight: 700; font-size: 15px;" id="detailClientName">Елена М.</div>
+            <div style="font-size: 12px; color: var(--hint);" id="detailClientStats">На сервисе с 2026 • Оплачивает вовремя</div>
+          </div>
+          <div style="background: var(--warning-bg); color: var(--warning); font-weight: 700; padding: 5px 10px; border-radius: 10px; font-size: 14px;" id="detailClientRating">
+            ★ 4.9
+          </div>
+        </div>
+      </div>
+
+      <!-- Форма отклика прямо внизу карточки заказа -->
+      <div id="detailRespondSection" style="margin-top: 14px; background: #f9fafb; padding: 14px; border-radius: 14px; border: 1px solid var(--border);">
+        <div style="font-weight: 700; font-size: 15px; margin-bottom: 10px;">Откликнуться на заказ (0 ₽)</div>
+        <div class="form-group">
+          <label>Ваша цена за работу (₽)</label>
+          <input type="number" id="offerPrice" placeholder="Например: 15000" />
+        </div>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label>Комментарий заказчику</label>
+          <textarea id="offerComment" style="min-height: 70px;" placeholder="Опишите опыт, инструмент и когда готовы приступить..."></textarea>
+        </div>
+        <button class="btn" id="btnSubmitOffer" onclick="submitResponse()">Отправить предложение бесплатно</button>
+      </div>
     </div>
   </div>
 
   <script>
-    // Инициализация Telegram WebApp
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
+      // Принудительно ставим светлый цвет заголовка в Telegram
+      if (tg.setHeaderColor) tg.setHeaderColor('#f3f5f8');
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#f3f5f8');
     }
 
     const tgUser = tg?.initDataUnsafe?.user;
-    const currentUserName = tgUser ? `${tgUser.first_name}${tgUser.last_name ? ' ' + tgUser.last_name : ''}` : 'Александр (Прораб)';
+    const currentUserName = tgUser
+      ? `${tgUser.first_name}${tgUser.last_name ? ' ' + tgUser.last_name : ''}`
+      : 'Александр (Прораб)';
     document.getElementById('userName').textContent = currentUserName;
 
-    // Состояние приложения (в реальном проекте берется с FastAPI бэкенда)
+    // Демо-база заказов (Екатеринбург)
     const defaultOrders = [
       {
-        id: 101,
+        id: 1041,
         category: 'Ванная и санузел',
         district: 'Академический',
-        budget: 'От 50 000 ₽ / Под ключ',
-        desc: 'Ремонт совмещенного санузла 4.5 м² в новостройке. Нужна разводка полипропилена, инсталляция, короб из ГКЛ и укладка керамогранита 60x60.',
+        address: 'ул. Вильгельма де Геннина, 34',
+        lat: 56.7865,
+        lon: 60.5186,
+        timing: 'На этой неделе',
+        budget: 65000,
+        desc: 'Ремонт совмещенного санузла 4.5 м² в новостройке. Нужна разводка полипропилена, монтаж инсталляции, короб из ГКЛ и укладка керамогранита 60x60. Черновые материалы уже куплены.',
         author: 'Елена М.',
+        authorRating: '4.9',
+        authorOrdersCount: 4,
+        status: 'open',
         isMine: false,
         maxResponses: 5,
         responses: [
@@ -511,12 +666,19 @@
         ]
       },
       {
-        id: 102,
+        id: 1042,
         category: 'Электрика',
         district: 'Верх-Исетский (ВИЗ)',
-        budget: '15 000 – 50 000 ₽',
-        desc: 'Двушка в панельном доме: замена старой алюминиевой проводки, перенос 8 розеток, сборка щитка на 18 автоматов.',
+        address: 'ул. Татищева, 92',
+        lat: 56.8432,
+        lon: 60.5564,
+        timing: 'Срочно (сегодня–завтра)',
+        budget: 28000,
+        desc: 'Двушка в панельном доме: замена старой проводки на кухне и в коридоре, перенос 8 розеток, сборка нового щитка на 18 автоматов ABB.',
         author: 'Максим В.',
+        authorRating: '5.0',
+        authorOrdersCount: 7,
+        status: 'open',
         isMine: false,
         maxResponses: 5,
         responses: [
@@ -524,39 +686,105 @@
         ]
       },
       {
-        id: 103,
+        id: 1043,
         category: 'Отделка и ремонт',
         district: 'Центр / Ленинский',
-        budget: '5 000 – 15 000 ₽',
-        desc: 'Подготовка стен под покраску в комнате 16 м² (шпаклевка в 2 слоя + стеклохолст). Стены уже оштукатурены по маякам.',
+        address: 'ул. Малышева, 51',
+        lat: 56.8359,
+        lon: 60.6145,
+        timing: 'В течение месяца',
+        budget: null,
+        desc: 'Подготовка стен под покраску в комнате 16 м² (шпаклевка в 2 слоя + стеклохолст + финиш). Стены уже оштукатурены по маякам.',
         author: currentUserName,
+        authorRating: '5.0',
+        authorOrdersCount: 2,
+        status: 'open',
         isMine: true,
         maxResponses: 5,
         responses: [
-          { master: 'Алексей Отделочник (★ 4.9)', price: 14000, comment: 'Работаю механизированно и вручную под проявочную лампу. Свободен с завтрашнего дня.', unlocked: false }
+          { master: 'Алексей Отделочник (★ 4.9)', price: 14500, comment: 'Работаю под проявочную лампу Лосева. Свободен с завтрашнего дня.', unlocked: false }
         ]
       }
     ];
 
-    let state = JSON.parse(localStorage.getItem('tma_remont_state')) || {
+    let state = JSON.parse(localStorage.getItem('tma_remont_v2')) || {
       balance: 1500,
       orders: defaultOrders
     };
 
-    let selectedBudget = 'До 5 000 ₽';
-    let activeOrderIdForModal = null;
+    let selectedTiming = 'Срочно (сегодня–завтра)';
     let currentCategoryFilter = 'Все';
+    let activeOrderId = null;
+
+    // Координаты для создаваемой заявки (по умолчанию центр ЕКБ)
+    let newOrderCoords = { lat: 56.8389, lon: 60.6057, found: false };
+    let previewMap = null;
+    let previewMarker = null;
+    let detailMap = null;
+    let geocodeTimer = null;
 
     function saveState() {
-      localStorage.setItem('tma_remont_state', JSON.stringify(state));
+      localStorage.setItem('tma_remont_v2', JSON.stringify(state));
       document.getElementById('balanceAmount').textContent = state.balance;
-      const myCount = state.orders.filter(o => o.isMine).length;
-      document.getElementById('myOrdersCount').textContent = myCount;
+      const activeMyOrders = state.orders.filter(o => o.isMine && o.status === 'open').length;
+      document.getElementById('myOrdersCount').textContent = activeMyOrders;
     }
 
     function haptic(type = 'light') {
-      if (tg?.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred(type);
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred(type);
+    }
+
+    // Геокодирование адреса по Екатеринбургу через OpenStreetMap Nominatim
+    function debouncedGeocode() {
+      clearTimeout(geocodeTimer);
+      geocodeTimer = setTimeout(geocodeAddressEkb, 700);
+    }
+
+    async function geocodeAddressEkb() {
+      const addr = document.getElementById('orderAddress').value.trim();
+      const statusEl = document.getElementById('geocodeStatus');
+      const mapEl = document.getElementById('createMapPreview');
+
+      if (addr.length < 5) {
+        statusEl.textContent = '📍 Укажите улицу и дом — точка появится на карте ЕКБ';
+        mapEl.classList.add('hidden');
+        newOrderCoords.found = false;
+        return;
+      }
+
+      statusEl.textContent = '🔍 Ищем адрес на карте Екатеринбурга...';
+
+      try {
+        const query = encodeURIComponent(`Екатеринбург, ${addr}`);
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${query}`);
+        const data = await res.json();
+
+        if (data && data.length > 0) {
+          const lat = parseFloat(data[0].lat);
+          const lon = parseFloat(data[0].lon);
+          newOrderCoords = { lat, lon, found: true };
+          statusEl.innerHTML = `<span style="color:var(--success); font-weight:600;">✅ Найдено на карте ЕКБ</span>`;
+          mapEl.classList.remove('hidden');
+
+          setTimeout(() => {
+            if (!previewMap) {
+              previewMap = L.map('createMapPreview', { zoomControl: false }).setView([lat, lon], 15);
+              L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OSM'
+              }).addTo(previewMap);
+              previewMarker = L.marker([lat, lon]).addTo(previewMap);
+            } else {
+              previewMap.invalidateSize();
+              previewMap.setView([lat, lon], 15);
+              previewMarker.setLatLng([lat, lon]);
+            }
+          }, 50);
+        } else {
+          statusEl.textContent = '⚠️ Точный дом не найден, на карте покажем выбранный район';
+          newOrderCoords.found = false;
+        }
+      } catch (e) {
+        statusEl.textContent = '📍 Адрес сохранен (карта подгрузится при просмотре)';
       }
     }
 
@@ -568,14 +796,10 @@
       document.getElementById('clientView').classList.toggle('hidden', role !== 'client');
       document.getElementById('masterView').classList.toggle('hidden', role !== 'master');
 
-      if (role === 'master') {
-        renderMasterFeed();
-      } else {
-        renderClientOrders();
-      }
+      if (role === 'master') renderMasterFeed();
+      else renderClientOrders();
     }
 
-    // Табы заказчика
     function switchClientTab(tab) {
       haptic('light');
       document.getElementById('tabCreateOrder').classList.toggle('active', tab === 'create');
@@ -585,31 +809,58 @@
       if (tab === 'my') renderClientOrders();
     }
 
-    function selectBudget(el, value) {
+    function selectChip(groupId, el, value) {
       haptic('light');
-      document.querySelectorAll('#budgetChips .chip').forEach(c => c.classList.remove('selected'));
+      document.querySelectorAll(`#${groupId} .chip`).forEach(c => c.classList.remove('selected'));
       el.classList.add('selected');
-      selectedBudget = value;
+      selectedTiming = value;
     }
+
+    // Координаты районов ЕКБ (резерв, если дом не ввели)
+    const districtCoords = {
+      'Центр / Ленинский': [56.8359, 60.6145],
+      'Верх-Исетский (ВИЗ)': [56.8432, 60.5564],
+      'Академический': [56.7865, 60.5186],
+      'Чкаловский / Ботаника': [56.7981, 60.6312],
+      'Орджоникидзевский (Уралмаш)': [56.8891, 60.6122],
+      'Кировский / ЖБИ': [56.8485, 60.6841]
+    };
 
     // Создание заявки заказчиком
     function createOrder() {
       const category = document.getElementById('orderCategory').value;
       const district = document.getElementById('orderDistrict').value;
+      const address = document.getElementById('orderAddress').value.trim();
+      const budgetVal = document.getElementById('orderBudgetInput').value.trim();
       const desc = document.getElementById('orderDesc').value.trim();
 
+      if (address.length < 4) {
+        alert('Укажите улицу и номер дома (без квартиры), чтобы мастера понимали локацию.');
+        return;
+      }
       if (desc.length < 10) {
-        alert('Опишите задачу чуть подробнее (хотя бы пару предложений), чтобы мастера точнее оценили стоимость.');
+        alert('Опишите задачу чуть подробнее (хотя бы 1–2 предложения).');
         return;
       }
 
+      const fallbackCoords = districtCoords[district] || [56.8389, 60.6057];
+      const lat = newOrderCoords.found ? newOrderCoords.lat : fallbackCoords[0];
+      const lon = newOrderCoords.found ? newOrderCoords.lon : fallbackCoords[1];
+
       const newOrder = {
-        id: Date.now(),
+        id: Math.floor(1044 + Math.random() * 900),
         category,
         district,
-        budget: selectedBudget,
+        address,
+        lat,
+        lon,
+        timing: selectedTiming,
+        budget: budgetVal ? Number(budgetVal) : null,
         desc,
         author: currentUserName,
+        authorRating: '5.0',
+        authorOrdersCount: 1,
+        status: 'open',
         isMine: true,
         maxResponses: 5,
         responses: []
@@ -617,53 +868,84 @@
 
       state.orders.unshift(newOrder);
       saveState();
+
+      // Сброс формы
+      document.getElementById('orderAddress').value = '';
+      document.getElementById('orderBudgetInput').value = '';
       document.getElementById('orderDesc').value = '';
+      document.getElementById('createMapPreview').classList.add('hidden');
+      document.getElementById('geocodeStatus').textContent = '📍 Укажите улицу и дом — точка появится на карте ЕКБ';
+      newOrderCoords.found = false;
+
       haptic('medium');
       switchClientTab('my');
     }
 
-    // Рендер заявок заказчика + управление откликами
+    // Отмена заявки заказчиком
+    function cancelOrder(orderId) {
+      if (!confirm('Отменить эту заявку? Она исчезнет из поиска для мастеров.')) return;
+      const order = state.orders.find(o => o.id === orderId);
+      if (order) {
+        order.status = 'canceled';
+        saveState();
+        renderClientOrders();
+        haptic('medium');
+      }
+    }
+
+    // Рендер заявок заказчика
     function renderClientOrders() {
       const container = document.getElementById('clientMyOrdersSection');
       const myOrders = state.orders.filter(o => o.isMine);
 
       if (!myOrders.length) {
-        container.innerHTML = '<div class="card" style="text-align:center; color:var(--hint);">У вас пока нет активных заявок.</div>';
+        container.innerHTML = '<div class="card" style="text-align:center; color:var(--hint);">У вас пока нет созданных заявок.</div>';
         return;
       }
 
-      container.innerHTML = myOrders.map(order => `
-        <div class="card">
-          <div class="card-header">
-            <span class="tag">${order.category}</span>
-            <span class="slots-badge">Откликов: ${order.responses.length}/${order.maxResponses}</span>
-          </div>
-          <div class="card-desc">${order.desc}</div>
-          <div class="card-meta">
-            <span>📍 ${order.district}</span>
-            <span>💰 ${order.budget}</span>
-          </div>
-          <div style="font-size:13px; font-weight:700; margin-top:8px;">
-            ${order.responses.length ? 'Предложения мастеров:' : '⏳ Ждем отклики мастеров (обычно 5–15 минут)...'}
-          </div>
-          ${order.responses.map((r, idx) => `
-            <div class="response-item">
-              <div class="response-top">
-                <span>${r.master}</span>
-                <span style="color:var(--link);">${r.price.toLocaleString('ru-RU')} ₽</span>
-              </div>
-              <div class="response-text">${r.comment}</div>
-              ${r.unlocked
-                ? `<div style="font-size:13px; color:var(--success); font-weight:600;">✅ Контакт открыт: @master_ekb • +7 (900) 123-45-67</div>`
-                : `<button class="btn btn-success" style="padding:8px; font-size:13px;" onclick="unlockMaster(${order.id}, ${idx})">Выбрать мастера и открыть контакт</button>`
+      container.innerHTML = myOrders.map(order => {
+        const isCanceled = order.status === 'canceled';
+        return `
+          <div class="card" style="${isCanceled ? 'opacity: 0.65;' : ''}">
+            <div class="card-top-row">
+              <span class="tag">${order.category}</span>
+              <span class="order-num">№ ${order.id}</span>
+              ${isCanceled
+                ? `<span class="slots-badge canceled">Отменена</span>`
+                : `<span class="slots-badge">Откликов: ${order.responses.length}/${order.maxResponses}</span>`
               }
             </div>
-          `).join('')}
-        </div>
-      `).join('');
+            <div class="card-price">${order.budget ? `Бюджет: ${order.budget.toLocaleString('ru-RU')} ₽` : 'Бюджет: по договоренности'}</div>
+            <div class="card-desc">${order.desc}</div>
+            <div class="card-meta">
+              <span>📍 ${order.district}, ${order.address}</span>
+              <span>⏰ ${order.timing}</span>
+            </div>
+
+            ${!isCanceled ? `
+              <div style="font-size:13px; font-weight:700; margin-top:12px;">
+                ${order.responses.length ? 'Отклики мастеров:' : '⏳ Ждем предложения мастеров...'}
+              </div>
+              ${order.responses.map((r, idx) => `
+                <div class="response-item">
+                  <div class="response-top">
+                    <span>${r.master}</span>
+                    <span style="color:var(--primary);">${r.price.toLocaleString('ru-RU')} ₽</span>
+                  </div>
+                  <div class="response-text">${r.comment}</div>
+                  ${r.unlocked
+                    ? `<div style="font-size:13px; color:var(--success); font-weight:700;">✅ Контакт открыт: +7 (912) 600-45-89</div>`
+                    : `<button class="btn btn-success" style="padding:9px; font-size:13px;" onclick="unlockMaster(${order.id}, ${idx})">Выбрать мастера и открыть телефон</button>`
+                  }
+                </div>
+              `).join('')}
+              <button class="btn btn-danger-outline" onclick="cancelOrder(${order.id})">Отменить заявку</button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
-    // Заказчик открывает контакт мастера -> с мастера списывается комиссия
     function unlockMaster(orderId, respIndex) {
       const order = state.orders.find(o => o.id === orderId);
       if (!order) return;
@@ -682,62 +964,126 @@
       renderMasterFeed();
     }
 
-    // Рендер ленты заказов для мастера
+    // Рендер компактных карточек в ленте мастера (нажатие открывает полную карточку)
     function renderMasterFeed() {
       const feed = document.getElementById('masterOrdersFeed');
+      // Показываем только активные (не отмененные) заказы
+      const activeOrders = state.orders.filter(o => o.status === 'open');
       const filtered = currentCategoryFilter === 'Все'
-        ? state.orders
-        : state.orders.filter(o => o.category === currentCategoryFilter);
+        ? activeOrders
+        : activeOrders.filter(o => o.category === currentCategoryFilter);
+
+      if (!filtered.length) {
+        feed.innerHTML = '<div class="card" style="text-align:center; color:var(--hint);">В этой категории пока нет открытых заказов.</div>';
+        return;
+      }
 
       feed.innerHTML = filtered.map(order => {
         const isFull = order.responses.length >= order.maxResponses;
         const alreadyResponded = order.responses.some(r => r.master.includes(currentUserName));
 
         return `
-          <div class="card">
-            <div class="card-header">
+          <div class="card clickable" onclick="openOrderDetail(${order.id})">
+            <div class="card-top-row">
               <span class="tag">${order.category}</span>
+              <span class="order-num">№ ${order.id}</span>
               <span class="slots-badge ${isFull ? 'full' : ''}">
-                ${isFull ? 'Лимит 5/5' : `Мест: ${order.maxResponses - order.responses.length} из ${order.maxResponses}`}
+                ${alreadyResponded ? '✓ Вы откликнулись' : (isFull ? 'Мест нет (5/5)' : `Откликов: ${order.responses.length}/${order.maxResponses}`)}
               </span>
+            </div>
+            <div class="card-price">
+              ${order.budget ? `До ${order.budget.toLocaleString('ru-RU')} ₽` : 'Цена по договоренности'}
             </div>
             <div class="card-desc">${order.desc}</div>
             <div class="card-meta">
-              <span>📍 ${order.district}</span>
-              <span>💰 Бюджет: ${order.budget}</span>
-              <span>👤 ${order.author}</span>
+              <div class="meta-row">
+                <span>📍 ${order.district} • ${order.address}</span>
+              </div>
+              <div class="meta-row">
+                <span>⏰ ${order.timing}</span>
+                <span style="font-weight:600; color:var(--text);">👤 ${order.author} (★ ${order.authorRating})</span>
+              </div>
             </div>
-            ${alreadyResponded
-              ? `<button class="btn btn-outline" disabled>✓ Вы уже отправили предложение</button>`
-              : `<button class="btn" ${isFull ? 'disabled' : ''} onclick="openRespondModal(${order.id})">
-                  ${isFull ? 'Набор откликов закрыт' : 'Предложить цену (0 ₽)'}
-                </button>`
-            }
           </div>
         `;
       }).join('');
     }
 
-    // Модалка отклика
-    function openRespondModal(orderId) {
+    // Открытие детальной карточки заказа с картой Екатеринбурга
+    function openOrderDetail(orderId) {
       haptic('light');
       const order = state.orders.find(o => o.id === orderId);
       if (!order) return;
-      activeOrderIdForModal = orderId;
-      document.getElementById('modalOrderSummary').innerHTML = `<b>${order.category}</b> (${order.district})<br>${order.desc}`;
-      document.getElementById('respondModal').classList.add('open');
+      activeOrderId = orderId;
+
+      document.getElementById('detailOrderNum').textContent = `Заказ № ${order.id}`;
+      document.getElementById('detailCategory').textContent = order.category;
+      document.getElementById('detailBudget').textContent = order.budget
+        ? `До ${order.budget.toLocaleString('ru-RU')} ₽`
+        : 'По договоренности с мастером';
+      document.getElementById('detailDesc').textContent = order.desc;
+      document.getElementById('detailTiming').textContent = order.timing;
+      document.getElementById('detailAddress').textContent = `г. Екатеринбург, ${order.address}`;
+      document.getElementById('detailDistrict').textContent = `Район: ${order.district}`;
+      document.getElementById('detailClientName').textContent = order.author;
+      document.getElementById('detailClientRating').textContent = `★ ${order.authorRating}`;
+      document.getElementById('detailClientStats').textContent = `Заказов на сервисе: ${order.authorOrdersCount} • Проверенный профиль`;
+
+      const isFull = order.responses.length >= order.maxResponses;
+      const alreadyResponded = order.responses.some(r => r.master.includes(currentUserName));
+      const respondSection = document.getElementById('detailRespondSection');
+
+      if (alreadyResponded) {
+        respondSection.innerHTML = `<div style="text-align:center; color:var(--success); font-weight:700; padding:6px;">✓ Вы уже отправили предложение заказчику</div>`;
+      } else if (isFull) {
+        respondSection.innerHTML = `<div style="text-align:center; color:var(--warning); font-weight:700; padding:6px;">Набор откликов на этот заказ закрыт (5 из 5)</div>`;
+      } else {
+        respondSection.innerHTML = `
+          <div style="font-weight: 700; font-size: 15px; margin-bottom: 10px;">Откликнуться на заказ (0 ₽)</div>
+          <div class="form-group">
+            <label>Ваша цена за работу (₽)</label>
+            <input type="number" id="offerPrice" placeholder="Например: 15000" />
+          </div>
+          <div class="form-group" style="margin-bottom: 10px;">
+            <label>Комментарий заказчику</label>
+            <textarea id="offerComment" style="min-height: 70px;" placeholder="Опишите опыт, инструмент и когда готовы приступить..."></textarea>
+          </div>
+          <button class="btn" onclick="submitResponse()">Отправить предложение бесплатно</button>
+        `;
+      }
+
+      document.getElementById('orderDetailModal').classList.add('open');
+
+      // Инициализация/обновление карты в модальном окне
+      setTimeout(() => {
+        if (detailMap) {
+          detailMap.remove();
+          detailMap = null;
+        }
+        detailMap = L.map('detailMap', { zoomControl: false }).setView([order.lat, order.lon], 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '© OSM'
+        }).addTo(detailMap);
+        // Показываем круг примерной зоны (радиус ~150м), как на Профи.ру, чтобы сохранить приватность до сделки
+        L.circle([order.lat, order.lon], {
+          color: '#2563eb',
+          fillColor: '#3b82f6',
+          fillOpacity: 0.22,
+          radius: 160
+        }).addTo(detailMap);
+      }, 100);
     }
 
-    function closeModal() {
-      document.getElementById('respondModal').classList.remove('open');
-      activeOrderIdForModal = null;
+    function closeDetailModal() {
+      document.getElementById('orderDetailModal').classList.remove('open');
+      activeOrderId = null;
     }
 
     function submitResponse() {
       const price = Number(document.getElementById('offerPrice').value);
       const comment = document.getElementById('offerComment').value.trim();
 
-      if (!price || price < 500) {
+      if (!price || price < 300) {
         alert('Укажите реальную стоимость работ.');
         return;
       }
@@ -746,7 +1092,7 @@
         return;
       }
 
-      const order = state.orders.find(o => o.id === activeOrderIdForModal);
+      const order = state.orders.find(o => o.id === activeOrderId);
       if (order) {
         order.responses.push({
           master: `${currentUserName} (★ 5.0)`,
@@ -757,9 +1103,7 @@
       }
 
       saveState();
-      document.getElementById('offerPrice').value = '';
-      document.getElementById('offerComment').value = '';
-      closeModal();
+      closeDetailModal();
       renderMasterFeed();
       haptic('medium');
     }
@@ -770,7 +1114,7 @@
       haptic('light');
     }
 
-    // Первый запуск
+    // Старт
     saveState();
     renderClientOrders();
   </script>
