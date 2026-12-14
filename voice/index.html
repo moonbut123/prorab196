@@ -24,6 +24,8 @@
       --danger-bg: #fee2e2;
       --warning: #d97706;
       --warning-bg: #fef3c7;
+      --boost-border: #f59e0b;
+      --boost-bg: #fffbeb;
       --radius: 16px;
       --shadow: 0 2px 10px rgba(17, 24, 39, 0.05);
     }
@@ -35,16 +37,8 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Пункт 1: Явное выделение текста и видимый курсор */
-    ::selection {
-      background: #bfdbfe;
-      color: #111827;
-    }
-
-    ::-moz-selection {
-      background: #bfdbfe;
-      color: #111827;
-    }
+    ::selection { background: #bfdbfe; color: #111827; }
+    ::-moz-selection { background: #bfdbfe; color: #111827; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -60,7 +54,6 @@
       padding: 14px;
     }
 
-    /* Сдержанные 2D SVG иконки */
     .ico {
       width: 16px;
       height: 16px;
@@ -73,10 +66,7 @@
       flex-shrink: 0;
     }
 
-    .ico-lg {
-      width: 20px;
-      height: 20px;
-    }
+    .ico-lg { width: 20px; height: 20px; }
 
     /* Шапка */
     .header {
@@ -94,7 +84,6 @@
     .user-name { font-weight: 700; font-size: 15px; }
     .user-sub { font-size: 12px; color: var(--hint); margin-top: 2px; }
 
-    /* Пункт 6: Баланс статичный, без накрутки по клику */
     .balance-badge {
       display: inline-flex;
       align-items: center;
@@ -176,10 +165,62 @@
       margin-bottom: 12px;
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
+      transition: all 0.2s ease;
     }
 
-    .card.clickable { cursor: pointer; transition: transform 0.12s ease; }
+    .card.clickable { cursor: pointer; }
     .card.clickable:active { transform: scale(0.99); }
+
+    /* Выделенный заказ (Буст на 30 минут) */
+    .card.boosted {
+      border: 2px solid var(--boost-border);
+      background: linear-gradient(180deg, var(--boost-bg) 0%, #ffffff 38%);
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.14);
+    }
+
+    .boost-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--warning-bg);
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      margin-bottom: 10px;
+    }
+
+    /* Статус активности заказчика (общался / не общался) */
+    .activity-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 9px;
+      margin-bottom: 10px;
+      width: 100%;
+    }
+
+    .activity-status-pill.untouched {
+      background: var(--success-bg);
+      color: #15803d;
+    }
+
+    .activity-status-pill.talking {
+      background: var(--warning-bg);
+      color: #b45309;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
 
     /* Прогресс-бар квиза */
     .quiz-top {
@@ -199,11 +240,7 @@
       padding: 4px 0;
     }
 
-    .quiz-step-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--hint);
-    }
+    .quiz-step-label { font-size: 12px; font-weight: 600; color: var(--hint); }
 
     .progress-track {
       width: 100%;
@@ -287,7 +324,7 @@
       background: var(--primary);
     }
 
-    /* Поля ввода с четким курсором */
+    /* Поля ввода */
     .form-group { margin-bottom: 14px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -354,10 +391,7 @@
     }
 
     /* Карта */
-    .map-wrapper {
-      position: relative;
-      margin-top: 8px;
-    }
+    .map-wrapper { position: relative; margin-top: 8px; }
 
     .map-box {
       width: 100%;
@@ -427,25 +461,20 @@
     .btn:active { opacity: 0.88; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .btn-sm {
-      padding: 8px 12px;
-      font-size: 13px;
-      border-radius: 10px;
-    }
-
-    .btn-ghost {
-      background: #f3f4f6;
-      color: var(--text-secondary);
-      margin-top: 8px;
-    }
-
-    .btn-outline {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
+    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+    .btn-ghost { background: #f3f4f6; color: var(--text-secondary); margin-top: 8px; }
+    .btn-outline { background: #ffffff; border: 1px solid var(--border); color: var(--text); }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-boost {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      font-weight: 700;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
     .btn-danger-outline {
       background: #fff;
       border: 1px solid #fca5a5;
@@ -519,6 +548,15 @@
 
     .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
+    /* Блок буста у заказчика */
+    .boost-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+    }
+
     /* Отклики и профиль мастера */
     .response-item {
       background: #f9fafb;
@@ -539,11 +577,7 @@
 
     .response-text { font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; }
 
-    .master-mini-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .master-mini-header { display: flex; align-items: center; gap: 10px; }
 
     .avatar-circle {
       width: 42px;
@@ -561,19 +595,10 @@
       border: 1px solid var(--border);
     }
 
-    .avatar-lg {
-      width: 64px;
-      height: 64px;
-      font-size: 22px;
-    }
+    .avatar-lg { width: 64px; height: 64px; font-size: 22px; }
 
     /* Теги для отзыва о заказчике */
-    .review-tags-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin: 10px 0;
-    }
+    .review-tags-grid { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
 
     .rev-tag {
       padding: 7px 11px;
@@ -586,24 +611,10 @@
       cursor: pointer;
     }
 
-    .rev-tag.active-pos {
-      background: var(--success-bg);
-      border-color: var(--success);
-      color: var(--success);
-    }
+    .rev-tag.active-pos { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .rev-tag.active-neg { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
 
-    .rev-tag.active-neg {
-      background: var(--danger-bg);
-      border-color: var(--danger);
-      color: var(--danger);
-    }
-
-    .thumb-choice-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
+    .thumb-choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
 
     .thumb-btn {
       display: flex;
@@ -619,24 +630,10 @@
       cursor: pointer;
     }
 
-    .thumb-btn.up.selected {
-      background: var(--success-bg);
-      border-color: var(--success);
-      color: var(--success);
-    }
+    .thumb-btn.up.selected { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .thumb-btn.down.selected { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
 
-    .thumb-btn.down.selected {
-      background: var(--danger-bg);
-      border-color: var(--danger);
-      color: var(--danger);
-    }
-
-    /* Звезды рейтинга */
-    .stars-row {
-      display: flex;
-      gap: 8px;
-      margin: 8px 0 12px;
-    }
+    .stars-row { display: flex; gap: 8px; margin: 8px 0 12px; }
 
     .star-pick {
       padding: 8px 12px;
@@ -648,11 +645,7 @@
       cursor: pointer;
     }
 
-    .star-pick.selected {
-      background: var(--warning-bg);
-      border-color: var(--warning);
-      color: var(--warning);
-    }
+    .star-pick.selected { background: var(--warning-bg); border-color: var(--warning); color: var(--warning); }
 
     /* Модальные окна */
     .modal-backdrop {
@@ -725,7 +718,6 @@
       border: 1px solid var(--border);
     }
 
-    /* Лайтбокс для фото */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -738,12 +730,7 @@
     }
 
     .lightbox.open { display: flex; }
-    .lightbox img {
-      max-width: 100%;
-      max-height: 88vh;
-      border-radius: 12px;
-      object-fit: contain;
-    }
+    .lightbox img { max-width: 100%; max-height: 88vh; border-radius: 12px; object-fit: contain; }
 
     .lightbox-close {
       position: absolute;
@@ -779,7 +766,6 @@
         <div class="user-name" id="userName">Загрузка...</div>
         <div class="user-sub">Екатеринбург • Прямой сервис</div>
       </div>
-      <!-- Пункт 6: Статичный баланс -->
       <div class="balance-badge">
         <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
         <span>1 500 ₽</span>
@@ -805,18 +791,18 @@
         <button class="sub-tab" id="tabMyOrders" onclick="switchClientTab('my')">Мои заказы (<span id="myOrdersCount">0</span>)</button>
       </div>
 
-      <!-- КВИЗ ЗАКАЗЧИКА (с автосохранением черновика) -->
+      <!-- КВИЗ ЗАКАЗЧИКА -->
       <div id="clientQuizSection" class="card">
         <div class="quiz-top">
           <button class="quiz-back" id="quizBackBtn" onclick="prevQuizStep()">← Назад</button>
           <span class="quiz-step-label" id="quizStepLabel">Шаг 1 из 8</span>
-          <button class="quiz-back" id="clearDraftBtn" style="color: var(--hint); font-size: 12px;" onclick="resetDraft()">Сбросить</button>
+          <button class="quiz-back" style="color: var(--hint); font-size: 12px;" onclick="resetDraft()">Сбросить</button>
         </div>
         <div class="progress-track">
           <div class="progress-fill" id="quizProgressFill" style="width: 12.5%;"></div>
         </div>
 
-        <!-- ШАГ 1: Выбор вида работ -->
+        <!-- ШАГ 1 -->
         <div id="quizStep1" class="quiz-step">
           <div class="quiz-title">Какой ремонт нужно сделать?</div>
           <div class="quiz-subtitle">Выберите категорию — черновик сохраняется автоматически</div>
@@ -889,7 +875,7 @@
           <button class="btn" onclick="nextQuizStep()">Далее</button>
         </div>
 
-        <!-- ШАГ 2: Тип объекта, площадь и высота потолков -->
+        <!-- ШАГ 2 -->
         <div id="quizStep2" class="quiz-step hidden">
           <div class="quiz-title">Уточните параметры помещения</div>
           <div class="quiz-subtitle">Это поможет мастерам точно рассчитать объем работ</div>
@@ -940,7 +926,7 @@
           <button class="btn" onclick="validateStep2AndNext()">Далее</button>
         </div>
 
-        <!-- ШАГ 3: Дизайн-проект -->
+        <!-- ШАГ 3 -->
         <div id="quizStep3" class="quiz-step hidden">
           <div class="quiz-title">Есть ли дизайн-проект или чертежи?</div>
           <div class="quiz-subtitle">Если проекта нет — мастера помогут с раскладкой на месте</div>
@@ -970,7 +956,7 @@
           <button class="btn" onclick="nextQuizStep()">Далее</button>
         </div>
 
-        <!-- ШАГ 4: Сроки -->
+        <!-- ШАГ 4 -->
         <div id="quizStep4" class="quiz-step hidden">
           <div class="quiz-title">Когда нужно приступить к работе?</div>
           <div class="quiz-subtitle">Можно указать только дату начала или пропустить этот шаг</div>
@@ -989,7 +975,7 @@
           <button class="btn btn-ghost" onclick="skipDatesAndNext()">Пропустить (по договоренности)</button>
         </div>
 
-        <!-- ШАГ 5: Адрес и автоопределение района ЕКБ -->
+        <!-- ШАГ 5 -->
         <div id="quizStep5" class="quiz-step hidden">
           <div class="quiz-title">Где находится объект?</div>
           <div class="quiz-subtitle">Укажите улицу и дом (без квартиры). Мы автоматически определим район Екатеринбурга</div>
@@ -1021,7 +1007,7 @@
           <button class="btn" onclick="validateStep5AndNext()">Далее</button>
         </div>
 
-        <!-- ШАГ 6: Потолок цены -->
+        <!-- ШАГ 6 -->
         <div id="quizStep6" class="quiz-step hidden">
           <div class="quiz-title">На какой бюджет ориентируетесь?</div>
           <div class="quiz-subtitle">Укажите сумму, выше которой вы не готовы платить</div>
@@ -1035,10 +1021,10 @@
           <button class="btn btn-ghost" onclick="skipPriceAndNext()">Не указывать — жду предложений от мастеров</button>
         </div>
 
-        <!-- ШАГ 7: Дополнительно и фото -->
+        <!-- ШАГ 7 -->
         <div id="quizStep7" class="quiz-step hidden">
           <div class="quiz-title">Дополнительные пожелания и фото</div>
-          <div class="quiz-subtitle">Опишите конкретные виды работ и прикрепите фото объекта (нажмите на фото для просмотра)</div>
+          <div class="quiz-subtitle">Опишите конкретные виды работ и прикрепите фото объекта</div>
 
           <div class="form-group">
             <label>Что именно нужно сделать</label>
@@ -1058,7 +1044,7 @@
           <button class="btn" onclick="goToReviewStep()">Перейти к проверке заявки</button>
         </div>
 
-        <!-- ШАГ 8: Финальная карточка проверки -->
+        <!-- ШАГ 8 -->
         <div id="quizStep8" class="quiz-step hidden">
           <div class="quiz-title">Проверьте вашу заявку</div>
           <div class="quiz-subtitle">Квартира и телефон скрыты до вашего выбора мастера.</div>
@@ -1081,7 +1067,6 @@
         <button class="sub-tab" id="tabMasterProfile" onclick="switchMasterTab('profile')">Мой профиль</button>
       </div>
 
-      <!-- Лента заказов -->
       <div id="masterFeedContainer">
         <div class="sub-tabs" id="masterFilterTabs" style="margin-bottom: 10px;">
           <button class="sub-tab active" onclick="filterMasterOrders('Все', this)">Все</button>
@@ -1092,7 +1077,7 @@
         <div id="masterOrdersFeed"></div>
       </div>
 
-      <!-- Редактирование профиля мастера (Пункт 9) -->
+      <!-- Редактирование профиля мастера -->
       <div id="masterProfileEditor" class="card hidden">
         <div class="quiz-title" style="font-size: 17px;">Профиль мастера (виден заказчикам)</div>
         <div class="quiz-subtitle">Заполненный профиль с фото работ повышает шанс выбора в 3 раза</div>
@@ -1154,6 +1139,12 @@
         <button class="close-btn" onclick="closeModal('orderDetailModal')">×</button>
       </div>
 
+      <!-- Баннер буста в деталях, если заказ выделен -->
+      <div id="detailBoostBanner" class="boost-banner hidden"></div>
+
+      <!-- Блок прозрачности: сколько откликов и общался ли заказчик с кем-то -->
+      <div id="detailActivityStatus"></div>
+
       <div class="detail-block">
         <div class="detail-label">Потолок бюджета заказчика</div>
         <div class="detail-value" style="font-size: 18px; color: var(--primary);" id="detailBudget"></div>
@@ -1179,7 +1170,6 @@
         <div class="detail-label">Адрес и район (квартира скрыта)</div>
         <div class="detail-value" id="detailAddress"></div>
         <div style="font-size: 13px; color: var(--hint); margin-top: 2px;" id="detailDistrict"></div>
-        <!-- Пункт 7: Нажатие на карту раскрывает её на весь экран с запросом геопозиции -->
         <div class="map-wrapper">
           <div id="detailMap" class="map-box"></div>
           <button class="map-expand-btn" onclick="openExpandedGeoMap()">
@@ -1189,7 +1179,6 @@
         </div>
       </div>
 
-      <!-- Пункт 3 и 8: Имя заказчика, рейтинг и видимость отзывов о заказчике -->
       <div class="detail-block">
         <div class="detail-label">Заказчик</div>
         <div class="client-card-box" style="margin-top: 6px;">
@@ -1206,7 +1195,7 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА 2: РАСКРЫТАЯ КАРТА С ГЕОЛОКАЦИЕЙ МАСТЕРА (Пункт 7) -->
+  <!-- МОДАЛКА 2: РАСКРЫТАЯ КАРТА С ГЕОЛОКАЦИЕЙ -->
   <div class="modal-backdrop" id="expandedMapModal">
     <div class="modal modal-fullscreen">
       <div class="modal-header">
@@ -1224,7 +1213,7 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА 3: ПРОСМОТР ПРОФИЛЯ МАСТЕРА ЗАКАЗЧИКОМ (Пункт 9) -->
+  <!-- МОДАЛКА 3: ПУБЛИЧНЫЙ ПРОФИЛЬ МАСТЕРА -->
   <div class="modal-backdrop" id="masterPublicProfileModal">
     <div class="modal">
       <div class="modal-header">
@@ -1235,7 +1224,7 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА 4: ОСТАВИТЬ ОТЗЫВ (Пункт 8) -->
+  <!-- МОДАЛКА 4: ОСТАВИТЬ ОТЗЫВ -->
   <div class="modal-backdrop" id="reviewModal">
     <div class="modal">
       <div class="modal-header">
@@ -1246,7 +1235,7 @@
     </div>
   </div>
 
-  <!-- ЛАЙТБОКС ДЛЯ ФОТО (Пункт 4) -->
+  <!-- ЛАЙТБОКС -->
   <div class="lightbox" id="photoLightbox" onclick="this.classList.remove('open')">
     <button class="lightbox-close">×</button>
     <img id="lightboxImg" src="" />
@@ -1267,7 +1256,10 @@
       : 'Александр (Прораб)';
     document.getElementById('userName').textContent = currentUserName;
 
-    // --- 2. ЧЕРНОВИК КВИЗА ЗАКАЗЧИКА ---
+    const ONE_HOUR_MS = 60 * 60 * 1000;
+    const THIRTY_MIN_MS = 30 * 60 * 1000;
+
+    // --- ЧЕРНОВИК КВИЗА ---
     const defaultDraft = {
       step: 1,
       category: 'Санузел под ключ',
@@ -1288,10 +1280,10 @@
       photos: []
     };
 
-    let draft = JSON.parse(localStorage.getItem('tma_quiz_draft_v4')) || { ...defaultDraft };
+    let draft = JSON.parse(localStorage.getItem('tma_quiz_draft_v5')) || { ...defaultDraft };
 
     function saveDraft() {
-      localStorage.setItem('tma_quiz_draft_v4', JSON.stringify(draft));
+      localStorage.setItem('tma_quiz_draft_v5', JSON.stringify(draft));
     }
 
     function updateDraftField(key, val) {
@@ -1307,7 +1299,7 @@
       haptic('medium');
     }
 
-    // --- 9. ПРОФИЛИ МАСТЕРОВ И БАЗА ДАННЫХ ---
+    // --- ПРОФИЛИ МАСТЕРОВ И БАЗА ЗАКАЗОВ ---
     const defaultMasterProfiles = {
       'm_current': {
         id: 'm_current',
@@ -1338,10 +1330,13 @@
       }
     };
 
+    const nowTs = Date.now();
     const defaultOrders = [
       {
         id: 1041,
         createdAt: 'Сегодня, 14:15',
+        createdAtTs: nowTs - 40 * 60 * 1000,
+        boostedUntilTs: null,
         category: 'Санузел под ключ',
         roomType: 'Совмещенный санузел',
         area: '4.5',
@@ -1358,11 +1353,10 @@
         author: 'Елена М.',
         authorRating: '4.9',
         authorOrdersCount: 4,
-        // Пункт 8: Отзывы о заказчике (1 негативный скрыт, 2 и более открываются все)
         clientReviews: [
           { master: 'Игорь С.', isPositive: true, tags: ['Оплатил вовремя', 'Адекватное общение'], text: '' }
         ],
-        status: 'open', // open | in_progress | completed | canceled
+        status: 'open',
         isMine: false,
         maxResponses: 5,
         responses: [
@@ -1371,7 +1365,9 @@
       },
       {
         id: 1042,
-        createdAt: 'Вчера, 19:40',
+        createdAt: 'Сегодня, 12:30',
+        createdAtTs: nowTs - 95 * 60 * 1000, // Создан больше часа назад, 0 откликов
+        boostedUntilTs: nowTs + 24 * 60 * 1000, // Активно выделение еще 24 минуты
         category: 'Электрика',
         roomType: 'Квартира (вторичка)',
         area: '54',
@@ -1400,12 +1396,11 @@
       }
     ];
 
-    let state = JSON.parse(localStorage.getItem('tma_remont_v4')) || {
+    let state = JSON.parse(localStorage.getItem('tma_remont_v5')) || {
       orders: defaultOrders,
       masters: defaultMasterProfiles
     };
 
-    // Синхронизируем имя текущего мастера с Telegram
     if (state.masters['m_current']) {
       state.masters['m_current'].name = currentUserName;
     }
@@ -1419,7 +1414,7 @@
     let geocodeTimer = null;
 
     function saveState() {
-      localStorage.setItem('tma_remont_v4', JSON.stringify(state));
+      localStorage.setItem('tma_remont_v5', JSON.stringify(state));
       const activeMyOrders = state.orders.filter(o => o.isMine && o.status !== 'canceled').length;
       document.getElementById('myOrdersCount').textContent = activeMyOrders;
     }
@@ -1437,7 +1432,50 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    // --- ВОССТАНОВЛЕНИЕ ЧЕРНОВИКА В ИНТЕРФЕЙС ---
+    // Проверка активности выделения (буста) заказа
+    function isOrderBoosted(order) {
+      return order.status === 'open' && order.boostedUntilTs && order.boostedUntilTs > Date.now();
+    }
+
+    function formatRemainingBoost(untilTs) {
+      const diffSec = Math.max(0, Math.floor((untilTs - Date.now()) / 1000));
+      const mins = Math.floor(diffSec / 60);
+      const secs = String(diffSec % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    // Генерация плашки статуса активности заказчика (сколько откликнулось + общался ли с кем-то)
+    function renderActivityStatusHtml(order) {
+      const totalResp = order.responses.length;
+      const unlockedCount = order.responses.filter(r => r.unlocked).length;
+
+      if (unlockedCount > 0) {
+        return `
+          <div class="activity-status-pill talking">
+            <span class="status-dot"></span>
+            <span>Откликнулось: ${totalResp} из ${order.maxResponses} • Заказчик уже общается с ${unlockedCount} ${unlockedCount === 1 ? 'мастером' : 'мастерами'}</span>
+          </div>
+        `;
+      }
+
+      if (totalResp === 0) {
+        return `
+          <div class="activity-status-pill untouched">
+            <span class="status-dot"></span>
+            <span>Откликов пока нет (0 из ${order.maxResponses}) • Вы можете стать первым</span>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="activity-status-pill untouched">
+          <span class="status-dot"></span>
+          <span>Откликнулось: ${totalResp} из ${order.maxResponses} • Заказчик ещё ни с кем не общался</span>
+        </div>
+      `;
+    }
+
+    // --- ВОССТАНОВЛЕНИЕ ЧЕРНОВИКА ---
     function restoreDraftToUI() {
       document.getElementById('quizArea').value = draft.area || '';
       document.getElementById('quizHeight').value = draft.height || '';
@@ -1482,9 +1520,7 @@
           saveDraft();
         }
       }
-      if (step === 8) {
-        renderReviewSummary();
-      }
+      if (step === 8) renderReviewSummary();
     }
 
     function goToStep(step) {
@@ -1494,13 +1530,8 @@
       updateQuizUI();
     }
 
-    function nextQuizStep() {
-      if (draft.step < 8) goToStep(draft.step + 1);
-    }
-
-    function prevQuizStep() {
-      if (draft.step > 1) goToStep(draft.step - 1);
-    }
+    function nextQuizStep() { if (draft.step < 8) goToStep(draft.step + 1); }
+    function prevQuizStep() { if (draft.step > 1) goToStep(draft.step - 1); }
 
     function selectQuizOption(field, value, el) {
       haptic('light');
@@ -1554,7 +1585,6 @@
       nextQuizStep();
     }
 
-    // Геокодирование по Екатеринбургу (без чужих флажков)
     function mapOsmToEkbDistrict(osmAddressObj, displayName) {
       const text = `${JSON.stringify(osmAddressObj)} ${displayName}`.toLowerCase();
       if (text.includes('верх-исетск')) return 'Верх-Исетский (ВИЗ)';
@@ -1711,6 +1741,8 @@
       const newOrder = {
         id: Math.floor(1043 + Math.random() * 900),
         createdAt: formatNowTime(),
+        createdAtTs: Date.now(),
+        boostedUntilTs: null,
         category: draft.category,
         roomType: draft.roomType,
         area: draft.area,
@@ -1737,7 +1769,6 @@
       state.orders.unshift(newOrder);
       saveState();
 
-      // Очищаем черновик после успешной публикации
       draft = { ...defaultDraft, photos: [] };
       saveDraft();
       restoreDraftToUI();
@@ -1783,10 +1814,80 @@
       const order = state.orders.find(o => o.id === orderId);
       if (order) {
         order.status = 'canceled';
+        order.boostedUntilTs = null;
         saveState();
         renderClientOrders();
         haptic('medium');
       }
+    }
+
+    // --- ЛОГИКА ВЫДЕЛЕНИЯ ЗАКАЗА НА 30 МИНУТ ЧЕРЕЗ 1 ЧАС БЕЗ ОТКЛИКОВ ---
+    function boostOrderFor30Min(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.boostedUntilTs = Date.now() + THIRTY_MIN_MS;
+      saveState();
+      renderClientOrders();
+      haptic('heavy');
+    }
+
+    // Демо-перемотка времени на 1 час вперед, чтобы сразу протестировать кнопку выделения
+    function simulateOneHourPassed(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.createdAtTs = Date.now() - (ONE_HOUR_MS + 60 * 1000);
+      saveState();
+      renderClientOrders();
+      haptic('light');
+    }
+
+    function renderClientBoostControl(order) {
+      if (order.status !== 'open' || order.responses.length > 0) return '';
+
+      const elapsedMs = Date.now() - (order.createdAtTs || Date.now());
+      const boosted = isOrderBoosted(order);
+
+      if (boosted) {
+        return `
+          <div class="boost-box" style="background: var(--boost-bg); border-color: var(--boost-border);">
+            <div style="font-size:13px; font-weight:700; color:#92400e;">
+              Заказ выделен и поднят в топ ленты мастеров
+            </div>
+            <div style="font-size:12px; color:#b45309; margin-top:2px;">
+              Осталось времени выделения: <b class="boost-timer" data-until="${order.boostedUntilTs}">${formatRemainingBoost(order.boostedUntilTs)}</b>
+            </div>
+          </div>
+        `;
+      }
+
+      if (elapsedMs >= ONE_HOUR_MS) {
+        return `
+          <div class="boost-box">
+            <div style="font-size:13px; font-weight:700; color:var(--text);">
+              Прошел 1 час, а откликов пока нет
+            </div>
+            <div style="font-size:12px; color:var(--hint); margin-top:2px;">
+              Выделите заявку на 30 минут, чтобы поднять её выше в ленте и привлечь свободных мастеров.
+            </div>
+            <button class="btn btn-boost" onclick="boostOrderFor30Min(${order.id})">
+              <svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Выделить заказ на 30 минут
+            </button>
+          </div>
+        `;
+      }
+
+      const minsLeft = Math.max(1, Math.ceil((ONE_HOUR_MS - elapsedMs) / 60000));
+      return `
+        <div class="boost-box" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="font-size:12px; color:var(--hint);">
+            Если за 1 час не будет откликов, откроется бесплатное выделение на 30 мин (через ${minsLeft} мин).
+          </div>
+          <button class="btn btn-outline btn-sm" style="width:auto; white-space:nowrap; font-size:11px;" onclick="simulateOneHourPassed(${order.id})">
+            Тест: +1 час
+          </button>
+        </div>
+      `;
     }
 
     // --- СПИСОК ЗАЯВОК ЗАКАЗЧИКА ---
@@ -1801,8 +1902,10 @@
 
       container.innerHTML = myOrders.map(order => {
         const isCanceled = order.status === 'canceled';
+        const boosted = isOrderBoosted(order);
+
         return `
-          <div class="card" style="${isCanceled ? 'opacity: 0.65;' : ''}">
+          <div class="card ${boosted ? 'boosted' : ''}" style="${isCanceled ? 'opacity: 0.65;' : ''}">
             <div class="card-top-row">
               <span class="tag">${order.category}</span>
               <span class="order-num">№ ${order.id} • ${order.createdAt}</span>
@@ -1828,6 +1931,8 @@
             </div>
 
             ${!isCanceled ? `
+              ${renderClientBoostControl(order)}
+
               <div style="font-size:13px; font-weight:700; margin-top:12px;">
                 ${order.responses.length ? 'Отклики специалистов:' : 'Ждем предложения мастеров...'}
               </div>
@@ -1882,12 +1987,13 @@
       if (!order) return;
       order.responses[respIndex].unlocked = true;
       order.status = 'in_progress';
+      order.boostedUntilTs = null;
       saveState();
       renderClientOrders();
       haptic('heavy');
     }
 
-    // --- ЛЕНТА ЗАКАЗОВ ДЛЯ МАСТЕРА (Пункт 3: без имени заказчика, только дата/время создания) ---
+    // --- ЛЕНТА ЗАКАЗОВ ДЛЯ МАСТЕРА (Выделенные заказы поднимаются наверх) ---
     function filterMasterOrders(category, btnEl) {
       haptic('light');
       currentCategoryFilter = category;
@@ -1903,17 +2009,32 @@
         ? visibleOrders
         : visibleOrders.filter(o => o.category === currentCategoryFilter);
 
-      if (!filtered.length) {
+      // Сортируем: выделенные заказы (буст) идут первыми
+      const sorted = [...filtered].sort((a, b) => {
+        const aBoost = isOrderBoosted(a) ? 1 : 0;
+        const bBoost = isOrderBoosted(b) ? 1 : 0;
+        return bBoost - aBoost;
+      });
+
+      if (!sorted.length) {
         feed.innerHTML = '<div class="card" style="text-align:center; color:var(--hint);">В этой категории пока нет активных заказов.</div>';
         return;
       }
 
-      feed.innerHTML = filtered.map(order => {
+      feed.innerHTML = sorted.map(order => {
         const isFull = order.responses.length >= order.maxResponses;
         const myResp = order.responses.find(r => r.masterId === 'm_current');
+        const boosted = isOrderBoosted(order);
 
         return `
-          <div class="card clickable" onclick="openOrderDetail(${order.id})">
+          <div class="card clickable ${boosted ? 'boosted' : ''}" onclick="openOrderDetail(${order.id})">
+            ${boosted ? `
+              <div class="boost-banner">
+                <span>⚡ Срочный подбор • Выделенный заказ</span>
+                <span class="boost-timer" data-until="${order.boostedUntilTs}">${formatRemainingBoost(order.boostedUntilTs)}</span>
+              </div>
+            ` : ''}
+
             <div class="card-top-row">
               <span class="tag">${order.category}</span>
               <span class="order-num">№ ${order.id}</span>
@@ -1921,9 +2042,13 @@
                 ${myResp ? (myResp.unlocked ? 'Вас выбрали!' : 'Вы откликнулись') : (isFull ? 'Мест нет (5/5)' : `Откликов: ${order.responses.length}/${order.maxResponses}`)}
               </span>
             </div>
+
             <div class="card-price">
               ${order.maxPrice ? `Не дороже ${order.maxPrice.toLocaleString('ru-RU')} ₽` : 'Бюджет по договоренности'}
             </div>
+
+            ${renderActivityStatusHtml(order)}
+
             <div class="specs-pills">
               <span class="spec-pill">${order.roomType}</span>
               <span class="spec-pill">${order.area} м² • h ${order.height} м</span>
@@ -1936,7 +2061,6 @@
               </div>
               <div class="meta-row">
                 <span>⏰ ${order.timingText}</span>
-                <!-- Вместо профиля заказчика в общей ленте показываем время создания заявки -->
                 <span style="color:var(--hint); font-weight:500;">Размещено: ${order.createdAt}</span>
               </div>
             </div>
@@ -1945,6 +2069,19 @@
       }).join('');
     }
 
+    // Живое обновление таймеров выделения каждую секунду
+    setInterval(() => {
+      document.querySelectorAll('.boost-timer').forEach(el => {
+        const until = Number(el.getAttribute('data-until'));
+        if (until <= Date.now()) {
+          if (!document.getElementById('masterView').classList.contains('hidden')) renderMasterFeed();
+          if (!document.getElementById('clientMyOrdersSection').classList.contains('hidden')) renderClientOrders();
+        } else {
+          el.textContent = formatRemainingBoost(until);
+        }
+      });
+    }, 1000);
+
     // --- ДЕТАЛЬНАЯ КАРТОЧКА ЗАКАЗА ДЛЯ МАСТЕРА ---
     function openOrderDetail(orderId) {
       haptic('light');
@@ -1952,8 +2089,24 @@
       if (!order) return;
       activeOrderId = orderId;
 
-      document.getElementById('detailOrderNum').textContent = `Заказ № ${order.id} • ${order.createdAt}`;
+      document.getElementById('detailOrderNum').textContent = `Заказ № ${order.id} • Размещено: ${order.createdAt}`;
       document.getElementById('detailCategory').textContent = order.category;
+
+      // Баннер выделения в деталях
+      const boostBanner = document.getElementById('detailBoostBanner');
+      if (isOrderBoosted(order)) {
+        boostBanner.classList.remove('hidden');
+        boostBanner.innerHTML = `
+          <span>⚡ Заказчик выделил заказ — нужен мастер быстрее</span>
+          <span class="boost-timer" data-until="${order.boostedUntilTs}">${formatRemainingBoost(order.boostedUntilTs)}</span>
+        `;
+      } else {
+        boostBanner.classList.add('hidden');
+      }
+
+      // Статус откликов и общения заказчика
+      document.getElementById('detailActivityStatus').innerHTML = renderActivityStatusHtml(order);
+
       document.getElementById('detailBudget').textContent = order.maxPrice
         ? `Не дороже ${order.maxPrice.toLocaleString('ru-RU')} ₽`
         : 'Не указан (ожидает предложений)';
@@ -1967,7 +2120,6 @@
 
       document.getElementById('detailDesc').textContent = order.desc;
 
-      // Пункт 4: Кликабельные фото заказчика
       const photosContainer = document.getElementById('detailPhotos');
       photosContainer.innerHTML = (order.photos || []).map(src => `
         <img src="${src}" class="photo-thumb" onclick="openLightbox('${src}')" />
@@ -1977,7 +2129,6 @@
       document.getElementById('detailAddress').textContent = `г. Екатеринбург, ${order.address}`;
       document.getElementById('detailDistrict').textContent = `Район: ${order.district}`;
 
-      // Пункт 3 и 8: Имя, рейтинг и фильтрация негативных отзывов о заказчике
       document.getElementById('detailClientName').textContent = order.author;
       document.getElementById('detailClientRating').textContent = `★ ${order.authorRating}`;
       document.getElementById('detailClientStats').textContent = `Заказов на сервисе: ${order.authorOrdersCount}`;
@@ -2036,13 +2187,11 @@
       }, 100);
     }
 
-    // Пункт 8: Логика скрытия 1 негативного отзыва на заказчика и раскрытия при >= 2
     function renderClientReviewsBlock(order) {
       const listEl = document.getElementById('detailClientReviewsList');
       const allReviews = order.clientReviews || [];
       const negativeCount = allReviews.filter(r => !r.isPositive).length;
 
-      // Если негативных отзывов меньше 2, скрываем единственный негативный отзыв
       const visibleReviews = negativeCount >= 2
         ? allReviews
         : allReviews.filter(r => r.isPositive);
@@ -2103,7 +2252,7 @@
       haptic('medium');
     }
 
-    // --- ПУНКТ 7: РАСКРЫВАЮЩАЯСЯ КАРТА И ГЕОЛОКАЦИЯ МАСТЕРА ---
+    // --- РАСКРЫВАЮЩАЯСЯ КАРТА И ГЕОЛОКАЦИЯ ---
     function openExpandedGeoMap() {
       const order = state.orders.find(o => o.id === activeOrderId);
       if (!order) return;
@@ -2149,7 +2298,6 @@
 
       document.getElementById('geoBannerMsg').textContent = 'Запрашиваем разрешение на геопозицию...';
 
-      // Вызывает нативный диалог браузера/Telegram: Однократно / При использовании / Запретить
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const mLat = pos.coords.latitude;
@@ -2160,7 +2308,7 @@
           document.getElementById('geoBannerMsg').textContent = `Вы находитесь примерно в ${dist} км от места ремонта.`;
 
           if (fullMap) {
-            const masterMarker = L.circleMarker([mLat, mLon], {
+            L.circleMarker([mLat, mLon], {
               radius: 8,
               color: '#16a34a',
               fillColor: '#22c55e',
@@ -2177,7 +2325,7 @@
             fullMap.fitBounds(bounds, { padding: [45, 45] });
           }
         },
-        (err) => {
+        () => {
           document.getElementById('geoBannerMsg').textContent = 'Доступ к геопозиции запрещен. Показан только район объекта.';
           document.getElementById('geoDistanceText').textContent = 'Геопозиция отключена';
         },
@@ -2185,7 +2333,7 @@
       );
     }
 
-    // --- ПУНКТ 9: ПРОФИЛЬ МАСТЕРА (РЕДАКТОР + ПРОСМОТР ЗАКАЗЧИКОМ) ---
+    // --- ПРОФИЛЬ МАСТЕРА ---
     function loadMasterProfileEditor() {
       const mp = state.masters['m_current'];
       document.getElementById('mpName').value = mp.name;
@@ -2297,12 +2445,11 @@
       document.getElementById('masterPublicProfileModal').classList.add('open');
     }
 
-    // --- ПУНКТ 8: МОДАЛКИ ОСТАВЛЕНИЯ ОТЗЫВОВ ---
+    // --- ОТЗЫВЫ ---
     let selectedStar = 5;
     let selectedThumbUp = true;
     let selectedClientTags = ['Оплатил вовремя', 'Адекватное общение', 'Всё как договаривались'];
 
-    // Заказчик оставляет отзыв мастеру
     function openClientReviewModal(orderId, respIdx) {
       const order = state.orders.find(o => o.id === orderId);
       const resp = order.responses[respIdx];
@@ -2353,7 +2500,6 @@
       haptic('heavy');
     }
 
-    // Мастер оставляет отзыв заказчику по шаблону (палец вверх / палец вниз)
     function openMasterReviewForClientModal(orderId, respIdx) {
       const order = state.orders.find(o => o.id === orderId);
       selectedThumbUp = true;
