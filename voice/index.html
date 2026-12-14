@@ -171,7 +171,6 @@
     .card.clickable { cursor: pointer; }
     .card.clickable:active { transform: scale(0.99); }
 
-    /* Выделенный заказ (Буст на 30 минут) */
     .card.boosted {
       border: 2px solid var(--boost-border);
       background: linear-gradient(180deg, var(--boost-bg) 0%, #ffffff 38%);
@@ -191,7 +190,6 @@
       margin-bottom: 10px;
     }
 
-    /* Статус активности заказчика (общался / не общался) */
     .activity-status-pill {
       display: inline-flex;
       align-items: center;
@@ -204,15 +202,8 @@
       width: 100%;
     }
 
-    .activity-status-pill.untouched {
-      background: var(--success-bg);
-      color: #15803d;
-    }
-
-    .activity-status-pill.talking {
-      background: var(--warning-bg);
-      color: #b45309;
-    }
+    .activity-status-pill.untouched { background: var(--success-bg); color: #15803d; }
+    .activity-status-pill.talking { background: var(--warning-bg); color: #b45309; }
 
     .status-dot {
       width: 7px;
@@ -548,7 +539,6 @@
 
     .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
-    /* Блок буста у заказчика */
     .boost-box {
       margin-top: 12px;
       padding: 12px;
@@ -596,6 +586,58 @@
     }
 
     .avatar-lg { width: 64px; height: 64px; font-size: 22px; }
+
+    /* Плашка заказчика в деталях заказа (кликабельная для перехода в профиль) */
+    .client-card-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f9fafb;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .client-card-box:active {
+      background: #f3f4f6;
+      border-color: var(--primary);
+    }
+
+    /* Бейджи пальцев вверх/вниз в профиле заказчика */
+    .rep-badges-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .rep-badge-pos {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--success-bg);
+      color: #15803d;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    .rep-badge-neg {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
 
     /* Теги для отзыва о заказчике */
     .review-tags-grid { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
@@ -707,16 +749,6 @@
     .detail-block:last-of-type { border-bottom: none; }
     .detail-label { font-size: 12px; color: var(--hint); margin-bottom: 3px; }
     .detail-value { font-size: 15px; font-weight: 600; }
-
-    .client-card-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #f9fafb;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
 
     .lightbox {
       position: fixed;
@@ -1139,10 +1171,7 @@
         <button class="close-btn" onclick="closeModal('orderDetailModal')">×</button>
       </div>
 
-      <!-- Баннер буста в деталях, если заказ выделен -->
       <div id="detailBoostBanner" class="boost-banner hidden"></div>
-
-      <!-- Блок прозрачности: сколько откликов и общался ли заказчик с кем-то -->
       <div id="detailActivityStatus"></div>
 
       <div class="detail-block">
@@ -1179,19 +1208,36 @@
         </div>
       </div>
 
+      <!-- Блок заказчика: только имя, фамилия, заказы, рейтинг и переход в профиль (без отзывов прямо здесь) -->
       <div class="detail-block">
-        <div class="detail-label">Заказчик</div>
-        <div class="client-card-box" style="margin-top: 6px;">
-          <div>
-            <div style="font-weight: 700; font-size: 15px;" id="detailClientName"></div>
-            <div style="font-size: 12px; color: var(--hint);" id="detailClientStats"></div>
+        <div class="detail-label">Заказчик (нажмите, чтобы открыть профиль и отзывы)</div>
+        <div class="client-card-box" style="margin-top: 6px;" onclick="openClientPublicProfile()">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="avatar-circle" id="detailClientAvatar">Е</div>
+            <div>
+              <div style="font-weight: 700; font-size: 15px;" id="detailClientName"></div>
+              <div style="font-size: 12px; color: var(--hint);" id="detailClientStats"></div>
+            </div>
           </div>
-          <div style="background: var(--warning-bg); color: var(--warning); font-weight: 700; padding: 5px 10px; border-radius: 10px; font-size: 14px;" id="detailClientRating"></div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="background: var(--warning-bg); color: var(--warning); font-weight: 700; padding: 5px 9px; border-radius: 9px; font-size: 13px;" id="detailClientRating"></div>
+            <span style="font-size: 12px; font-weight: 700; color: var(--primary);">Профиль ›</span>
+          </div>
         </div>
-        <div id="detailClientReviewsList"></div>
       </div>
 
       <div id="detailRespondSection" style="margin-top: 14px; background: #f9fafb; padding: 14px; border-radius: 14px; border: 1px solid var(--border);"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА 5: ПРОФИЛЬ ЗАКАЗЧИКА (ОТКРЫВАЕТСЯ ПО КЛИКУ ИЗ КАРТОЧКИ ЗАКАЗА) -->
+  <div class="modal-backdrop" id="clientPublicProfileModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size: 17px;">Профиль заказчика</h3>
+        <button class="close-btn" onclick="closeModal('clientPublicProfileModal')">×</button>
+      </div>
+      <div id="clientPublicProfileContent"></div>
     </div>
   </div>
 
@@ -1253,7 +1299,7 @@
     const tgUser = tg?.initDataUnsafe?.user;
     const currentUserName = tgUser
       ? `${tgUser.first_name}${tgUser.last_name ? ' ' + tgUser.last_name : ''}`
-      : 'Александр (Прораб)';
+      : 'Александр Крючков';
     document.getElementById('userName').textContent = currentUserName;
 
     const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -1280,10 +1326,10 @@
       photos: []
     };
 
-    let draft = JSON.parse(localStorage.getItem('tma_quiz_draft_v5')) || { ...defaultDraft };
+    let draft = JSON.parse(localStorage.getItem('tma_quiz_draft_v6')) || { ...defaultDraft };
 
     function saveDraft() {
-      localStorage.setItem('tma_quiz_draft_v5', JSON.stringify(draft));
+      localStorage.setItem('tma_quiz_draft_v6', JSON.stringify(draft));
     }
 
     function updateDraftField(key, val) {
@@ -1324,7 +1370,7 @@
         about: 'Специализируюсь на санузлах в новостройках Академического и ВИЗа. Помогаю с закупкой черновых материалов со скидкой.',
         portfolio: [],
         reviews: [
-          { author: 'Елена М.', rating: 5, text: 'Очень аккуратный мастер, каждый день присылал фотоотчет.' },
+          { author: 'Елена Морозова', rating: 5, text: 'Очень аккуратный мастер, каждый день присылал фотоотчет.' },
           { author: 'Сергей П.', rating: 5, text: 'Все четко по смете, без скрытых доплат.' }
         ]
       }
@@ -1350,11 +1396,17 @@
         maxPrice: 65000,
         desc: 'Ремонт совмещенного санузла в новостройке. Разводка полипропилена, монтаж инсталляции, короб из ГКЛ и укладка керамогранита 60x60.',
         photos: [],
-        author: 'Елена М.',
-        authorRating: '4.9',
-        authorOrdersCount: 4,
+        author: 'Елена Морозова',
+        authorJoinedAt: '14.09.2026',
+        authorRating: '5.0',
+        authorOrdersCount: 5,
+        // 5 положительных, 0 негативных -> в профиле будет только зеленый пальчик 👍 5
         clientReviews: [
-          { master: 'Игорь С.', isPositive: true, tags: ['Оплатил вовремя', 'Адекватное общение'], text: '' }
+          { master: 'Игорь С.', isPositive: true, tags: ['Оплатил вовремя', 'Адекватное общение'], text: 'Приятный заказчик, материалы привезла вовремя.' },
+          { master: 'Роман В.', isPositive: true, tags: ['Всё как договаривались'], text: 'Четкое ТЗ по дизайн-проекту, расчет сразу после сдачи.' },
+          { master: 'Алексей Т.', isPositive: true, tags: ['Оплатил вовремя'], text: 'Все отлично.' },
+          { master: 'Денис П.', isPositive: true, tags: ['Готов объект к работе'], text: 'Рекомендую к сотрудничеству.' },
+          { master: 'Михаил К.', isPositive: true, tags: ['Адекватное общение'], text: 'Без лишних вопросов, оплата в срок.' }
         ],
         status: 'open',
         isMine: false,
@@ -1366,8 +1418,8 @@
       {
         id: 1042,
         createdAt: 'Сегодня, 12:30',
-        createdAtTs: nowTs - 95 * 60 * 1000, // Создан больше часа назад, 0 откликов
-        boostedUntilTs: nowTs + 24 * 60 * 1000, // Активно выделение еще 24 минуты
+        createdAtTs: nowTs - 95 * 60 * 1000,
+        boostedUntilTs: nowTs + 24 * 60 * 1000,
         category: 'Электрика',
         roomType: 'Квартира (вторичка)',
         area: '54',
@@ -1381,9 +1433,11 @@
         maxPrice: 30000,
         desc: 'Замена старой алюминиевой проводки на кухне и в коридоре, перенос 8 розеток, сборка нового щитка на 18 автоматов.',
         photos: [],
-        author: 'Максим В.',
-        authorRating: '4.6',
-        authorOrdersCount: 5,
+        author: 'Максим Воронов',
+        authorJoinedAt: '02.11.2026',
+        authorRating: '4.3',
+        authorOrdersCount: 4,
+        // 1 хороший и 2 плохих -> в профиле рядом видны и зеленый 👍 1, и красный 👎 2
         clientReviews: [
           { master: 'Павел Э.', isPositive: false, tags: ['Менял ТЗ на ходу'], text: 'Просил добавить штробление без доплаты.' },
           { master: 'Андрей К.', isPositive: false, tags: ['Задержка оплаты'], text: 'Расчет задержал на 3 дня.' },
@@ -1396,7 +1450,7 @@
       }
     ];
 
-    let state = JSON.parse(localStorage.getItem('tma_remont_v5')) || {
+    let state = JSON.parse(localStorage.getItem('tma_remont_v6')) || {
       orders: defaultOrders,
       masters: defaultMasterProfiles
     };
@@ -1414,7 +1468,7 @@
     let geocodeTimer = null;
 
     function saveState() {
-      localStorage.setItem('tma_remont_v5', JSON.stringify(state));
+      localStorage.setItem('tma_remont_v6', JSON.stringify(state));
       const activeMyOrders = state.orders.filter(o => o.isMine && o.status !== 'canceled').length;
       document.getElementById('myOrdersCount').textContent = activeMyOrders;
     }
@@ -1432,7 +1486,6 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    // Проверка активности выделения (буста) заказа
     function isOrderBoosted(order) {
       return order.status === 'open' && order.boostedUntilTs && order.boostedUntilTs > Date.now();
     }
@@ -1444,7 +1497,6 @@
       return `${mins}:${secs}`;
     }
 
-    // Генерация плашки статуса активности заказчика (сколько откликнулось + общался ли с кем-то)
     function renderActivityStatusHtml(order) {
       const totalResp = order.responses.length;
       const unlockedCount = order.responses.filter(r => r.unlocked).length;
@@ -1757,6 +1809,7 @@
         desc: draft.extraText || `${draft.category}: ${draft.roomType}, площадь ${draft.area} м², потолки ${draft.height} м.`,
         photos: [...draft.photos],
         author: currentUserName,
+        authorJoinedAt: '14.12.2026',
         authorRating: '5.0',
         authorOrdersCount: 1,
         clientReviews: [],
@@ -1821,7 +1874,7 @@
       }
     }
 
-    // --- ЛОГИКА ВЫДЕЛЕНИЯ ЗАКАЗА НА 30 МИНУТ ЧЕРЕЗ 1 ЧАС БЕЗ ОТКЛИКОВ ---
+    // --- ВЫДЕЛЕНИЕ ЗАКАЗА НА 30 МИНУТ ---
     function boostOrderFor30Min(orderId) {
       const order = state.orders.find(o => o.id === orderId);
       if (!order) return;
@@ -1831,7 +1884,6 @@
       haptic('heavy');
     }
 
-    // Демо-перемотка времени на 1 час вперед, чтобы сразу протестировать кнопку выделения
     function simulateOneHourPassed(orderId) {
       const order = state.orders.find(o => o.id === orderId);
       if (!order) return;
@@ -1993,7 +2045,7 @@
       haptic('heavy');
     }
 
-    // --- ЛЕНТА ЗАКАЗОВ ДЛЯ МАСТЕРА (Выделенные заказы поднимаются наверх) ---
+    // --- ЛЕНТА ЗАКАЗОВ ДЛЯ МАСТЕРА ---
     function filterMasterOrders(category, btnEl) {
       haptic('light');
       currentCategoryFilter = category;
@@ -2009,7 +2061,6 @@
         ? visibleOrders
         : visibleOrders.filter(o => o.category === currentCategoryFilter);
 
-      // Сортируем: выделенные заказы (буст) идут первыми
       const sorted = [...filtered].sort((a, b) => {
         const aBoost = isOrderBoosted(a) ? 1 : 0;
         const bBoost = isOrderBoosted(b) ? 1 : 0;
@@ -2069,7 +2120,6 @@
       }).join('');
     }
 
-    // Живое обновление таймеров выделения каждую секунду
     setInterval(() => {
       document.querySelectorAll('.boost-timer').forEach(el => {
         const until = Number(el.getAttribute('data-until'));
@@ -2082,7 +2132,7 @@
       });
     }, 1000);
 
-    // --- ДЕТАЛЬНАЯ КАРТОЧКА ЗАКАЗА ДЛЯ МАСТЕРА ---
+    // --- ДЕТАЛЬНАЯ КАРТОЧКА ЗАКАЗА ДЛЯ МАСТЕРА (БЕЗ ОТЗЫВОВ НАПРЯМУЮ — ОТЗЫВЫ ТОЛЬКО В ПРОФИЛЕ КЛИЕНТА) ---
     function openOrderDetail(orderId) {
       haptic('light');
       const order = state.orders.find(o => o.id === orderId);
@@ -2092,7 +2142,6 @@
       document.getElementById('detailOrderNum').textContent = `Заказ № ${order.id} • Размещено: ${order.createdAt}`;
       document.getElementById('detailCategory').textContent = order.category;
 
-      // Баннер выделения в деталях
       const boostBanner = document.getElementById('detailBoostBanner');
       if (isOrderBoosted(order)) {
         boostBanner.classList.remove('hidden');
@@ -2104,7 +2153,6 @@
         boostBanner.classList.add('hidden');
       }
 
-      // Статус откликов и общения заказчика
       document.getElementById('detailActivityStatus').innerHTML = renderActivityStatusHtml(order);
 
       document.getElementById('detailBudget').textContent = order.maxPrice
@@ -2129,11 +2177,11 @@
       document.getElementById('detailAddress').textContent = `г. Екатеринбург, ${order.address}`;
       document.getElementById('detailDistrict').textContent = `Район: ${order.district}`;
 
+      // В самой карточке заказа показываем только имя/фамилию, кол-во заказов, рейтинг и кнопку перехода в профиль
+      document.getElementById('detailClientAvatar').textContent = (order.author || 'З')[0];
       document.getElementById('detailClientName').textContent = order.author;
       document.getElementById('detailClientRating').textContent = `★ ${order.authorRating}`;
       document.getElementById('detailClientStats').textContent = `Заказов на сервисе: ${order.authorOrdersCount}`;
-
-      renderClientReviewsBlock(order);
 
       const isFull = order.responses.length >= order.maxResponses;
       const myRespIndex = order.responses.findIndex(r => r.masterId === 'm_current');
@@ -2187,37 +2235,79 @@
       }, 100);
     }
 
-    function renderClientReviewsBlock(order) {
-      const listEl = document.getElementById('detailClientReviewsList');
+    // --- ОТКРЫТИЕ ПРОФИЛЯ ЗАКАЗЧИКА (ДАТА РЕГИСТРАЦИИ, ДАТА ЗАКАЗА, ПАЛЬЧИКИ И ОТЗЫВЫ) ---
+    function openClientPublicProfile() {
+      const order = state.orders.find(o => o.id === activeOrderId);
+      if (!order) return;
+      haptic('light');
+
       const allReviews = order.clientReviews || [];
-      const negativeCount = allReviews.filter(r => !r.isPositive).length;
+      const posCount = allReviews.filter(r => r.isPositive).length;
+      const negCount = allReviews.filter(r => !r.isPositive).length;
 
-      const visibleReviews = negativeCount >= 2
-        ? allReviews
-        : allReviews.filter(r => r.isPositive);
+      // Показываем красный пальчик вниз только если негативных отзывов >= 2
+      const showNegative = negCount >= 2;
+      const visibleReviews = showNegative ? allReviews : allReviews.filter(r => r.isPositive);
 
-      if (!visibleReviews.length) {
-        listEl.innerHTML = '';
-        return;
-      }
+      const thumbUpSvg = `<svg class="ico" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>`;
+      const thumbDownSvg = `<svg class="ico" viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>`;
 
-      listEl.innerHTML = `
-        <div style="font-size:12px; font-weight:700; color:var(--hint); margin-top:10px;">Отзывы мастеров о заказчике:</div>
-        ${visibleReviews.map(rev => `
-          <div class="review-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <span style="font-weight:700;">${rev.master}</span>
-              <span style="font-weight:700; color:${rev.isPositive ? 'var(--success)' : 'var(--danger)'};">
-                ${rev.isPositive ? '👍 Рекомендует' : '👎 Не рекомендует'}
-              </span>
+      document.getElementById('clientPublicProfileContent').innerHTML = `
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+          <div class="avatar-circle avatar-lg">${(order.author || 'З')[0]}</div>
+          <div>
+            <div style="font-size:18px; font-weight:800;">${order.author}</div>
+            <div style="font-size:13px; color:var(--hint); margin-top:2px;">
+              В сервисе с ${order.authorJoinedAt || '10.10.2026'}
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:4px;">
-              ${(rev.tags || []).map(t => `<span class="spec-pill" style="font-size:11px; background:${rev.isPositive ? 'var(--success-bg)' : 'var(--danger-bg)'}; color:${rev.isPositive ? 'var(--success)' : 'var(--danger)'};">${t}</span>`).join('')}
+            <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">
+              Рейтинг: <b style="color:var(--warning);">★ ${order.authorRating}</b> • Всего заказов: <b>${order.authorOrdersCount}</b>
             </div>
-            ${rev.text ? `<div style="color:var(--text-secondary);">${rev.text}</div>` : ''}
           </div>
-        `).join('')}
+        </div>
+
+        <div class="detail-block">
+          <div class="detail-label">Текущая заявка № ${order.id}</div>
+          <div style="font-size:14px; font-weight:600; color:var(--text);">Оставлена: ${order.createdAt}</div>
+        </div>
+
+        <div class="detail-block">
+          <div class="detail-label">Репутация по отзывам мастеров</div>
+          <div class="rep-badges-row">
+            <div class="rep-badge-pos">
+              ${thumbUpSvg}
+              <span>Положительных: ${posCount}</span>
+            </div>
+            ${showNegative ? `
+              <div class="rep-badge-neg">
+                ${thumbDownSvg}
+                <span>Негативных: ${negCount}</span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="detail-block">
+          <div class="detail-label">Отзывы мастеров (${visibleReviews.length})</div>
+          ${visibleReviews.length ? visibleReviews.map(rev => `
+            <div class="review-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                <span style="font-weight:700;">${rev.master}</span>
+                <span style="font-weight:700; color:${rev.isPositive ? 'var(--success)' : 'var(--danger)'}; display:inline-flex; align-items:center; gap:4px;">
+                  ${rev.isPositive ? thumbUpSvg : thumbDownSvg}
+                  ${rev.isPositive ? 'Рекомендует' : 'Не рекомендует'}
+                </span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:4px;">
+                ${(rev.tags || []).map(t => `<span class="spec-pill" style="font-size:11px; background:${rev.isPositive ? 'var(--success-bg)' : 'var(--danger-bg)'}; color:${rev.isPositive ? 'var(--success)' : 'var(--danger)'};">${t}</span>`).join('')}
+              </div>
+              ${rev.text ? `<div style="color:var(--text-secondary);">${rev.text}</div>` : ''}
+            </div>
+          `).join('') : `<div style="font-size:13px; color:var(--hint); margin-top:4px;">У заказчика пока нет опубликованных отзывов.</div>`}
+        </div>
       `;
+
+      document.getElementById('clientPublicProfileModal').classList.add('open');
     }
 
     function submitResponse() {
