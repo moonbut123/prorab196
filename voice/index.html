@@ -196,9 +196,9 @@
       gap: 6px;
       font-size: 12px;
       font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 9px;
-      margin-bottom: 10px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      margin-bottom: 12px;
       width: 100%;
     }
 
@@ -381,6 +381,54 @@
       cursor: pointer;
     }
 
+    /* Портфолио мастера с описанием работ */
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .portfolio-item-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .portfolio-item-card img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+    }
+
+    .portfolio-item-caption {
+      padding: 7px 9px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .portfolio-del-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(17, 24, 39, 0.7);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     /* Карта */
     .map-wrapper { position: relative; margin-top: 8px; }
 
@@ -508,7 +556,7 @@
     .slots-badge.full { background: var(--warning-bg); color: var(--warning); }
     .slots-badge.canceled { background: var(--danger-bg); color: var(--danger); }
 
-    .card-price { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .card-price { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
     .card-desc { font-size: 14px; color: var(--text-secondary); margin-bottom: 10px; }
 
     .specs-pills {
@@ -585,9 +633,23 @@
       border: 1px solid var(--border);
     }
 
-    .avatar-lg { width: 64px; height: 64px; font-size: 22px; }
+    .avatar-lg { width: 68px; height: 68px; font-size: 24px; }
 
-    /* Плашка заказчика в деталях заказа (кликабельная для перехода в профиль) */
+    /* Плашка защиты контакта в публичном профиле мастера */
+    .privacy-lock-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 10px;
+    }
+
+    /* Плашка заказчика в деталях заказа */
     .client-card-box {
       display: flex;
       align-items: center;
@@ -639,7 +701,7 @@
       border-radius: 10px;
     }
 
-    /* Теги для отзыва о заказчике */
+    /* Теги для отзыва */
     .review-tags-grid { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
 
     .rev-tag {
@@ -1111,8 +1173,8 @@
 
       <!-- Редактирование профиля мастера -->
       <div id="masterProfileEditor" class="card hidden">
-        <div class="quiz-title" style="font-size: 17px;">Профиль мастера (виден заказчикам)</div>
-        <div class="quiz-subtitle">Заполненный профиль с фото работ повышает шанс выбора в 3 раза</div>
+        <div class="quiz-title" style="font-size: 17px;">Профиль специалиста</div>
+        <div class="quiz-subtitle">Заполните профиль и добавьте фото работ — заказчики увидят их в вашем отклике</div>
 
         <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 16px;">
           <img id="masterAvatarPreview" class="avatar-circle avatar-lg hidden" />
@@ -1120,19 +1182,19 @@
           <div>
             <button class="btn btn-outline btn-sm" onclick="document.getElementById('masterAvatarInput').click()">Загрузить фото профиля</button>
             <input type="file" id="masterAvatarInput" accept="image/*" class="hidden" onchange="handleMasterAvatar(event)" />
-            <div style="font-size: 11px; color: var(--hint); margin-top: 4px;">Реальное фото вызывает больше доверия</div>
+            <div style="font-size: 11px; color: var(--hint); margin-top: 4px;">Реальное фото повышает доверие</div>
           </div>
         </div>
 
         <div class="form-group">
-          <label>Имя или название бригады</label>
-          <input type="text" id="mpName" />
+          <label>Имя, фамилия или название бригады</label>
+          <input type="text" id="mpName" placeholder="Например: Александр Крючков" />
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label>Специализация</label>
-            <input type="text" id="mpSpec" placeholder="Санузлы под ключ, плитка" />
+            <label>Вид деятельности</label>
+            <input type="text" id="mpSpec" placeholder="Санузлы, плитка, электрика" />
           </div>
           <div class="form-group">
             <label>Опыт работы (лет)</label>
@@ -1141,18 +1203,27 @@
         </div>
 
         <div class="form-group">
-          <label>О себе, инструменте и гарантии</label>
-          <textarea id="mpAbout" placeholder="Работаю по договору, свой профессиональный инструмент, помогаю с закупкой материалов со скидкой..."></textarea>
+          <label>Ваш Telegram (скрыт до выбора по заказу)</label>
+          <input type="text" id="mpTelegram" placeholder="@username" />
+          <div style="font-size: 11px; color: var(--hint); margin-top: 4px;">
+            Заказчик не увидит ваш Telegram в публичном профиле — он откроется только если вас выберут исполнителем.
+          </div>
         </div>
 
         <div class="form-group">
-          <label>Портфолио выполненных работ (до 4 фото)</label>
+          <label>О себе, инструменте и условиях работы</label>
+          <textarea id="mpAbout" placeholder="Опишите ваш опыт, какой инструмент используете, даете ли гарантию, помогаете ли с закупкой материалов..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Примеры выполненных работ (до 6 фото с описанием)</label>
+          <input type="text" id="mpWorkCaptionInput" placeholder="Короткая подпись к фото (например: Ванная 4.5 м², ЖК Академический)" style="margin-bottom: 8px;" />
           <div class="photo-upload-box" onclick="document.getElementById('mpPortfolioInput').click()">
             <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span>Добавить фото работ</span>
+            <span>Добавить фото работы в портфолио</span>
           </div>
           <input type="file" id="mpPortfolioInput" accept="image/*" multiple class="hidden" onchange="handleMasterPortfolio(event)" />
-          <div class="photo-thumbs" id="mpPortfolioThumbs"></div>
+          <div class="portfolio-grid" id="mpPortfolioGrid"></div>
         </div>
 
         <button class="btn" onclick="saveMasterProfile()">Сохранить профиль</button>
@@ -1172,6 +1243,7 @@
       </div>
 
       <div id="detailBoostBanner" class="boost-banner hidden"></div>
+      <!-- Статус откликов и общения виден ТОЛЬКО внутри детальной карточки заказа -->
       <div id="detailActivityStatus"></div>
 
       <div class="detail-block">
@@ -1208,7 +1280,6 @@
         </div>
       </div>
 
-      <!-- Блок заказчика: только имя, фамилия, заказы, рейтинг и переход в профиль (без отзывов прямо здесь) -->
       <div class="detail-block">
         <div class="detail-label">Заказчик (нажмите, чтобы открыть профиль и отзывы)</div>
         <div class="client-card-box" style="margin-top: 6px;" onclick="openClientPublicProfile()">
@@ -1230,7 +1301,7 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА 5: ПРОФИЛЬ ЗАКАЗЧИКА (ОТКРЫВАЕТСЯ ПО КЛИКУ ИЗ КАРТОЧКИ ЗАКАЗА) -->
+  <!-- МОДАЛКА 5: ПРОФИЛЬ ЗАКАЗЧИКА -->
   <div class="modal-backdrop" id="clientPublicProfileModal">
     <div class="modal">
       <div class="modal-header">
@@ -1326,10 +1397,10 @@
       photos: []
     };
 
-    let draft = JSON.parse(localStorage.getItem('tma_quiz_draft_v6')) || { ...defaultDraft };
+    let draft = JSON.parse(localStorage.getItem('tma_quiz_draft_v7')) || { ...defaultDraft };
 
     function saveDraft() {
-      localStorage.setItem('tma_quiz_draft_v6', JSON.stringify(draft));
+      localStorage.setItem('tma_quiz_draft_v7', JSON.stringify(draft));
     }
 
     function updateDraftField(key, val) {
@@ -1353,6 +1424,7 @@
         avatar: '',
         spec: 'Санузлы под ключ, плитка, электрика',
         exp: 7,
+        telegram: '@prorab_ekb',
         rating: 5.0,
         about: 'Выполняю комплексный ремонт санузлов и квартир в Екатеринбурге. Весь профессиональный инструмент в наличии, работаю чисто и в срок.',
         portfolio: [],
@@ -1366,6 +1438,7 @@
         avatar: '',
         spec: 'Санузлы под ключ, разводка труб',
         exp: 9,
+        telegram: '@dmitry_santeh_ekb',
         rating: 4.9,
         about: 'Специализируюсь на санузлах в новостройках Академического и ВИЗа. Помогаю с закупкой черновых материалов со скидкой.',
         portfolio: [],
@@ -1400,7 +1473,6 @@
         authorJoinedAt: '14.09.2026',
         authorRating: '5.0',
         authorOrdersCount: 5,
-        // 5 положительных, 0 негативных -> в профиле будет только зеленый пальчик 👍 5
         clientReviews: [
           { master: 'Игорь С.', isPositive: true, tags: ['Оплатил вовремя', 'Адекватное общение'], text: 'Приятный заказчик, материалы привезла вовремя.' },
           { master: 'Роман В.', isPositive: true, tags: ['Всё как договаривались'], text: 'Четкое ТЗ по дизайн-проекту, расчет сразу после сдачи.' },
@@ -1419,7 +1491,7 @@
         id: 1042,
         createdAt: 'Сегодня, 12:30',
         createdAtTs: nowTs - 95 * 60 * 1000,
-        boostedUntilTs: nowTs + 24 * 60 * 1000,
+        boostedUntilTs: nowTs + 25 * 60 * 1000,
         category: 'Электрика',
         roomType: 'Квартира (вторичка)',
         area: '54',
@@ -1437,7 +1509,6 @@
         authorJoinedAt: '02.11.2026',
         authorRating: '4.3',
         authorOrdersCount: 4,
-        // 1 хороший и 2 плохих -> в профиле рядом видны и зеленый 👍 1, и красный 👎 2
         clientReviews: [
           { master: 'Павел Э.', isPositive: false, tags: ['Менял ТЗ на ходу'], text: 'Просил добавить штробление без доплаты.' },
           { master: 'Андрей К.', isPositive: false, tags: ['Задержка оплаты'], text: 'Расчет задержал на 3 дня.' },
@@ -1445,12 +1516,12 @@
         ],
         status: 'open',
         isMine: false,
-        maxResponses: 5,
+        maxResponses: 8,
         responses: []
       }
     ];
 
-    let state = JSON.parse(localStorage.getItem('tma_remont_v6')) || {
+    let state = JSON.parse(localStorage.getItem('tma_remont_v7')) || {
       orders: defaultOrders,
       masters: defaultMasterProfiles
     };
@@ -1468,7 +1539,7 @@
     let geocodeTimer = null;
 
     function saveState() {
-      localStorage.setItem('tma_remont_v6', JSON.stringify(state));
+      localStorage.setItem('tma_remont_v7', JSON.stringify(state));
       const activeMyOrders = state.orders.filter(o => o.isMine && o.status !== 'canceled').length;
       document.getElementById('myOrdersCount').textContent = activeMyOrders;
     }
@@ -1490,13 +1561,7 @@
       return order.status === 'open' && order.boostedUntilTs && order.boostedUntilTs > Date.now();
     }
 
-    function formatRemainingBoost(untilTs) {
-      const diffSec = Math.max(0, Math.floor((untilTs - Date.now()) / 1000));
-      const mins = Math.floor(diffSec / 60);
-      const secs = String(diffSec % 60).padStart(2, '0');
-      return `${mins}:${secs}`;
-    }
-
+    // Статус откликов и общения — показывается ТОЛЬКО внутри детальной карточки заказа
     function renderActivityStatusHtml(order) {
       const totalResp = order.responses.length;
       const unlockedCount = order.responses.filter(r => r.unlocked).length;
@@ -1874,27 +1939,36 @@
       }
     }
 
-    // --- ВЫДЕЛЕНИЕ ЗАКАЗА НА 30 МИНУТ ---
+    // --- ЛОГИКА ВЫДЕЛЕНИЯ ЗАКАЗА: ТОЛЬКО ЕСЛИ ПРОШЕЛ РЕАЛЬНЫЙ ЧАС (0 ОТКЛИКОВ) ИЛИ 5 ОТКЛИКОВ БЕЗ ВЫБОРА ---
     function boostOrderFor30Min(orderId) {
       const order = state.orders.find(o => o.id === orderId);
       if (!order) return;
+
+      const unlockedCount = order.responses.filter(r => r.unlocked).length;
+      const elapsedMs = Date.now() - (order.createdAtTs || Date.now());
+      const canBoostByTime = order.responses.length === 0 && elapsedMs >= ONE_HOUR_MS;
+      const canBoostByFull = order.responses.length >= 5 && unlockedCount === 0 && order.maxResponses < 8;
+
+      if (!canBoostByTime && !canBoostByFull) {
+        alert('Выделение доступно через 1 час без откликов либо при 5 откликах, если вы ещё никого не выбрали.');
+        return;
+      }
+
       order.boostedUntilTs = Date.now() + THIRTY_MIN_MS;
+      // Открываем еще +3 слота (всего 8), чтобы новые мастера могли откликнуться
+      if (order.maxResponses < 8) {
+        order.maxResponses = 8;
+      }
       saveState();
       renderClientOrders();
       haptic('heavy');
     }
 
-    function simulateOneHourPassed(orderId) {
-      const order = state.orders.find(o => o.id === orderId);
-      if (!order) return;
-      order.createdAtTs = Date.now() - (ONE_HOUR_MS + 60 * 1000);
-      saveState();
-      renderClientOrders();
-      haptic('light');
-    }
-
     function renderClientBoostControl(order) {
-      if (order.status !== 'open' || order.responses.length > 0) return '';
+      if (order.status !== 'open') return '';
+
+      const unlockedCount = order.responses.filter(r => r.unlocked).length;
+      if (unlockedCount > 0) return ''; // Заказчик уже выбрал исполнителя
 
       const elapsedMs = Date.now() - (order.createdAtTs || Date.now());
       const boosted = isOrderBoosted(order);
@@ -1903,23 +1977,26 @@
         return `
           <div class="boost-box" style="background: var(--boost-bg); border-color: var(--boost-border);">
             <div style="font-size:13px; font-weight:700; color:#92400e;">
-              Заказ выделен и поднят в топ ленты мастеров
+              ⚡ Заказ выделен и поднят наверх ленты
             </div>
             <div style="font-size:12px; color:#b45309; margin-top:2px;">
-              Осталось времени выделения: <b class="boost-timer" data-until="${order.boostedUntilTs}">${formatRemainingBoost(order.boostedUntilTs)}</b>
+              Доступно до ${order.maxResponses} откликов, чтобы вы могли подобрать подходящего мастера.
             </div>
           </div>
         `;
       }
 
-      if (elapsedMs >= ONE_HOUR_MS) {
+      const canBoostByTime = order.responses.length === 0 && elapsedMs >= ONE_HOUR_MS;
+      const canBoostByFull = order.responses.length >= 5 && unlockedCount === 0 && order.maxResponses < 8;
+
+      if (canBoostByTime) {
         return `
           <div class="boost-box">
             <div style="font-size:13px; font-weight:700; color:var(--text);">
               Прошел 1 час, а откликов пока нет
             </div>
             <div style="font-size:12px; color:var(--hint); margin-top:2px;">
-              Выделите заявку на 30 минут, чтобы поднять её выше в ленте и привлечь свободных мастеров.
+              Выделите заявку на 30 минут, чтобы поднять её выше в ленте и быстрее найти мастера.
             </div>
             <button class="btn btn-boost" onclick="boostOrderFor30Min(${order.id})">
               <svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -1929,15 +2006,28 @@
         `;
       }
 
+      if (canBoostByFull) {
+        return `
+          <div class="boost-box">
+            <div style="font-size:13px; font-weight:700; color:var(--text);">
+              Откликнулось 5 мастеров, но вы ни с кем не договорились?
+            </div>
+            <div style="font-size:12px; color:var(--hint); margin-top:2px;">
+              Выделите заказ на 30 минут — он поднимется в топ и откроет ещё 3 дополнительных места для откликов.
+            </div>
+            <button class="btn btn-boost" onclick="boostOrderFor30Min(${order.id})">
+              <svg class="ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Выделить заказ (+3 отклика)
+            </button>
+          </div>
+        `;
+      }
+
+      // Сразу после создания кнопки нет — показываем информационную подсказку
       const minsLeft = Math.max(1, Math.ceil((ONE_HOUR_MS - elapsedMs) / 60000));
       return `
-        <div class="boost-box" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div style="font-size:12px; color:var(--hint);">
-            Если за 1 час не будет откликов, откроется бесплатное выделение на 30 мин (через ${minsLeft} мин).
-          </div>
-          <button class="btn btn-outline btn-sm" style="width:auto; white-space:nowrap; font-size:11px;" onclick="simulateOneHourPassed(${order.id})">
-            Тест: +1 час
-          </button>
+        <div class="boost-box" style="font-size:12px; color:var(--hint);">
+          Выделение заказа станет доступно через ${minsLeft} мин (если не будет откликов) или когда наберётся 5 откликов без выбранного мастера.
         </div>
       `;
     }
@@ -2017,7 +2107,14 @@
 
                     ${r.unlocked ? `
                       <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);">
-                        <div style="font-size:13px; color:var(--success); font-weight:700; margin-bottom: 8px;">Контакт открыт: +7 (912) 600-45-89</div>
+                        <div style="font-size:13px; color:var(--success); font-weight:700; margin-bottom: 4px;">
+                          Телефон: +7 (912) 600-45-89
+                        </div>
+                        ${mProfile.telegram ? `
+                          <div style="font-size:13px; color:var(--primary); font-weight:700; margin-bottom: 8px;">
+                            Telegram мастера: ${mProfile.telegram}
+                          </div>
+                        ` : ''}
                         ${!r.clientReviewed
                           ? `<button class="btn btn-sm" onclick="openClientReviewModal(${order.id}, ${idx})">Работа выполнена — оставить отзыв мастеру</button>`
                           : `<div style="font-size:12px; color:var(--hint);">Вы оставили отзыв о работе мастера</div>`
@@ -2045,7 +2142,7 @@
       haptic('heavy');
     }
 
-    // --- ЛЕНТА ЗАКАЗОВ ДЛЯ МАСТЕРА ---
+    // --- ЛЕНТА ЗАКАЗОВ ДЛЯ МАСТЕРА (БЕЗ ТАЙМЕРА НА БУСТЕ И БЕЗ ПЛАШКИ СТАТУСА ОТКЛИКОВ) ---
     function filterMasterOrders(category, btnEl) {
       haptic('light');
       currentCategoryFilter = category;
@@ -2081,8 +2178,7 @@
           <div class="card clickable ${boosted ? 'boosted' : ''}" onclick="openOrderDetail(${order.id})">
             ${boosted ? `
               <div class="boost-banner">
-                <span>⚡ Срочный подбор • Выделенный заказ</span>
-                <span class="boost-timer" data-until="${order.boostedUntilTs}">${formatRemainingBoost(order.boostedUntilTs)}</span>
+                <span>⚡ Срочный подбор • Заказчик ищет исполнителя</span>
               </div>
             ` : ''}
 
@@ -2090,15 +2186,13 @@
               <span class="tag">${order.category}</span>
               <span class="order-num">№ ${order.id}</span>
               <span class="slots-badge ${isFull ? 'full' : ''}">
-                ${myResp ? (myResp.unlocked ? 'Вас выбрали!' : 'Вы откликнулись') : (isFull ? 'Мест нет (5/5)' : `Откликов: ${order.responses.length}/${order.maxResponses}`)}
+                ${myResp ? (myResp.unlocked ? 'Вас выбрали!' : 'Вы откликнулись') : (isFull ? `Мест нет (${order.maxResponses}/${order.maxResponses})` : `Откликов: ${order.responses.length}/${order.maxResponses}`)}
               </span>
             </div>
 
             <div class="card-price">
               ${order.maxPrice ? `Не дороже ${order.maxPrice.toLocaleString('ru-RU')} ₽` : 'Бюджет по договоренности'}
             </div>
-
-            ${renderActivityStatusHtml(order)}
 
             <div class="specs-pills">
               <span class="spec-pill">${order.roomType}</span>
@@ -2120,19 +2214,7 @@
       }).join('');
     }
 
-    setInterval(() => {
-      document.querySelectorAll('.boost-timer').forEach(el => {
-        const until = Number(el.getAttribute('data-until'));
-        if (until <= Date.now()) {
-          if (!document.getElementById('masterView').classList.contains('hidden')) renderMasterFeed();
-          if (!document.getElementById('clientMyOrdersSection').classList.contains('hidden')) renderClientOrders();
-        } else {
-          el.textContent = formatRemainingBoost(until);
-        }
-      });
-    }, 1000);
-
-    // --- ДЕТАЛЬНАЯ КАРТОЧКА ЗАКАЗА ДЛЯ МАСТЕРА (БЕЗ ОТЗЫВОВ НАПРЯМУЮ — ОТЗЫВЫ ТОЛЬКО В ПРОФИЛЕ КЛИЕНТА) ---
+    // --- ДЕТАЛЬНАЯ КАРТОЧКА ЗАКАЗА ДЛЯ МАСТЕРА ---
     function openOrderDetail(orderId) {
       haptic('light');
       const order = state.orders.find(o => o.id === orderId);
@@ -2145,14 +2227,12 @@
       const boostBanner = document.getElementById('detailBoostBanner');
       if (isOrderBoosted(order)) {
         boostBanner.classList.remove('hidden');
-        boostBanner.innerHTML = `
-          <span>⚡ Заказчик выделил заказ — нужен мастер быстрее</span>
-          <span class="boost-timer" data-until="${order.boostedUntilTs}">${formatRemainingBoost(order.boostedUntilTs)}</span>
-        `;
+        boostBanner.innerHTML = `<span>⚡ Срочный подбор • Заказчик ищет исполнителя</span>`;
       } else {
         boostBanner.classList.add('hidden');
       }
 
+      // Информация о количестве откликов и общался ли заказчик видна ТОЛЬКО здесь
       document.getElementById('detailActivityStatus').innerHTML = renderActivityStatusHtml(order);
 
       document.getElementById('detailBudget').textContent = order.maxPrice
@@ -2177,7 +2257,6 @@
       document.getElementById('detailAddress').textContent = `г. Екатеринбург, ${order.address}`;
       document.getElementById('detailDistrict').textContent = `Район: ${order.district}`;
 
-      // В самой карточке заказа показываем только имя/фамилию, кол-во заказов, рейтинг и кнопку перехода в профиль
       document.getElementById('detailClientAvatar').textContent = (order.author || 'З')[0];
       document.getElementById('detailClientName').textContent = order.author;
       document.getElementById('detailClientRating').textContent = `★ ${order.authorRating}`;
@@ -2201,7 +2280,7 @@
           respondSection.innerHTML = `<div style="text-align:center; color:var(--success); font-weight:700; padding:6px;">Вы отправили предложение (${myResp.price.toLocaleString('ru-RU')} ₽). Ожидаем выбора заказчика.</div>`;
         }
       } else if (isFull) {
-        respondSection.innerHTML = `<div style="text-align:center; color:var(--warning); font-weight:700; padding:6px;">Набор откликов закрыт (5 из 5)</div>`;
+        respondSection.innerHTML = `<div style="text-align:center; color:var(--warning); font-weight:700; padding:6px;">Набор откликов закрыт (${order.maxResponses} из ${order.maxResponses})</div>`;
       } else {
         respondSection.innerHTML = `
           <div style="font-weight: 700; font-size: 15px; margin-bottom: 10px;">Откликнуться на заказ (0 ₽)</div>
@@ -2235,7 +2314,7 @@
       }, 100);
     }
 
-    // --- ОТКРЫТИЕ ПРОФИЛЯ ЗАКАЗЧИКА (ДАТА РЕГИСТРАЦИИ, ДАТА ЗАКАЗА, ПАЛЬЧИКИ И ОТЗЫВЫ) ---
+    // --- ПРОФИЛЬ ЗАКАЗЧИКА ---
     function openClientPublicProfile() {
       const order = state.orders.find(o => o.id === activeOrderId);
       if (!order) return;
@@ -2245,7 +2324,6 @@
       const posCount = allReviews.filter(r => r.isPositive).length;
       const negCount = allReviews.filter(r => !r.isPositive).length;
 
-      // Показываем красный пальчик вниз только если негативных отзывов >= 2
       const showNegative = negCount >= 2;
       const visibleReviews = showNegative ? allReviews : allReviews.filter(r => r.isPositive);
 
@@ -2327,7 +2405,7 @@
       if (order) {
         order.responses.push({
           masterId: 'm_current',
-          masterName: currentUserName,
+          masterName: state.masters['m_current'].name || currentUserName,
           price,
           comment,
           unlocked: false,
@@ -2423,22 +2501,25 @@
       );
     }
 
-    // --- ПРОФИЛЬ МАСТЕРА ---
+    // --- ПРОФИЛЬ МАСТЕРА (ФОТО, ОПИСАНИЕ, TELEGRAM, ПОРТФОЛИО С ПОДПИСЯМИ И ЗАЩИТА ОТ ОБХОДА) ---
     function loadMasterProfileEditor() {
       const mp = state.masters['m_current'];
-      document.getElementById('mpName').value = mp.name;
-      document.getElementById('mpSpec').value = mp.spec;
-      document.getElementById('mpExp').value = mp.exp;
-      document.getElementById('mpAbout').value = mp.about;
+      document.getElementById('mpName').value = mp.name || '';
+      document.getElementById('mpSpec').value = mp.spec || '';
+      document.getElementById('mpExp').value = mp.exp || '';
+      document.getElementById('mpTelegram').value = mp.telegram || '';
+      document.getElementById('mpAbout').value = mp.about || '';
 
       if (mp.avatar) {
         document.getElementById('masterAvatarPreview').src = mp.avatar;
         document.getElementById('masterAvatarPreview').classList.remove('hidden');
         document.getElementById('masterAvatarPlaceholder').classList.add('hidden');
       } else {
-        document.getElementById('masterAvatarPlaceholder').textContent = mp.name[0];
+        document.getElementById('masterAvatarPreview').classList.add('hidden');
+        document.getElementById('masterAvatarPlaceholder').classList.remove('hidden');
+        document.getElementById('masterAvatarPlaceholder').textContent = (mp.name || 'М')[0];
       }
-      renderMasterPortfolioThumbs();
+      renderMasterPortfolioEditorGrid();
     }
 
     function handleMasterAvatar(event) {
@@ -2449,30 +2530,53 @@
         state.masters['m_current'].avatar = e.target.result;
         saveState();
         loadMasterProfileEditor();
+        haptic('light');
       };
       reader.readAsDataURL(file);
     }
 
     function handleMasterPortfolio(event) {
-      const files = Array.from(event.target.files).slice(0, 4);
+      const files = Array.from(event.target.files).slice(0, 6);
+      const captionInput = document.getElementById('mpWorkCaptionInput');
+      const captionText = captionInput.value.trim() || 'Выполненный объект';
+
       files.forEach(file => {
         const reader = new FileReader();
         reader.onload = (e) => {
-          if (state.masters['m_current'].portfolio.length < 4) {
-            state.masters['m_current'].portfolio.push(e.target.result);
+          if (state.masters['m_current'].portfolio.length < 6) {
+            state.masters['m_current'].portfolio.push({
+              img: e.target.result,
+              caption: captionText
+            });
             saveState();
-            renderMasterPortfolioThumbs();
+            renderMasterPortfolioEditorGrid();
           }
         };
         reader.readAsDataURL(file);
       });
+      captionInput.value = '';
+      event.target.value = '';
     }
 
-    function renderMasterPortfolioThumbs() {
-      const thumbs = state.masters['m_current'].portfolio || [];
-      document.getElementById('mpPortfolioThumbs').innerHTML = thumbs.map(src => `
-        <img src="${src}" class="photo-thumb" onclick="openLightbox('${src}')" />
-      `).join('');
+    function removePortfolioItem(idx) {
+      state.masters['m_current'].portfolio.splice(idx, 1);
+      saveState();
+      renderMasterPortfolioEditorGrid();
+    }
+
+    function renderMasterPortfolioEditorGrid() {
+      const items = state.masters['m_current'].portfolio || [];
+      document.getElementById('mpPortfolioGrid').innerHTML = items.map((item, idx) => {
+        const src = typeof item === 'string' ? item : item.img;
+        const cap = typeof item === 'string' ? 'Пример работы' : item.caption;
+        return `
+          <div class="portfolio-item-card">
+            <button class="portfolio-del-btn" onclick="removePortfolioItem(${idx})">×</button>
+            <img src="${src}" onclick="openLightbox('${src}')" />
+            <div class="portfolio-item-caption">${cap}</div>
+          </div>
+        `;
+      }).join('');
     }
 
     function saveMasterProfile() {
@@ -2480,18 +2584,27 @@
       mp.name = document.getElementById('mpName').value.trim() || currentUserName;
       mp.spec = document.getElementById('mpSpec').value.trim();
       mp.exp = Number(document.getElementById('mpExp').value) || 1;
+      let tgVal = document.getElementById('mpTelegram').value.trim();
+      if (tgVal && !tgVal.startsWith('@') && !tgVal.startsWith('http')) {
+        tgVal = '@' + tgVal;
+      }
+      mp.telegram = tgVal;
       mp.about = document.getElementById('mpAbout').value.trim();
       saveState();
       haptic('medium');
-      alert('Профиль мастера сохранен! Теперь заказчики увидят ваши работы и описание.');
+      alert('Профиль специалиста сохранен!');
     }
 
+    // Публичный профиль мастера (для заказчика) — прямые контакты и чат закрыты до выбора по заказу
     function openMasterPublicProfile(masterId) {
       const mp = state.masters[masterId];
       if (!mp) return;
+      haptic('light');
+
+      const portfolioItems = mp.portfolio || [];
 
       document.getElementById('masterPublicContent').innerHTML = `
-        <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:10px;">
           ${mp.avatar
             ? `<img src="${mp.avatar}" class="avatar-circle avatar-lg" />`
             : `<div class="avatar-circle avatar-lg">${mp.name[0]}</div>`
@@ -2505,15 +2618,31 @@
           </div>
         </div>
 
+        <div class="privacy-lock-box">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Телефон и Telegram мастера скрыты в профиле. Прямой контакт откроется сразу после того, как вы выберете его в отклике к заказу.</span>
+        </div>
+
         <div class="detail-block">
-          <div class="detail-label">О специалисте</div>
+          <div class="detail-label">О специалисте и инструменте</div>
           <div style="font-size:14px; color:var(--text);">${mp.about || 'Описание не заполнено'}</div>
         </div>
 
         <div class="detail-block">
-          <div class="detail-label">Примеры выполненных работ (${(mp.portfolio || []).length})</div>
-          ${(mp.portfolio || []).length
-            ? `<div class="photo-thumbs">${mp.portfolio.map(src => `<img src="${src}" class="photo-thumb" onclick="openLightbox('${src}')" />`).join('')}</div>`
+          <div class="detail-label">Портфолио выполненных работ (${portfolioItems.length})</div>
+          ${portfolioItems.length
+            ? `<div class="portfolio-grid">
+                ${portfolioItems.map(item => {
+                  const src = typeof item === 'string' ? item : item.img;
+                  const cap = typeof item === 'string' ? 'Выполненная работа' : item.caption;
+                  return `
+                    <div class="portfolio-item-card">
+                      <img src="${src}" onclick="openLightbox('${src}')" />
+                      <div class="portfolio-item-caption">${cap}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>`
             : `<div style="font-size:13px; color:var(--hint);">Мастер еще не загрузил фото работ</div>`
           }
         </div>
@@ -2654,7 +2783,7 @@
       order.responses[respIdx].masterReviewed = true;
 
       order.clientReviews.unshift({
-        master: currentUserName,
+        master: state.masters['m_current'].name || currentUserName,
         isPositive: selectedThumbUp,
         tags: [...selectedClientTags],
         text
