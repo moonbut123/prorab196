@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Мастера ЕКБ — Биржа ремонта</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <!-- Leaflet для легкой интерактивной карты Екатеринбурга -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
@@ -63,17 +62,8 @@
       border: 1px solid var(--border);
     }
 
-    .user-name {
-      font-weight: 700;
-      font-size: 15px;
-      color: var(--text);
-    }
-
-    .user-sub {
-      font-size: 12px;
-      color: var(--hint);
-      margin-top: 2px;
-    }
+    .user-name { font-weight: 700; font-size: 15px; }
+    .user-sub { font-size: 12px; color: var(--hint); margin-top: 2px; }
 
     .balance-badge {
       background: var(--primary-light);
@@ -151,102 +141,116 @@
       box-shadow: var(--shadow);
     }
 
-    .card.clickable {
-      cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
+    .card.clickable { cursor: pointer; transition: transform 0.12s ease; }
+    .card.clickable:active { transform: scale(0.99); }
 
-    .card.clickable:active {
-      transform: scale(0.99);
-    }
-
-    .card-top-row {
+    /* Прогресс-бар квиза */
+    .quiz-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
-    .order-num {
+    .quiz-back {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .quiz-step-label {
       font-size: 12px;
       font-weight: 600;
       color: var(--hint);
     }
 
-    .tag {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: var(--primary-light);
-      color: var(--primary);
-    }
-
-    .slots-badge {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 9px;
-      border-radius: 8px;
-      background: var(--success-bg);
-      color: var(--success);
-    }
-
-    .slots-badge.full {
-      background: var(--warning-bg);
-      color: var(--warning);
-    }
-
-    .slots-badge.canceled {
-      background: var(--danger-bg);
-      color: var(--danger);
-    }
-
-    .card-title {
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--text);
-    }
-
-    .card-price {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    .card-desc {
-      font-size: 14px;
-      color: var(--text-secondary);
-      margin-bottom: 12px;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 99px;
       overflow: hidden;
+      margin-bottom: 16px;
     }
 
-    .card-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    .quiz-title {
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .quiz-subtitle {
       font-size: 13px;
       color: var(--hint);
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+      margin-bottom: 16px;
     }
 
-    .meta-row {
+    /* Варианты выбора в квизе */
+    .option-list {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
-    /* Формы */
-    .form-group {
-      margin-bottom: 14px;
+    .option-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #f9fafb;
+      cursor: pointer;
+      transition: all 0.15s;
     }
+
+    .option-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-title { font-weight: 700; font-size: 15px; }
+    .option-sub { font-size: 12px; color: var(--hint); margin-top: 2px; }
+
+    .radio-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-card.selected .radio-dot {
+      border-color: var(--primary);
+    }
+
+    .option-card.selected .radio-dot::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    /* Поля ввода */
+    .form-group { margin-bottom: 14px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     label {
       display: block;
@@ -273,40 +277,39 @@
       background: #ffffff;
     }
 
-    textarea {
-      min-height: 90px;
-      resize: vertical;
-    }
+    textarea { min-height: 88px; resize: vertical; }
 
-    .chips-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .chip {
-      padding: 10px 8px;
+    /* Загрузка фото */
+    .photo-upload-box {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
       text-align: center;
-      border-radius: 11px;
-      border: 1px solid var(--border);
       background: #f9fafb;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
       cursor: pointer;
+      font-size: 13px;
+      color: var(--text-secondary);
     }
 
-    .chip.selected {
-      border-color: var(--primary);
-      background: var(--primary-light);
-      color: var(--primary);
-      font-weight: 700;
+    .photo-thumbs {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .photo-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
     }
 
     /* Карта */
     .map-box {
       width: 100%;
-      height: 170px;
+      height: 165px;
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -315,11 +318,27 @@
       z-index: 1;
     }
 
-    .address-hint {
-      font-size: 12px;
-      color: var(--hint);
-      margin-top: 5px;
+    /* Финальная сводка квиза */
+    .summary-table {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
     }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .summary-row:last-child { border-bottom: none; }
+    .summary-key { color: var(--hint); flex-shrink: 0; }
+    .summary-val { font-weight: 700; text-align: right; color: var(--text); }
 
     /* Кнопки */
     .btn {
@@ -338,6 +357,12 @@
     .btn:active { opacity: 0.88; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+    .btn-ghost {
+      background: #f3f4f6;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
     .btn-success { background: var(--success); color: #fff; }
     .btn-danger-outline {
       background: #fff;
@@ -347,6 +372,70 @@
       font-size: 13px;
       margin-top: 10px;
     }
+
+    /* Бейджи и карточки ленты */
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .order-num { font-size: 12px; font-weight: 600; color: var(--hint); }
+
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .slots-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .slots-badge.full { background: var(--warning-bg); color: var(--warning); }
+    .slots-badge.canceled { background: var(--danger-bg); color: var(--danger); }
+
+    .card-price { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .card-desc { font-size: 14px; color: var(--text-secondary); margin-bottom: 10px; }
+
+    .specs-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .spec-pill {
+      font-size: 12px;
+      background: #f3f4f6;
+      color: var(--text-secondary);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      color: var(--hint);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .meta-row { display: flex; justify-content: space-between; align-items: center; }
 
     /* Отклики */
     .response-item {
@@ -365,13 +454,9 @@
       margin-bottom: 4px;
     }
 
-    .response-text {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-bottom: 10px;
-    }
+    .response-text { font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; }
 
-    /* Модальные окна */
+    /* Модалка деталей заказа для мастера */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -413,31 +498,14 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      color: var(--text);
       font-size: 18px;
       cursor: pointer;
     }
 
-    .detail-block {
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .detail-block:last-of-type {
-      border-bottom: none;
-    }
-
-    .detail-label {
-      font-size: 12px;
-      color: var(--hint);
-      margin-bottom: 3px;
-    }
-
-    .detail-value {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text);
-    }
+    .detail-block { padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .detail-block:last-of-type { border-bottom: none; }
+    .detail-label { font-size: 12px; color: var(--hint); margin-bottom: 3px; }
+    .detail-value { font-size: 15px; font-weight: 600; }
 
     .client-card-box {
       display: flex;
@@ -447,15 +515,6 @@
       padding: 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
-    }
-
-    .info-box {
-      font-size: 13px;
-      color: var(--text-secondary);
-      background: var(--primary-light);
-      padding: 10px 12px;
-      border-radius: 12px;
-      margin-bottom: 14px;
     }
 
     .hidden { display: none !important; }
@@ -483,68 +542,242 @@
     <!-- ЭКРАН ЗАКАЗЧИКА -->
     <div id="clientView">
       <div class="sub-tabs">
-        <button class="sub-tab active" id="tabCreateOrder" onclick="switchClientTab('create')">+ Создать заказ</button>
+        <button class="sub-tab active" id="tabCreateOrder" onclick="switchClientTab('create')">+ Подобрать мастера</button>
         <button class="sub-tab" id="tabMyOrders" onclick="switchClientTab('my')">Мои заказы (<span id="myOrdersCount">0</span>)</button>
       </div>
 
-      <!-- Форма создания заявки -->
-      <div id="clientCreateSection" class="card">
-        <div class="card-title">Новая заявка на ремонт</div>
-        <div class="info-box">
-          🛡 Откликнуться смогут до 5 мастеров. Ваш номер телефона и квартира скрыты — контакт откроется только выбранному специалисту.
+      <!-- КВИЗ ЗАКАЗЧИКА -->
+      <div id="clientQuizSection" class="card">
+        <div class="quiz-top">
+          <button class="quiz-back" id="quizBackBtn" onclick="prevQuizStep()">← Назад</button>
+          <span class="quiz-step-label" id="quizStepLabel">Шаг 1 из 8</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="quizProgressFill" style="width: 12.5%;"></div>
         </div>
 
-        <div class="form-group">
-          <label>Вид работ</label>
-          <select id="orderCategory">
-            <option value="Ванная и санузел">🛁 Ванная и санузел под ключ</option>
-            <option value="Электрика">⚡ Электрика и монтаж</option>
-            <option value="Сантехника">🚰 Сантехника и отопление</option>
-            <option value="Отделка и ремонт">🧱 Отделка квартир</option>
-            <option value="Мелкий ремонт">🔨 Мелкий бытовой ремонт</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Район Екатеринбурга</label>
-          <select id="orderDistrict">
-            <option value="Центр / Ленинский">Центр / Ленинский</option>
-            <option value="Верх-Исетский (ВИЗ)">Верх-Исетский (ВИЗ)</option>
-            <option value="Академический">Академический</option>
-            <option value="Чкаловский / Ботаника">Чкаловский / Ботаника</option>
-            <option value="Орджоникидзевский (Уралмаш)">Орджоникидзевский (Уралмаш)</option>
-            <option value="Кировский / ЖБИ">Кировский / ЖБИ</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Адрес объекта (улица и дом, без квартиры)</label>
-          <input type="text" id="orderAddress" placeholder="Например: ул. Малышева, 51" oninput="debouncedGeocode()" />
-          <div class="address-hint" id="geocodeStatus">📍 Укажите улицу и дом — точка появится на карте ЕКБ</div>
-          <div id="createMapPreview" class="map-box hidden"></div>
-        </div>
-
-        <div class="form-group">
-          <label>Когда нужно выполнить работу</label>
-          <div class="chips-grid" id="timingChips">
-            <div class="chip selected" onclick="selectChip('timingChips', this, 'Срочно (сегодня–завтра)')">Срочно (1–2 дня)</div>
-            <div class="chip" onclick="selectChip('timingChips', this, 'На этой неделе')">На этой неделе</div>
-            <div class="chip" onclick="selectChip('timingChips', this, 'В течение месяца')">В течение месяца</div>
-            <div class="chip" onclick="selectChip('timingChips', this, 'По договоренности')">По договоренности</div>
+        <!-- ШАГ 1: Выбор вида работ -->
+        <div id="quizStep1" class="quiz-step">
+          <div class="quiz-title">Какой ремонт нужно сделать?</div>
+          <div class="quiz-subtitle">Выберите основную категорию — уточним детали на следующем шаге</div>
+          <div class="option-list" id="step1Options">
+            <div class="option-card selected" onclick="selectQuizOption('category', 'Санузел под ключ', this)">
+              <div>
+                <div class="option-title">🛁 Санузел под ключ</div>
+                <div class="option-sub">Ванная, туалет, разводка труб, плитка, сантехника</div>
+              </div>
+              <div class="radio-dot"></div>
+            </div>
+            <div class="option-card" onclick="selectQuizOption('category', 'Отделка квартир', this)">
+              <div>
+                <div class="option-title">🧱 Отделка и ремонт комнат</div>
+                <div class="option-sub">Штукатурка, обои, покраска, полы, потолки</div>
+              </div>
+              <div class="radio-dot"></div>
+            </div>
+            <div class="option-card" onclick="selectQuizOption('category', 'Электрика', this)">
+              <div>
+                <div class="option-title">⚡ Электрика и монтаж</div>
+                <div class="option-sub">Проводка, сборка щитка, розетки, освещение</div>
+              </div>
+              <div class="radio-dot"></div>
+            </div>
+            <div class="option-card" onclick="selectQuizOption('category', 'Сантехника', this)">
+              <div>
+                <div class="option-title">🚰 Сантехника и отопление</div>
+                <div class="option-sub">Трубы, инсталляции, радиаторы, теплый пол</div>
+              </div>
+              <div class="radio-dot"></div>
+            </div>
+            <div class="option-card" onclick="selectQuizOption('category', 'Мелкий ремонт', this)">
+              <div>
+                <div class="option-title">🔨 Мелкий бытовой ремонт</div>
+                <div class="option-sub">Мастер на час, сборка, навеска, мелкие задачи</div>
+              </div>
+              <div class="radio-dot"></div>
+            </div>
           </div>
+          <button class="btn" onclick="nextQuizStep()">Далее</button>
         </div>
 
-        <div class="form-group">
-          <label>Бюджет (укажите сумму или оставьте пустым)</label>
-          <input type="number" id="orderBudgetInput" placeholder="Например: 15000 (или по договоренности)" />
+        <!-- ШАГ 2: Тип объекта, площадь и высота потолков -->
+        <div id="quizStep2" class="quiz-step hidden">
+          <div class="quiz-title" id="step2Title">Уточните параметры помещения</div>
+          <div class="quiz-subtitle">Это поможет мастерам точно рассчитать объем работ и материалов</div>
+
+          <div class="form-group" id="bathroomTypeGroup">
+            <label>Какой у вас санузел?</label>
+            <div class="option-list" style="margin-bottom: 10px;">
+              <div class="option-card selected" onclick="selectQuizOption('roomType', 'Совмещенный санузел', this)">
+                <div class="option-title">Совмещенный санузел</div>
+                <div class="radio-dot"></div>
+              </div>
+              <div class="option-card" onclick="selectQuizOption('roomType', 'Раздельный (ванная + туалет)', this)">
+                <div class="option-title">Раздельный (ванная + туалет)</div>
+                <div class="radio-dot"></div>
+              </div>
+              <div class="option-card" onclick="selectQuizOption('roomType', 'Только ванная комната', this)">
+                <div class="option-title">Только ванная комната</div>
+                <div class="radio-dot"></div>
+              </div>
+              <div class="option-card" onclick="selectQuizOption('roomType', 'Только туалет', this)">
+                <div class="option-title">Только туалет</div>
+                <div class="radio-dot"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group hidden" id="generalRoomTypeGroup">
+            <label>Тип объекта</label>
+            <select id="generalRoomSelect" onchange="quizData.roomType = this.value">
+              <option value="Квартира (новостройка)">Квартира (новостройка)</option>
+              <option value="Квартира (вторичка)">Квартира (вторичка)</option>
+              <option value="Комната / Кухня">Отдельная комната / Кухня</option>
+              <option value="Частный дом / Коттедж">Частный дом / Коттедж</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Площадь по полу (м²)</label>
+              <input type="number" step="0.1" id="quizArea" placeholder="Например: 4.5" />
+            </div>
+            <div class="form-group">
+              <label>Высота потолков (м)</label>
+              <input type="number" step="0.1" id="quizHeight" placeholder="Например: 2.7" />
+            </div>
+          </div>
+
+          <button class="btn" onclick="validateStep2AndNext()">Далее</button>
         </div>
 
-        <div class="form-group">
-          <label>Подробное описание задачи</label>
-          <textarea id="orderDesc" placeholder="Опишите объем работ, площадь, наличие материалов и пожелания..."></textarea>
+        <!-- ШАГ 3: Дизайн-проект -->
+        <div id="quizStep3" class="quiz-step hidden">
+          <div class="quiz-title">Есть ли дизайн-проект или чертежи?</div>
+          <div class="quiz-subtitle">Если проекта нет — мастера помогут с раскладкой и замерами на месте</div>
+          <div class="option-list">
+            <div class="option-card selected" onclick="selectQuizOption('designProject', 'Есть готовый дизайн-проект', this)">
+              <div>
+                <div class="option-title">📐 Да, есть готовый проект</div>
+                <div class="option-sub">Есть чертежи, раскладка плитки и схемы</div>
+              </div>
+              <div class="radio-dot"></div>
+            </div>
+            <div class="option-card" onclick="selectQuizOption('designProject', 'Нет, но нужно сделать', this)">
+              <div>
+                <div class="option-title">✏️ Нет, но нужно сделать</div>
+                <div class="option-sub">Нужна помощь с планировкой или раскладкой</div>
+              </div>
+              <div class="radio-dot"></div>
+            </div>
+            <div class="option-card" onclick="selectQuizOption('designProject', 'Проект не нужен', this)">
+              <div>
+                <div class="option-title">🛠 Проект не нужен</div>
+                <div class="option-sub">Все понятно, обсудим детали на объекте</div>
+              </div>
+              <div class="radio-dot"></div>
+            </div>
+          </div>
+          <button class="btn" onclick="nextQuizStep()">Далее</button>
         </div>
 
-        <button class="btn" onclick="createOrder()">Опубликовать заказ</button>
+        <!-- ШАГ 4: Сроки (Начать / Закончить / Пропустить) -->
+        <div id="quizStep4" class="quiz-step hidden">
+          <div class="quiz-title">Когда нужно приступить к работе?</div>
+          <div class="quiz-subtitle">Можно указать только дату начала или пропустить этот шаг</div>
+
+          <div class="form-group">
+            <label>Желаемая дата начала (необязательно)</label>
+            <input type="date" id="quizStartDate" />
+          </div>
+
+          <div class="form-group">
+            <label>Желаемая дата окончания (необязательно)</label>
+            <input type="date" id="quizEndDate" />
+          </div>
+
+          <button class="btn" onclick="saveDatesAndNext()">Далее</button>
+          <button class="btn btn-ghost" onclick="skipDatesAndNext()">Пропустить (по договоренности)</button>
+        </div>
+
+        <!-- ШАГ 5: Адрес и автоопределение района ЕКБ -->
+        <div id="quizStep5" class="quiz-step hidden">
+          <div class="quiz-title">Где находится объект?</div>
+          <div class="quiz-subtitle">Укажите улицу и дом (без квартиры). Мы автоматически определим район Екатеринбурга</div>
+
+          <div class="form-group">
+            <label>Улица и номер дома в Екатеринбурге</label>
+            <input type="text" id="quizAddress" placeholder="Например: ул. Малышева, 51" oninput="debouncedGeocode()" />
+            <div id="geocodeStatus" style="font-size: 12px; color: var(--hint); margin-top: 6px;">
+              📍 Введите адрес — район определится автоматически
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Район Екатеринбурга (определяется авто или выберите вручную)</label>
+            <select id="quizDistrict">
+              <option value="Ленинский (Центр)">Ленинский (Центр)</option>
+              <option value="Верх-Исетский (ВИЗ)">Верх-Исетский (ВИЗ)</option>
+              <option value="Академический">Академический</option>
+              <option value="Чкаловский (Ботаника / Вторчермет)">Чкаловский (Ботаника / Вторчермет)</option>
+              <option value="Орджоникидзевский (Уралмаш / Эльмаш)">Орджоникидзевский (Уралмаш / Эльмаш)</option>
+              <option value="Кировский (ЖБИ / Пионерский)">Кировский (ЖБИ / Пионерский)</option>
+              <option value="Октябрьский (Кольцово / Парковый)">Октябрьский (Кольцово / Парковый)</option>
+              <option value="Железнодорожный (Сортировка / Вокзал)">Железнодорожный (Сортировка / Вокзал)</option>
+            </select>
+          </div>
+
+          <div id="createMapPreview" class="map-box hidden" style="margin-bottom: 14px;"></div>
+
+          <button class="btn" onclick="validateStep5AndNext()">Далее</button>
+        </div>
+
+        <!-- ШАГ 6: Потолок цены -->
+        <div id="quizStep6" class="quiz-step hidden">
+          <div class="quiz-title">На какой бюджет ориентируетесь?</div>
+          <div class="quiz-subtitle">Укажите сумму, выше которой вы не готовы платить — откликнутся только те мастера, кого устраивает бюджет</div>
+
+          <div class="form-group">
+            <label>Не дороже чем (₽)</label>
+            <input type="number" id="quizMaxPrice" placeholder="Например: 70000" />
+          </div>
+
+          <button class="btn" onclick="savePriceAndNext()">Далее</button>
+          <button class="btn btn-ghost" onclick="skipPriceAndNext()">Не указывать — жду предложений от мастеров</button>
+        </div>
+
+        <!-- ШАГ 7: Дополнительно и фото -->
+        <div id="quizStep7" class="quiz-step hidden">
+          <div class="quiz-title">Дополнительные пожелания и фото</div>
+          <div class="quiz-subtitle">Опишите конкретные виды работ (демонтаж, теплый пол, инсталляция и т.д.) и прикрепите фото объекта</div>
+
+          <div class="form-group">
+            <label>Что именно нужно сделать (список работ, нюансы)</label>
+            <textarea id="quizExtraText" placeholder="Например: Демонтаж старой ванны и плитки, замена стояков, укладка керамогранита 60х60, установка инсталляции и натяжного потолка..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Фотографии объекта или проекта (до 3 фото)</label>
+            <div class="photo-upload-box" onclick="document.getElementById('quizPhotoInput').click()">
+              📷 Нажмите, чтобы прикрепить фото (необязательно)
+            </div>
+            <input type="file" id="quizPhotoInput" accept="image/*" multiple class="hidden" onchange="handlePhotoUpload(event)" />
+            <div class="photo-thumbs" id="quizPhotoThumbs"></div>
+          </div>
+
+          <button class="btn" onclick="goToReviewStep()">Перейти к проверке заявки</button>
+        </div>
+
+        <!-- ШАГ 8: Финальная карточка проверки -->
+        <div id="quizStep8" class="quiz-step hidden">
+          <div class="quiz-title">Проверьте вашу заявку</div>
+          <div class="quiz-subtitle">Именно так заказ увидят мастера Екатеринбурга. Квартира и телефон скрыты до вашего выбора.</div>
+
+          <div class="summary-table" id="quizReviewSummary"></div>
+
+          <button class="btn btn-success" onclick="publishQuizOrder()">✅ Опубликовать заявку</button>
+          <button class="btn btn-ghost" onclick="goToStep(1)">Изменить параметры</button>
+        </div>
       </div>
 
       <!-- Список заявок заказчика -->
@@ -555,39 +788,45 @@
     <div id="masterView" class="hidden">
       <div class="sub-tabs" id="masterFilterTabs">
         <button class="sub-tab active" onclick="filterMasterOrders('Все', this)">Все заказы</button>
-        <button class="sub-tab" onclick="filterMasterOrders('Ванная и санузел', this)">Санузлы</button>
+        <button class="sub-tab" onclick="filterMasterOrders('Санузел под ключ', this)">Санузлы</button>
+        <button class="sub-tab" onclick="filterMasterOrders('Отделка квартир', this)">Отделка</button>
         <button class="sub-tab" onclick="filterMasterOrders('Электрика', this)">Электрика</button>
-        <button class="sub-tab" onclick="filterMasterOrders('Отделка и ремонт', this)">Отделка</button>
       </div>
 
       <div id="masterOrdersFeed"></div>
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО: ДЕТАЛИ ЗАКАЗА ДЛЯ МАСТЕРА (КАК НА ПРОФИ.РУ) -->
+  <!-- ДЕТАЛЬНАЯ КАРТОЧКА ЗАКАЗА ДЛЯ МАСТЕРА -->
   <div class="modal-backdrop" id="orderDetailModal">
     <div class="modal">
       <div class="modal-header">
         <div>
           <span class="order-num" id="detailOrderNum">Заказ № 1041</span>
-          <h3 style="font-size: 18px; margin-top: 2px;" id="detailCategory">Ванная и санузел</h3>
+          <h3 style="font-size: 18px; margin-top: 2px;" id="detailCategory">Санузел под ключ</h3>
         </div>
         <button class="close-btn" onclick="closeDetailModal()">×</button>
       </div>
 
       <div class="detail-block">
-        <div class="detail-label">Бюджет заказчика</div>
-        <div class="detail-value" style="font-size: 18px; color: var(--primary);" id="detailBudget">От 50 000 ₽</div>
+        <div class="detail-label">Потолок бюджета заказчика</div>
+        <div class="detail-value" style="font-size: 18px; color: var(--primary);" id="detailBudget">Не дороже 65 000 ₽</div>
       </div>
 
       <div class="detail-block">
-        <div class="detail-label">Что нужно сделать</div>
+        <div class="detail-label">Параметры объекта</div>
+        <div class="specs-pills" id="detailSpecsPills" style="margin-top: 6px; margin-bottom: 0;"></div>
+      </div>
+
+      <div class="detail-block">
+        <div class="detail-label">Дополнительно / список работ</div>
         <div style="font-size: 15px; color: var(--text); margin-top: 4px;" id="detailDesc"></div>
+        <div class="photo-thumbs" id="detailPhotos"></div>
       </div>
 
       <div class="detail-block">
-        <div class="detail-label">Когда нужно сделать</div>
-        <div class="detail-value" id="detailTiming">На этой неделе</div>
+        <div class="detail-label">Сроки выполнения</div>
+        <div class="detail-value" id="detailTiming">Начать с 18.12.2026</div>
       </div>
 
       <div class="detail-block">
@@ -602,7 +841,7 @@
         <div class="client-card-box" style="margin-top: 6px;">
           <div>
             <div style="font-weight: 700; font-size: 15px;" id="detailClientName">Елена М.</div>
-            <div style="font-size: 12px; color: var(--hint);" id="detailClientStats">На сервисе с 2026 • Оплачивает вовремя</div>
+            <div style="font-size: 12px; color: var(--hint);" id="detailClientStats">Заказов на сервисе: 4 • Проверенный профиль</div>
           </div>
           <div style="background: var(--warning-bg); color: var(--warning); font-weight: 700; padding: 5px 10px; border-radius: 10px; font-size: 14px;" id="detailClientRating">
             ★ 4.9
@@ -610,19 +849,7 @@
         </div>
       </div>
 
-      <!-- Форма отклика прямо внизу карточки заказа -->
-      <div id="detailRespondSection" style="margin-top: 14px; background: #f9fafb; padding: 14px; border-radius: 14px; border: 1px solid var(--border);">
-        <div style="font-weight: 700; font-size: 15px; margin-bottom: 10px;">Откликнуться на заказ (0 ₽)</div>
-        <div class="form-group">
-          <label>Ваша цена за работу (₽)</label>
-          <input type="number" id="offerPrice" placeholder="Например: 15000" />
-        </div>
-        <div class="form-group" style="margin-bottom: 10px;">
-          <label>Комментарий заказчику</label>
-          <textarea id="offerComment" style="min-height: 70px;" placeholder="Опишите опыт, инструмент и когда готовы приступить..."></textarea>
-        </div>
-        <button class="btn" id="btnSubmitOffer" onclick="submitResponse()">Отправить предложение бесплатно</button>
-      </div>
+      <div id="detailRespondSection" style="margin-top: 14px; background: #f9fafb; padding: 14px; border-radius: 14px; border: 1px solid var(--border);"></div>
     </div>
   </div>
 
@@ -631,7 +858,6 @@
     if (tg) {
       tg.ready();
       tg.expand();
-      // Принудительно ставим светлый цвет заголовка в Telegram
       if (tg.setHeaderColor) tg.setHeaderColor('#f3f5f8');
       if (tg.setBackgroundColor) tg.setBackgroundColor('#f3f5f8');
     }
@@ -642,18 +868,44 @@
       : 'Александр (Прораб)';
     document.getElementById('userName').textContent = currentUserName;
 
-    // Демо-база заказов (Екатеринбург)
+    // Состояние квиза заказчика
+    let currentQuizStep = 1;
+    const totalQuizSteps = 8;
+    let quizData = {
+      category: 'Санузел под ключ',
+      roomType: 'Совмещенный санузел',
+      area: '',
+      height: '',
+      designProject: 'Есть готовый дизайн-проект',
+      startDate: '',
+      endDate: '',
+      timingText: 'По договоренности',
+      address: '',
+      district: 'Ленинский (Центр)',
+      lat: 56.8359,
+      lon: 60.6145,
+      maxPrice: null,
+      extraText: '',
+      photos: []
+    };
+
+    // Демо-база заказов
     const defaultOrders = [
       {
         id: 1041,
-        category: 'Ванная и санузел',
+        category: 'Санузел под ключ',
+        roomType: 'Совмещенный санузел',
+        area: '4.5',
+        height: '2.7',
+        designProject: 'Есть готовый дизайн-проект',
         district: 'Академический',
         address: 'ул. Вильгельма де Геннина, 34',
         lat: 56.7865,
         lon: 60.5186,
-        timing: 'На этой неделе',
-        budget: 65000,
-        desc: 'Ремонт совмещенного санузла 4.5 м² в новостройке. Нужна разводка полипропилена, монтаж инсталляции, короб из ГКЛ и укладка керамогранита 60x60. Черновые материалы уже куплены.',
+        timingText: 'Начать: 20.12.2026',
+        maxPrice: 65000,
+        desc: 'Ремонт совмещенного санузла в новостройке. Разводка полипропилена, монтаж инсталляции, короб из ГКЛ и укладка керамогранита 60x60. Черновые материалы куплены.',
+        photos: [],
         author: 'Елена М.',
         authorRating: '4.9',
         authorOrdersCount: 4,
@@ -661,70 +913,48 @@
         isMine: false,
         maxResponses: 5,
         responses: [
-          { master: 'Дмитрий К. (★ 4.9)', price: 65000, comment: 'Делал 12 санузлов в Академе, есть фото работ. Зайду на объект в понедельник.', unlocked: false },
-          { master: 'Игорь С. (★ 4.8)', price: 58000, comment: 'Свой плиткорез с водой, запил под 45 градусов. Бесплатный выезд на смету.', unlocked: false }
+          { master: 'Дмитрий К. (★ 4.9)', price: 65000, comment: 'Делал 12 санузлов в Академе, есть фото работ. Зайду на объект в понедельник.', unlocked: false }
         ]
       },
       {
         id: 1042,
         category: 'Электрика',
+        roomType: 'Квартира (вторичка)',
+        area: '54',
+        height: '2.55',
+        designProject: 'Проект не нужен',
         district: 'Верх-Исетский (ВИЗ)',
         address: 'ул. Татищева, 92',
         lat: 56.8432,
         lon: 60.5564,
-        timing: 'Срочно (сегодня–завтра)',
-        budget: 28000,
-        desc: 'Двушка в панельном доме: замена старой проводки на кухне и в коридоре, перенос 8 розеток, сборка нового щитка на 18 автоматов ABB.',
+        timingText: 'Срочно (в ближайшие 2 дня)',
+        maxPrice: 30000,
+        desc: 'Замена старой алюминиевой проводки на кухне и в коридоре, перенос 8 розеток, сборка нового щитка на 18 автоматов ABB.',
+        photos: [],
         author: 'Максим В.',
         authorRating: '5.0',
         authorOrdersCount: 7,
         status: 'open',
         isMine: false,
         maxResponses: 5,
-        responses: [
-          { master: 'Сергей Электрик (★ 5.0)', price: 28000, comment: 'Штроборез с пылесосом, работаю без пыли. Гарантия 3 года.', unlocked: false }
-        ]
-      },
-      {
-        id: 1043,
-        category: 'Отделка и ремонт',
-        district: 'Центр / Ленинский',
-        address: 'ул. Малышева, 51',
-        lat: 56.8359,
-        lon: 60.6145,
-        timing: 'В течение месяца',
-        budget: null,
-        desc: 'Подготовка стен под покраску в комнате 16 м² (шпаклевка в 2 слоя + стеклохолст + финиш). Стены уже оштукатурены по маякам.',
-        author: currentUserName,
-        authorRating: '5.0',
-        authorOrdersCount: 2,
-        status: 'open',
-        isMine: true,
-        maxResponses: 5,
-        responses: [
-          { master: 'Алексей Отделочник (★ 4.9)', price: 14500, comment: 'Работаю под проявочную лампу Лосева. Свободен с завтрашнего дня.', unlocked: false }
-        ]
+        responses: []
       }
     ];
 
-    let state = JSON.parse(localStorage.getItem('tma_remont_v2')) || {
+    let state = JSON.parse(localStorage.getItem('tma_remont_v3')) || {
       balance: 1500,
       orders: defaultOrders
     };
 
-    let selectedTiming = 'Срочно (сегодня–завтра)';
     let currentCategoryFilter = 'Все';
     let activeOrderId = null;
-
-    // Координаты для создаваемой заявки (по умолчанию центр ЕКБ)
-    let newOrderCoords = { lat: 56.8389, lon: 60.6057, found: false };
     let previewMap = null;
     let previewMarker = null;
     let detailMap = null;
     let geocodeTimer = null;
 
     function saveState() {
-      localStorage.setItem('tma_remont_v2', JSON.stringify(state));
+      localStorage.setItem('tma_remont_v3', JSON.stringify(state));
       document.getElementById('balanceAmount').textContent = state.balance;
       const activeMyOrders = state.orders.filter(o => o.isMine && o.status === 'open').length;
       document.getElementById('myOrdersCount').textContent = activeMyOrders;
@@ -734,61 +964,283 @@
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred(type);
     }
 
-    // Геокодирование адреса по Екатеринбургу через OpenStreetMap Nominatim
-    function debouncedGeocode() {
-      clearTimeout(geocodeTimer);
-      geocodeTimer = setTimeout(geocodeAddressEkb, 700);
+    // Навигация по квизу
+    function updateQuizUI() {
+      for (let i = 1; i <= totalQuizSteps; i++) {
+        document.getElementById(`quizStep${i}`).classList.toggle('hidden', i !== currentQuizStep);
+      }
+      document.getElementById('quizStepLabel').textContent = `Шаг ${currentQuizStep} из ${totalQuizSteps}`;
+      document.getElementById('quizProgressFill').style.width = `${(currentQuizStep / totalQuizSteps) * 100}%`;
+      document.getElementById('quizBackBtn').style.visibility = currentQuizStep === 1 ? 'hidden' : 'visible';
+
+      // На шаге 2 адаптируем поля под категорию
+      if (currentQuizStep === 2) {
+        const isBathroom = quizData.category === 'Санузел под ключ';
+        document.getElementById('bathroomTypeGroup').classList.toggle('hidden', !isBathroom);
+        document.getElementById('generalRoomTypeGroup').classList.toggle('hidden', isBathroom);
+        if (!isBathroom) {
+          quizData.roomType = document.getElementById('generalRoomSelect').value;
+        }
+      }
     }
 
-    async function geocodeAddressEkb() {
-      const addr = document.getElementById('orderAddress').value.trim();
+    function goToStep(step) {
+      haptic('light');
+      currentQuizStep = step;
+      updateQuizUI();
+    }
+
+    function nextQuizStep() {
+      if (currentQuizStep < totalQuizSteps) {
+        goToStep(currentQuizStep + 1);
+      }
+    }
+
+    function prevQuizStep() {
+      if (currentQuizStep > 1) {
+        goToStep(currentQuizStep - 1);
+      }
+    }
+
+    function selectQuizOption(field, value, el) {
+      haptic('light');
+      quizData[field] = value;
+      const parent = el.parentElement;
+      parent.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function validateStep2AndNext() {
+      const area = document.getElementById('quizArea').value.trim();
+      const height = document.getElementById('quizHeight').value.trim();
+      if (!area || Number(area) <= 0) {
+        alert('Укажите примерную площадь помещения в м².');
+        return;
+      }
+      quizData.area = area;
+      quizData.height = height || '2.6';
+      nextQuizStep();
+    }
+
+    function formatDateRu(isoDate) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}.${m}.${y}`;
+    }
+
+    function saveDatesAndNext() {
+      const start = document.getElementById('quizStartDate').value;
+      const end = document.getElementById('quizEndDate').value;
+      quizData.startDate = start;
+      quizData.endDate = end;
+
+      if (start && end) {
+        quizData.timingText = `С ${formatDateRu(start)} по ${formatDateRu(end)}`;
+      } else if (start) {
+        quizData.timingText = `Начать с ${formatDateRu(start)}`;
+      } else if (end) {
+        quizData.timingText = `Закончить до ${formatDateRu(end)}`;
+      } else {
+        quizData.timingText = 'По договоренности';
+      }
+      nextQuizStep();
+    }
+
+    function skipDatesAndNext() {
+      document.getElementById('quizStartDate').value = '';
+      document.getElementById('quizEndDate').value = '';
+      quizData.startDate = '';
+      quizData.endDate = '';
+      quizData.timingText = 'По договоренности (дата не указана)';
+      nextQuizStep();
+    }
+
+    // Автоопределение района Екатеринбурга по ответу OpenStreetMap
+    function mapOsmToEkbDistrict(osmAddressObj, displayName) {
+      const text = `${JSON.stringify(osmAddressObj)} ${displayName}`.toLowerCase();
+      if (text.includes('верх-исетск')) return 'Верх-Исетский (ВИЗ)';
+      if (text.includes('академическ')) return 'Академический';
+      if (text.includes('чкаловск')) return 'Чкаловский (Ботаника / Вторчермет)';
+      if (text.includes('орджоникидзевск')) return 'Орджоникидзевский (Уралмаш / Эльмаш)';
+      if (text.includes('кировск')) return 'Кировский (ЖБИ / Пионерский)';
+      if (text.includes('октябрьск')) return 'Октябрьский (Кольцово / Парковый)';
+      if (text.includes('железнодорожн')) return 'Железнодорожный (Сортировка / Вокзал)';
+      return 'Ленинский (Центр)';
+    }
+
+    function debouncedGeocode() {
+      clearTimeout(geocodeTimer);
+      geocodeTimer = setTimeout(geocodeAddressEkb, 650);
+    }
+
+   async function geocodeAddressEkb() {
+      const addr = document.getElementById('quizAddress').value.trim();
       const statusEl = document.getElementById('geocodeStatus');
       const mapEl = document.getElementById('createMapPreview');
 
-      if (addr.length < 5) {
-        statusEl.textContent = '📍 Укажите улицу и дом — точка появится на карте ЕКБ';
+      if (addr.length < 4) {
+        statusEl.textContent = '📍 Введите адрес — район определится автоматически';
         mapEl.classList.add('hidden');
-        newOrderCoords.found = false;
         return;
       }
 
-      statusEl.textContent = '🔍 Ищем адрес на карте Екатеринбурга...';
+      statusEl.textContent = '🔍 Ищем адрес в Екатеринбурге...';
 
       try {
+        // viewbox и bounded=1 жестко ограничивают поиск границами Екатеринбурга
         const query = encodeURIComponent(`Екатеринбург, ${addr}`);
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${query}`);
+        const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=ru&viewbox=60.35,56.98,60.85,56.68&bounded=1&limit=1&q=${query}`;
+        const res = await fetch(url);
         const data = await res.json();
 
         if (data && data.length > 0) {
           const lat = parseFloat(data[0].lat);
           const lon = parseFloat(data[0].lon);
-          newOrderCoords = { lat, lon, found: true };
-          statusEl.innerHTML = `<span style="color:var(--success); font-weight:600;">✅ Найдено на карте ЕКБ</span>`;
+          const detectedDistrict = mapOsmToEkbDistrict(data[0].address, data[0].display_name);
+
+          quizData.lat = lat;
+          quizData.lon = lon;
+          quizData.district = detectedDistrict;
+          document.getElementById('quizDistrict').value = detectedDistrict;
+
+          statusEl.innerHTML = `<span style="color:var(--success); font-weight:600;">✅ Екатеринбург, район: ${detectedDistrict}</span>`;
           mapEl.classList.remove('hidden');
 
           setTimeout(() => {
             if (!previewMap) {
-              previewMap = L.map('createMapPreview', { zoomControl: false }).setView([lat, lon], 15);
-              L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© OSM'
-              }).addTo(previewMap);
+              // attributionControl: false убирает лишние надписи и флажок из угла карты
+              previewMap = L.map('createMapPreview', { zoomControl: false, attributionControl: false }).setView([lat, lon], 16);
+              L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(previewMap);
               previewMarker = L.marker([lat, lon]).addTo(previewMap);
             } else {
               previewMap.invalidateSize();
-              previewMap.setView([lat, lon], 15);
+              previewMap.setView([lat, lon], 16);
               previewMarker.setLatLng([lat, lon]);
             }
           }, 50);
         } else {
-          statusEl.textContent = '⚠️ Точный дом не найден, на карте покажем выбранный район';
-          newOrderCoords.found = false;
+          statusEl.textContent = '⚠️ Дом не найден в базе, выберите район вручную из списка ниже';
         }
       } catch (e) {
-        statusEl.textContent = '📍 Адрес сохранен (карта подгрузится при просмотре)';
+        statusEl.textContent = '📍 Адрес принят';
       }
     }
 
-    // Переключение ролей
+    function validateStep5AndNext() {
+      const addr = document.getElementById('quizAddress').value.trim();
+      if (addr.length < 4) {
+        alert('Укажите улицу и номер дома (без квартиры).');
+        return;
+      }
+      quizData.address = addr;
+      quizData.district = document.getElementById('quizDistrict').value;
+      nextQuizStep();
+    }
+
+    function savePriceAndNext() {
+      const val = document.getElementById('quizMaxPrice').value.trim();
+      quizData.maxPrice = val && Number(val) > 0 ? Number(val) : null;
+      nextQuizStep();
+    }
+
+    function skipPriceAndNext() {
+      document.getElementById('quizMaxPrice').value = '';
+      quizData.maxPrice = null;
+      nextQuizStep();
+    }
+
+    // Загрузка фото (превью в base64 для демо)
+    function handlePhotoUpload(event) {
+      const files = Array.from(event.target.files).slice(0, 3);
+      quizData.photos = [];
+      const thumbsContainer = document.getElementById('quizPhotoThumbs');
+      thumbsContainer.innerHTML = '';
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          quizData.photos.push(e.target.result);
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          img.className = 'photo-thumb';
+          thumbsContainer.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Переход на финальную карточку проверки (Шаг 8)
+    function goToReviewStep() {
+      quizData.extraText = document.getElementById('quizExtraText').value.trim();
+
+      const rows = [
+        ['Вид работ', quizData.category],
+        ['Объект', quizData.roomType],
+        ['Размеры', `Площадь ${quizData.area} м² • Потолки ${quizData.height} м`],
+        ['Дизайн-проект', quizData.designProject],
+        ['Сроки', quizData.timingText],
+        ['Адрес и район', `${quizData.district}, ${quizData.address}`],
+        ['Бюджет (не дороже)', quizData.maxPrice ? `До ${quizData.maxPrice.toLocaleString('ru-RU')} ₽` : 'Не указан (жду предложений)'],
+        ['Дополнительно', quizData.extraText || 'Без дополнительных комментариев'],
+        ['Фотографии', quizData.photos.length ? `Прикреплено: ${quizData.photos.length} шт.` : 'Нет']
+      ];
+
+      document.getElementById('quizReviewSummary').innerHTML = rows.map(([k, v]) => `
+        <div class="summary-row">
+          <span class="summary-key">${k}</span>
+          <span class="summary-val">${v}</span>
+        </div>
+      `).join('');
+
+      nextQuizStep();
+    }
+
+    // Публикация заявки из квиза
+    function publishQuizOrder() {
+      const newOrder = {
+        id: Math.floor(1043 + Math.random() * 900),
+        category: quizData.category,
+        roomType: quizData.roomType,
+        area: quizData.area,
+        height: quizData.height,
+        designProject: quizData.designProject,
+        district: quizData.district,
+        address: quizData.address,
+        lat: quizData.lat,
+        lon: quizData.lon,
+        timingText: quizData.timingText,
+        maxPrice: quizData.maxPrice,
+        desc: quizData.extraText || `${quizData.category}: ${quizData.roomType}, площадь ${quizData.area} м², высота потолков ${quizData.height} м.`,
+        photos: [...quizData.photos],
+        author: currentUserName,
+        authorRating: '5.0',
+        authorOrdersCount: 1,
+        status: 'open',
+        isMine: true,
+        maxResponses: 5,
+        responses: []
+      };
+
+      state.orders.unshift(newOrder);
+      saveState();
+
+      // Сброс квиза на 1 шаг
+      document.getElementById('quizArea').value = '';
+      document.getElementById('quizHeight').value = '';
+      document.getElementById('quizAddress').value = '';
+      document.getElementById('quizMaxPrice').value = '';
+      document.getElementById('quizExtraText').value = '';
+      document.getElementById('quizPhotoThumbs').innerHTML = '';
+      document.getElementById('createMapPreview').classList.add('hidden');
+      quizData.photos = [];
+      currentQuizStep = 1;
+      updateQuizUI();
+
+      haptic('heavy');
+      switchClientTab('my');
+    }
+
+    // Переключение ролей и вкладок
     function switchRole(role) {
       haptic('light');
       document.getElementById('btnRoleClient').classList.toggle('active', role === 'client');
@@ -804,86 +1256,13 @@
       haptic('light');
       document.getElementById('tabCreateOrder').classList.toggle('active', tab === 'create');
       document.getElementById('tabMyOrders').classList.toggle('active', tab === 'my');
-      document.getElementById('clientCreateSection').classList.toggle('hidden', tab !== 'create');
+      document.getElementById('clientQuizSection').classList.toggle('hidden', tab !== 'create');
       document.getElementById('clientMyOrdersSection').classList.toggle('hidden', tab !== 'my');
       if (tab === 'my') renderClientOrders();
     }
 
-    function selectChip(groupId, el, value) {
-      haptic('light');
-      document.querySelectorAll(`#${groupId} .chip`).forEach(c => c.classList.remove('selected'));
-      el.classList.add('selected');
-      selectedTiming = value;
-    }
-
-    // Координаты районов ЕКБ (резерв, если дом не ввели)
-    const districtCoords = {
-      'Центр / Ленинский': [56.8359, 60.6145],
-      'Верх-Исетский (ВИЗ)': [56.8432, 60.5564],
-      'Академический': [56.7865, 60.5186],
-      'Чкаловский / Ботаника': [56.7981, 60.6312],
-      'Орджоникидзевский (Уралмаш)': [56.8891, 60.6122],
-      'Кировский / ЖБИ': [56.8485, 60.6841]
-    };
-
-    // Создание заявки заказчиком
-    function createOrder() {
-      const category = document.getElementById('orderCategory').value;
-      const district = document.getElementById('orderDistrict').value;
-      const address = document.getElementById('orderAddress').value.trim();
-      const budgetVal = document.getElementById('orderBudgetInput').value.trim();
-      const desc = document.getElementById('orderDesc').value.trim();
-
-      if (address.length < 4) {
-        alert('Укажите улицу и номер дома (без квартиры), чтобы мастера понимали локацию.');
-        return;
-      }
-      if (desc.length < 10) {
-        alert('Опишите задачу чуть подробнее (хотя бы 1–2 предложения).');
-        return;
-      }
-
-      const fallbackCoords = districtCoords[district] || [56.8389, 60.6057];
-      const lat = newOrderCoords.found ? newOrderCoords.lat : fallbackCoords[0];
-      const lon = newOrderCoords.found ? newOrderCoords.lon : fallbackCoords[1];
-
-      const newOrder = {
-        id: Math.floor(1044 + Math.random() * 900),
-        category,
-        district,
-        address,
-        lat,
-        lon,
-        timing: selectedTiming,
-        budget: budgetVal ? Number(budgetVal) : null,
-        desc,
-        author: currentUserName,
-        authorRating: '5.0',
-        authorOrdersCount: 1,
-        status: 'open',
-        isMine: true,
-        maxResponses: 5,
-        responses: []
-      };
-
-      state.orders.unshift(newOrder);
-      saveState();
-
-      // Сброс формы
-      document.getElementById('orderAddress').value = '';
-      document.getElementById('orderBudgetInput').value = '';
-      document.getElementById('orderDesc').value = '';
-      document.getElementById('createMapPreview').classList.add('hidden');
-      document.getElementById('geocodeStatus').textContent = '📍 Укажите улицу и дом — точка появится на карте ЕКБ';
-      newOrderCoords.found = false;
-
-      haptic('medium');
-      switchClientTab('my');
-    }
-
-    // Отмена заявки заказчиком
     function cancelOrder(orderId) {
-      if (!confirm('Отменить эту заявку? Она исчезнет из поиска для мастеров.')) return;
+      if (!confirm('Отменить эту заявку? Она пропадет из ленты заказов для мастеров.')) return;
       const order = state.orders.find(o => o.id === orderId);
       if (order) {
         order.status = 'canceled';
@@ -893,13 +1272,12 @@
       }
     }
 
-    // Рендер заявок заказчика
     function renderClientOrders() {
       const container = document.getElementById('clientMyOrdersSection');
       const myOrders = state.orders.filter(o => o.isMine);
 
       if (!myOrders.length) {
-        container.innerHTML = '<div class="card" style="text-align:center; color:var(--hint);">У вас пока нет созданных заявок.</div>';
+        container.innerHTML = '<div class="card" style="text-align:center; color:var(--hint);">У вас пока нет активных заявок. Пройдите короткий опрос во вкладке «Подобрать мастера».</div>';
         return;
       }
 
@@ -915,11 +1293,16 @@
                 : `<span class="slots-badge">Откликов: ${order.responses.length}/${order.maxResponses}</span>`
               }
             </div>
-            <div class="card-price">${order.budget ? `Бюджет: ${order.budget.toLocaleString('ru-RU')} ₽` : 'Бюджет: по договоренности'}</div>
+            <div class="card-price">${order.maxPrice ? `Бюджет: не дороже ${order.maxPrice.toLocaleString('ru-RU')} ₽` : 'Бюджет: жду предложений'}</div>
+            <div class="specs-pills">
+              <span class="spec-pill">${order.roomType}</span>
+              <span class="spec-pill">${order.area} м² • h ${order.height} м</span>
+              <span class="spec-pill">${order.designProject}</span>
+            </div>
             <div class="card-desc">${order.desc}</div>
             <div class="card-meta">
               <span>📍 ${order.district}, ${order.address}</span>
-              <span>⏰ ${order.timing}</span>
+              <span>⏰ ${order.timingText}</span>
             </div>
 
             ${!isCanceled ? `
@@ -955,7 +1338,7 @@
       haptic('heavy');
     }
 
-    // Фильтрация ленты мастера
+    // Лента заказов для мастера
     function filterMasterOrders(category, btnEl) {
       haptic('light');
       currentCategoryFilter = category;
@@ -964,10 +1347,8 @@
       renderMasterFeed();
     }
 
-    // Рендер компактных карточек в ленте мастера (нажатие открывает полную карточку)
     function renderMasterFeed() {
       const feed = document.getElementById('masterOrdersFeed');
-      // Показываем только активные (не отмененные) заказы
       const activeOrders = state.orders.filter(o => o.status === 'open');
       const filtered = currentCategoryFilter === 'Все'
         ? activeOrders
@@ -992,7 +1373,12 @@
               </span>
             </div>
             <div class="card-price">
-              ${order.budget ? `До ${order.budget.toLocaleString('ru-RU')} ₽` : 'Цена по договоренности'}
+              ${order.maxPrice ? `Не дороже ${order.maxPrice.toLocaleString('ru-RU')} ₽` : 'Бюджет по договоренности'}
+            </div>
+            <div class="specs-pills">
+              <span class="spec-pill">${order.roomType}</span>
+              <span class="spec-pill">${order.area} м² • h ${order.height} м</span>
+              <span class="spec-pill">${order.designProject}</span>
             </div>
             <div class="card-desc">${order.desc}</div>
             <div class="card-meta">
@@ -1000,7 +1386,7 @@
                 <span>📍 ${order.district} • ${order.address}</span>
               </div>
               <div class="meta-row">
-                <span>⏰ ${order.timing}</span>
+                <span>⏰ ${order.timingText}</span>
                 <span style="font-weight:600; color:var(--text);">👤 ${order.author} (★ ${order.authorRating})</span>
               </div>
             </div>
@@ -1009,7 +1395,7 @@
       }).join('');
     }
 
-    // Открытие детальной карточки заказа с картой Екатеринбурга
+    // Детальная карточка заказа для мастера
     function openOrderDetail(orderId) {
       haptic('light');
       const order = state.orders.find(o => o.id === orderId);
@@ -1018,11 +1404,23 @@
 
       document.getElementById('detailOrderNum').textContent = `Заказ № ${order.id}`;
       document.getElementById('detailCategory').textContent = order.category;
-      document.getElementById('detailBudget').textContent = order.budget
-        ? `До ${order.budget.toLocaleString('ru-RU')} ₽`
-        : 'По договоренности с мастером';
+      document.getElementById('detailBudget').textContent = order.maxPrice
+        ? `Не дороже ${order.maxPrice.toLocaleString('ru-RU')} ₽`
+        : 'Не указан (ожидает предложений от мастеров)';
+
+      document.getElementById('detailSpecsPills').innerHTML = `
+        <span class="spec-pill">🏠 ${order.roomType}</span>
+        <span class="spec-pill">📐 Площадь: ${order.area} м²</span>
+        <span class="spec-pill">↕ Потолки: ${order.height} м</span>
+        <span class="spec-pill">📋 ${order.designProject}</span>
+      `;
+
       document.getElementById('detailDesc').textContent = order.desc;
-      document.getElementById('detailTiming').textContent = order.timing;
+
+      const photosContainer = document.getElementById('detailPhotos');
+      photosContainer.innerHTML = (order.photos || []).map(src => `<img src="${src}" class="photo-thumb" />`).join('');
+
+      document.getElementById('detailTiming').textContent = order.timingText;
       document.getElementById('detailAddress').textContent = `г. Екатеринбург, ${order.address}`;
       document.getElementById('detailDistrict').textContent = `Район: ${order.district}`;
       document.getElementById('detailClientName').textContent = order.author;
@@ -1042,7 +1440,7 @@
           <div style="font-weight: 700; font-size: 15px; margin-bottom: 10px;">Откликнуться на заказ (0 ₽)</div>
           <div class="form-group">
             <label>Ваша цена за работу (₽)</label>
-            <input type="number" id="offerPrice" placeholder="Например: 15000" />
+            <input type="number" id="offerPrice" placeholder="Например: 55000" />
           </div>
           <div class="form-group" style="margin-bottom: 10px;">
             <label>Комментарий заказчику</label>
@@ -1054,17 +1452,13 @@
 
       document.getElementById('orderDetailModal').classList.add('open');
 
-      // Инициализация/обновление карты в модальном окне
-      setTimeout(() => {
+setTimeout(() => {
         if (detailMap) {
           detailMap.remove();
           detailMap = null;
         }
-        detailMap = L.map('detailMap', { zoomControl: false }).setView([order.lat, order.lon], 15);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '© OSM'
-        }).addTo(detailMap);
-        // Показываем круг примерной зоны (радиус ~150м), как на Профи.ру, чтобы сохранить приватность до сделки
+        detailMap = L.map('detailMap', { zoomControl: false, attributionControl: false }).setView([order.lat, order.lon], 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(detailMap);
         L.circle([order.lat, order.lon], {
           color: '#2563eb',
           fillColor: '#3b82f6',
@@ -1115,6 +1509,7 @@
     }
 
     // Старт
+    updateQuizUI();
     saveState();
     renderClientOrders();
   </script>
