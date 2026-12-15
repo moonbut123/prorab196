@@ -2632,7 +2632,14 @@
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
+      const el = document.getElementById(id);
+      if (el) {
+        const sc = el.querySelector('.detail-scroll-area');
+        const md = el.querySelector('.modal');
+        if (sc) sc.scrollTop = 0;
+        if (md) md.scrollTop = 0;
+        el.classList.remove('open');
+      }
     }
 
     // =========================================================
@@ -3712,11 +3719,21 @@
       // Похожие заказы
       renderSimilarOrdersInDetail(order);
 
-      // Скролл карточки наверх при открытии нового заказа
-      const scrollArea = document.querySelector('#orderDetailModal .detail-scroll-area');
-      if (scrollArea) scrollArea.scrollTop = 0;
+      const modalEl = document.getElementById('orderDetailModal');
+      const scrollArea = modalEl.querySelector('.detail-scroll-area');
+      const modalInner = modalEl.querySelector('.modal');
 
-      document.getElementById('orderDetailModal').classList.add('open');
+      modalEl.classList.add('open');
+
+      // Жёсткий сброс позиции прокрутки в начало (до, сразу после открытия и после анимации slideUp)
+      const resetOrderScroll = () => {
+        if (scrollArea) scrollArea.scrollTop = 0;
+        if (modalInner) modalInner.scrollTop = 0;
+      };
+      resetOrderScroll();
+      requestAnimationFrame(resetOrderScroll);
+      setTimeout(resetOrderScroll, 50);
+      setTimeout(resetOrderScroll, 240);
 
       // Неподвижная отдаленная карта
       setTimeout(() => {
