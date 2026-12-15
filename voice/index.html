@@ -2563,17 +2563,35 @@
       }
     }
 
+    // Точечное сохранение в облако без перезаписи чужих заказов
     async function pushToCloud() {
       localStorage.setItem('tma_remont_v11', JSON.stringify(state));
       updateMyOrdersBadge();
       if (!FIREBASE_DB_URL) return;
       try {
-        await fetch(`${FIREBASE_DB_URL}/remont_ekb_state.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(state)
+        // Превращаем массив заказов в объект по ID, чтобы заказы разных людей не затирали друг друга
+        const ordersMap = {};
+        (state.orders || []).forEach(o => {
+          ordersMap[o.id] = o;
         });
-      } catch (e) {}
+
+        await fetch(`${FIREBASE_DB_URL}/remont_ekb_state/orders.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(ordersMap)
+        });
+
+        // Сохраняем анкету текущего мастера точечно по его ID
+        if (state.masters && state.masters[currentUserId]) {
+          await fetch(`${FIREBASE_DB_URL}/remont_ekb_state/masters/${currentUserId}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state.masters[currentUserId])
+          });
+        }
+      } catch (e) {
+        console.error('Ошибка синхронизации Firebase:', e);
+      }
     }
 
     function updateMyOrdersBadge() {
