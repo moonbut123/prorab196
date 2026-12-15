@@ -339,27 +339,6 @@
       flex-shrink: 0;
     }
 
-    .client-hero-ai-btn {
-      margin-top: 12px;
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 15px;
-      border: 1.5px solid #dbeafe;
-      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
-      color: #1d4ed8;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      transition: transform 0.12s ease;
-    }
-
-    .client-hero-ai-btn:active {
-      transform: scale(0.99);
-    }
-
     .client-draft-card {
       background: #ffffff;
       border-radius: 20px;
@@ -430,6 +409,11 @@
       color: var(--text);
       line-height: 1.3;
       margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
     }
 
     .client-order-clean-status {
@@ -452,133 +436,6 @@
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 8px;
-    }
-
-    /* --- ИИ-АССИСТЕНТ ПОМОЩНИК ЗАКАЗЧИКА --- */
-    .ai-chat-modal-bg {
-      background: #f4f5f7 !important;
-      padding: 0 !important;
-      display: flex;
-      flex-direction: column;
-      height: 94vh;
-      max-height: 94vh;
-    }
-
-    .ai-chat-header {
-      background: #ffffff;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .ai-chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 14px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .ai-msg-row {
-      display: flex;
-      flex-direction: column;
-      max-width: 86%;
-    }
-
-    .ai-msg-row.bot {
-      align-self: flex-start;
-    }
-
-    .ai-msg-row.user {
-      align-self: flex-end;
-    }
-
-    .ai-msg-bubble {
-      padding: 12px 15px;
-      border-radius: 18px;
-      font-size: 14.5px;
-      line-height: 1.45;
-      word-wrap: break-word;
-    }
-
-    .ai-msg-row.bot .ai-msg-bubble {
-      background: #ffffff;
-      color: var(--text);
-      border-bottom-left-radius: 6px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-      border: 1px solid var(--border);
-    }
-
-    .ai-msg-row.user .ai-msg-bubble {
-      background: #2563eb;
-      color: #ffffff;
-      border-bottom-right-radius: 6px;
-    }
-
-    .ai-quick-replies {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 6px;
-    }
-
-    .ai-quick-chip {
-      background: #ffffff;
-      border: 1.5px solid #bfdbfe;
-      color: #1d4ed8;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 8px 13px;
-      border-radius: 14px;
-      cursor: pointer;
-    }
-
-    .ai-quick-chip:active {
-      background: #eff6ff;
-    }
-
-    .ai-summary-card {
-      background: #ffffff;
-      border: 1.5px solid #bfdbfe;
-      border-radius: 18px;
-      padding: 14px;
-      margin-top: 4px;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
-    }
-
-    .ai-chat-input-bar {
-      background: #ffffff;
-      border-top: 1px solid var(--border);
-      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .ai-chat-input-bar input {
-      border-radius: 20px;
-      padding: 11px 15px;
-      background: #f4f5f7;
-      border: 1px solid var(--border);
-      font-size: 15px;
-    }
-
-    .ai-send-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      border: none;
-      background: #2563eb;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
     }
 
     /* --- КАРТОЧКИ ЗАКАЗОВ В ЛЕНТЕ МАСТЕРА --- */
@@ -621,6 +478,11 @@
       color: var(--text);
       line-height: 1.3;
       margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
     }
 
     .feed-price {
@@ -1387,6 +1249,111 @@
       border-radius: 13px;
       border: 1px solid var(--border);
       cursor: pointer;
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .client-card-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .client-card-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .client-card-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .client-card-stats {
+      font-size: 12px;
+      color: var(--hint);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .client-card-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .contact-row-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 10px;
+      margin-bottom: 7px;
+      min-width: 0;
+    }
+
+    .contact-row-label {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .contact-row-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tg-verify-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .tg-verify-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 7px;
+    }
+
+    .tg-verify-status {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .moderation-warn-hint {
+      font-size: 11.5px;
+      color: #b45309;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-top: 6px;
+      line-height: 1.35;
     }
 
     .rep-badges-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
@@ -1850,7 +1817,11 @@
           <div class="quiz-subtitle">Напишите своими словами — например: «ремонт квартиры» или «ванная под ключ»</div>
 
           <div class="form-group">
-            <input type="text" id="quizTaskQuery" placeholder="Например: ремонт квартиры..." oninput="onTaskQueryInput(this.value)" />
+            <input type="text" id="quizTaskQuery" maxlength="85" placeholder="Например: ремонт квартиры..." oninput="onTaskQueryInput(this.value)" />
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--hint); margin-top:4px;">
+              <span>Кратко суть задачи</span>
+              <span id="quizTaskCharCount">0 / 85</span>
+            </div>
           </div>
 
           <div class="detail-label" style="margin-bottom: 8px;">Подходящие уточнения:</div>
@@ -1862,11 +1833,37 @@
         <!-- ШАГ 2 -->
         <div id="quizStep2" class="quiz-step hidden">
           <div class="quiz-title">Уточните детали и размеры</div>
-          <div class="quiz-subtitle">Отметьте нужные зоны или особенности ремонта</div>
+          <div class="quiz-subtitle">Отметьте нужные зоны, виды работ и параметры объекта</div>
 
           <div class="form-group">
-            <label>Что входит в задачу?</label>
+            <label>1. Помещения и зоны ремонта</label>
             <div class="checkbox-grid" id="repairZonesGrid"></div>
+          </div>
+
+          <div class="form-group">
+            <label>2. Основные виды работ</label>
+            <div class="checkbox-grid" id="repairWorkTypesGrid"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Тип объекта</label>
+              <select id="quizObjectType" onchange="updateDraftField('objectType', this.value)">
+                <option value="Квартира (новостройка)">Квартира (новостройка)</option>
+                <option value="Квартира (вторичка)">Квартира (вторичка)</option>
+                <option value="Частный дом / коттедж">Частный дом / коттедж</option>
+                <option value="Коммерческое помещение">Коммерческое помещение</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Материалы</label>
+              <select id="quizMaterialsType" onchange="updateDraftField('materialsType', this.value)">
+                <option value="Материалы закуплены">Материалы закуплены</option>
+                <option value="Нужна помощь с закупкой">Нужна помощь с закупкой</option>
+                <option value="Материалы мастера (под ключ)">Материалы мастера (под ключ)</option>
+                <option value="Обсудим на замере">Обсудим на замере</option>
+              </select>
+            </div>
           </div>
 
           <div class="form-row">
@@ -1967,17 +1964,29 @@
         <!-- ШАГ 6 -->
         <div id="quizStep6" class="quiz-step hidden">
           <div class="quiz-title">Бюджет и контакты для связи</div>
-          <div class="quiz-subtitle">Телефон и Telegram откроются только тем мастерам, которые оплатят отклик на вашу заявку</div>
+          <div class="quiz-subtitle">Телефон и профиль Telegram откроются только тем мастерам, которые оплатят отклик на вашу заявку</div>
 
           <div class="form-group">
-            <label>Ваш номер телефона</label>
-            <input type="tel" id="quizClientPhone" inputmode="numeric" maxlength="18" value="+7 " placeholder="+7 (912) 000-00-00" onfocus="ensurePhonePrefix(this)" oninput="onPhoneMaskInput(this)" />
+            <label>Подтверждение профиля Telegram и контакта <span style="color:var(--danger);">*</span></label>
+            <div id="quizTgAutoBox"></div>
+            <div id="quizTgContactBox" class="tg-verify-box" style="margin-top: 8px;">
+              <div style="font-weight: 700; color: var(--text); margin-bottom: 3px;">Подтвердить контакт через Telegram</div>
+              <div style="font-size: 12px; color: var(--hint); line-height: 1.4; margin-bottom: 9px;">
+                Нажмите кнопку ниже — Telegram передаст ваш подтверждённый номер телефона и ID профиля напрямую в приложение без ботов и кодов.
+              </div>
+              <button type="button" class="btn btn-sm" id="btnShareTgContact" style="background:#2563eb; color:#fff; display:flex; align-items:center; justify-content:center; gap:7px;" onclick="requestTelegramContactVerification()">
+                <span>📱 Поделиться контактом Telegram</span>
+              </button>
+              <div class="tg-verify-status" id="quizTgContactStatus"></div>
+            </div>
           </div>
 
           <div class="form-group">
-            <label>Ваш профиль Telegram (для связи с мастером)</label>
-            <input type="text" id="quizClientTg" placeholder="@username" oninput="updateDraftField('clientTelegram', this.value)" />
-            <div id="quizTgAutoHint" style="font-size: 12px; color: var(--hint); margin-top: 5px;"></div>
+            <label>Ваш номер телефона <span style="color:var(--danger);">*</span></label>
+            <input type="tel" id="quizClientPhone" inputmode="numeric" maxlength="18" value="+7 " placeholder="+7 (912) 000-00-00" onfocus="ensurePhonePrefix(this)" oninput="onPhoneMaskInput(this)" />
+            <div id="quizPhoneVerifyHint" style="font-size: 11.5px; color: var(--hint); margin-top: 5px;">
+              Заполнится автоматически после нажатия «Поделиться контактом Telegram» (или введите вручную)
+            </div>
           </div>
 
           <div class="form-group">
@@ -1995,7 +2004,11 @@
 
           <div class="form-group">
             <label>Подробное описание работ</label>
-            <textarea id="quizExtraText" placeholder="Опишите детали: какие материалы куплены, нужен ли демонтаж, особые пожелания..." oninput="updateDraftField('extraText', this.value)"></textarea>
+            <textarea id="quizExtraText" placeholder="Опишите детали: какие материалы куплены, нужен ли демонтаж, особые пожелания..." oninput="onDescriptionModerationInput(this, 'extraText', 'quizDescModerationNotice')"></textarea>
+            <div id="quizDescModerationNotice" class="moderation-warn-hint hidden"></div>
+            <div style="font-size: 11.5px; color: var(--hint); margin-top: 5px;">
+              В описании запрещены номера телефонов, ссылки и нецензурная лексика — они скрываются автоматически.
+            </div>
           </div>
 
           <div class="form-group">
@@ -2035,7 +2048,7 @@
       <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ ЗАКАЗЧИКА (БЕЗ РАЗДЕЛА «МОЁ») -->
       <nav class="bottom-nav">
         <div class="bottom-nav-inner cols-3">
-          <button class="bnav-item active" id="cnavCreate" onclick="openAiAssistantModal()">
+          <button class="bnav-item active" id="cnavCreate" onclick="switchClientTab('create')">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
             <span>Создать</span>
           </button>
@@ -2255,34 +2268,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА: ИИ-ПОМОЩНИК СОЗДАНИЯ ЗАКАЗА -->
-  <div class="modal-backdrop" id="aiAssistantModal">
-    <div class="modal ai-chat-modal-bg">
-      <div class="ai-chat-header">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <div style="width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px;">ИИ</div>
-          <div>
-            <div style="font-size:15px; font-weight:800; color:var(--text);">Помощник по созданию заказа</div>
-            <div style="font-size:12px; color:var(--hint);">Сам заполнит нужные разделы по вашему тексту</div>
-          </div>
-        </div>
-        <div style="display:flex; align-items:center; gap:6px;">
-          <button class="btn btn-outline btn-sm" style="width:auto; padding:6px 10px; font-size:12px;" onclick="resetAiChat()">Сбросить</button>
-          <button class="close-btn" onclick="closeModal('aiAssistantModal')">×</button>
-        </div>
-      </div>
-
-      <div class="ai-chat-messages" id="aiChatMessages"></div>
-
-      <div class="ai-chat-input-bar">
-        <input type="text" id="aiChatInput" placeholder="Опишите задачу своими словами..." onkeydown="if(event.key==='Enter') sendAiUserMessage()" />
-        <button class="ai-send-btn" onclick="sendAiUserMessage()" aria-label="Отправить">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- МОДАЛКА 1: ДЕТАЛЬНАЯ КАРТОЧКА ЗАКАЗА -->
   <div class="modal-backdrop" id="orderDetailModal">
     <div class="modal detail-modal-bg">
@@ -2344,23 +2329,23 @@
         </div>
 
         <!-- Блок 4: Заказчик и открытые контакты -->
-        <div class="detail-section-card">
+        <div class="detail-section-card" style="overflow: hidden;">
           <div class="detail-section-title">Заказчик</div>
           <div class="client-card-box" onclick="openClientPublicProfile()">
-            <div style="display:flex; align-items:center; gap:10px;">
+            <div class="client-card-left">
               <div class="avatar-circle" id="detailClientAvatar">Е</div>
-              <div>
-                <div style="font-weight: 700; font-size: 15px;" id="detailClientName"></div>
-                <div style="font-size: 12px; color: var(--hint);" id="detailClientStats"></div>
+              <div class="client-card-info">
+                <div class="client-card-name" id="detailClientName"></div>
+                <div class="client-card-stats" id="detailClientStats"></div>
               </div>
             </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <div style="background: var(--warning-bg); color: var(--warning); font-weight: 700; padding: 5px 9px; border-radius: 9px; font-size: 13px;" id="detailClientRating"></div>
-              <span style="font-size: 12px; font-weight: 700; color: var(--primary);">Профиль ›</span>
+            <div class="client-card-right">
+              <div style="background: var(--warning-bg); color: var(--warning); font-weight: 700; padding: 4px 8px; border-radius: 8px; font-size: 12.5px; white-space: nowrap;" id="detailClientRating"></div>
+              <span style="font-size: 12px; font-weight: 700; color: var(--primary); white-space: nowrap;">Профиль ›</span>
             </div>
           </div>
 
-          <div id="detailUnlockedContactsBox" class="hidden" style="margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--success-bg); border: 1px solid #86efac;"></div>
+          <div id="detailUnlockedContactsBox" class="hidden" style="margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--success-bg); border: 1px solid #86efac; overflow: hidden;"></div>
 
           <div class="order-id-line" id="detailOrderNumberText">Заказ № 1041</div>
           <div id="detailResponsesCounterBox" class="detail-responses-info-box" style="margin-top: 12px; margin-bottom: 0;"></div>
@@ -2389,8 +2374,8 @@
         После сохранения заказ обновится, поднимется в ленте и получит отметку времени обновления.
       </div>
       <div class="form-group">
-        <label>Заголовок задачи</label>
-        <input type="text" id="editOrderTitle" />
+        <label>Заголовок задачи (до 85 символов)</label>
+        <input type="text" id="editOrderTitle" maxlength="85" oninput="onEditOrderTitleInput(this)" />
       </div>
       <div class="form-group">
         <label>Бюджет (не дороже, ₽)</label>
@@ -2398,7 +2383,8 @@
       </div>
       <div class="form-group">
         <label>Описание и пожелания</label>
-        <textarea id="editOrderDesc"></textarea>
+        <textarea id="editOrderDesc" oninput="onDescriptionModerationInput(this, null, 'editDescModerationNotice')"></textarea>
+        <div id="editDescModerationNotice" class="moderation-warn-hint hidden"></div>
       </div>
       <button class="btn btn-success" onclick="saveEditedOrder()">Сохранить и обновить заказ</button>
     </div>
@@ -2772,6 +2758,186 @@
       'Вся квартира под ключ'
     ];
 
+    const ALL_REPAIR_WORK_TYPES = [
+      'Демонтажные работы',
+      'Черновая отделка / штукатурка',
+      'Стяжка / наливной пол',
+      'Электромонтаж / розетки',
+      'Сантехника / разводка труб',
+      'Укладка плитки / керамогранита',
+      'Чистовая отделка / обои / покраска',
+      'Натяжные или ГКЛ потолки',
+      'Укладка ламината / кварцвинила',
+      'Установка межкомнатных дверей'
+    ];
+
+    // --- ФИЛЬТР ТЕКСТА: ТЕЛЕФОНЫ (В Т.Ч. МАСКИРОВАННЫЕ), @НИКИ, ССЫЛКИ И МАТ ---
+    const PROFANITY_PATTERNS = [
+      /\b[а-яё]*ху[йяюеёи][а-яё]*/gi,
+      /\b[а-яё]*пизд[а-яё]*/gi,
+      /\b[а-яё]*бл[яе][тд]?[а-яё]*/gi,
+      /\b(?:на|по|от|за|вы|пере|про|до|с|у)?[её]б[а-яё]*/gi,
+      /\b[а-яё]*ебан[а-яё]*/gi,
+      /\b[а-яё]*ебат[а-яё]*/gi,
+      /\b[а-яё]*муд[аоя][кчх][а-яё]*/gi,
+      /\b[а-яё]*сук[аиоу][а-яё]*/gi,
+      /\b[а-яё]*гандон[а-яё]*/gi,
+      /\b[а-яё]*пидор[а-яё]*/gi,
+      /\b[а-яё]*шлюх[а-яё]*/gi,
+      /\b[а-яё]*залуп[а-яё]*/gi,
+      /\b[а-яё]*хер[а-яё]*/gi
+    ];
+
+    function sanitizeOrderDescription(rawText, options = {}) {
+      if (!rawText) return { cleanText: '', hadPhone: false, hadLink: false, hadProfanity: false };
+      let text = String(rawText);
+      let hadPhone = false;
+      let hadLink = false;
+      let hadProfanity = false;
+
+      // 1. Замена номеров телефонов (обычных и разделённых пробелами/символами/эмодзи) на [ номер телефона ]
+      const phoneRegex = /(?:\+?7|8)(?:[^\dа-яёa-z]{0,4}\d){10}|(?:\b\d{3}[\s\-.]\d{2}[\s\-.]\d{2}\b)/gi;
+      if (phoneRegex.test(text)) {
+        hadPhone = true;
+        text = text.replace(phoneRegex, '[ номер телефона ]');
+      }
+
+      // 1б. Защита от записи номера словами (например: "восемь девятьсот двенадцать...")
+      const wordDigitsRegex = /(?:\b(?:восемь|семь|девятьсот|девять|ноль|один|два|три|четыре|пять|шесть|семь|восемь|девять)[\s,.-]+){4,}\b(?:восемь|семь|девятьсот|девять|ноль|один|два|три|четыре|пять|шесть|семь|восемь|девять)\b/gi;
+      if (wordDigitsRegex.test(text)) {
+        hadPhone = true;
+        text = text.replace(wordDigitsRegex, '[ номер телефона ]');
+      }
+
+      // 2. Удаление/блокировка ссылок, мессенджеров и @контактов
+      const linkRegex = /(?:https?:\/\/|www\.|t\.me\/|telegram\.me\/|wa\.me\/|vk\.com\/|instagram\.com\/|avito\.ru\/|profi\.ru\/)[^\s]+|(?:\b[a-z0-9-]+\.(?:ru|com|net|org|online|рф|su|me|io|site|info|biz)\b(?:\/[^\s]*)?)/gi;
+      if (linkRegex.test(text)) {
+        hadLink = true;
+        text = text.replace(linkRegex, '[ ссылка запрещена ]');
+      }
+
+      if (!options.allowAtHandle) {
+        const atHandleRegex = /(?:^|\s)@[a-zA-Z0-9_]{4,32}\b/g;
+        if (atHandleRegex.test(text)) {
+          hadLink = true;
+          text = text.replace(atHandleRegex, ' [ контакт скрыт ]');
+        }
+      }
+
+      // 3. Фильтрация нецензурной лексики
+      PROFANITY_PATTERNS.forEach(rx => {
+        if (rx.test(text)) {
+          hadProfanity = true;
+          text = text.replace(rx, '***');
+        }
+      });
+
+      return { cleanText: text, hadPhone, hadLink, hadProfanity };
+    }
+
+    function formatShortOrderTitle(rawTitle, maxLen = 72) {
+      const cleaned = sanitizeOrderDescription(rawTitle || '').cleanText.replace(/\s+/g, ' ').trim();
+      if (!cleaned) return 'Ремонтные работы';
+      if (cleaned.length <= maxLen) return cleaned;
+      return cleaned.slice(0, maxLen - 1).trimEnd() + '…';
+    }
+
+    function onDescriptionModerationInput(textareaEl, draftKey, noticeElId) {
+      const res = sanitizeOrderDescription(textareaEl.value);
+      if (res.cleanText !== textareaEl.value) {
+        const pos = textareaEl.selectionStart;
+        textareaEl.value = res.cleanText;
+        try { textareaEl.setSelectionRange(pos, pos); } catch (e) {}
+      }
+      if (draftKey) {
+        updateDraftField(draftKey, res.cleanText);
+      }
+      const noticeEl = document.getElementById(noticeElId);
+      if (noticeEl) {
+        const warns = [];
+        if (res.hadPhone) warns.push('номер телефона скрыт как [ номер телефона ]');
+        if (res.hadLink) warns.push('ссылки в описании запрещены');
+        if (res.hadProfanity) warns.push('нецензурные слова заблокированы');
+        if (warns.length) {
+          noticeEl.classList.remove('hidden');
+          noticeEl.textContent = 'Модерация текста: ' + warns.join(', ') + '.';
+        } else {
+          noticeEl.classList.add('hidden');
+        }
+      }
+    }
+
+    // --- НАДЁЖНЫЙ ВЫЗОВ ЗВОНКА В TELEGRAM MINI APP И БРАУЗЕРЕ ---
+    function callClientPhone(e, rawPhone) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      const phoneStr = (rawPhone || '+7 (912) 600-45-89').trim();
+      const digits = phoneStr.replace(/\D/g, '');
+      const normalized = digits.startsWith('8') ? '+7' + digits.slice(1) : (digits.startsWith('7') ? '+' + digits : '+7' + digits);
+      const telUrl = `tel:${normalized}`;
+
+      haptic('medium');
+
+      // В Telegram WebView прямой <a href="tel:"> часто блокируется, пробуем через системный переход
+      try {
+        if (tg && typeof tg.openLink === 'function' && /Android/i.test(navigator.userAgent)) {
+          // На некоторых версиях Android TG openLink работает только для http/https, поэтому fallback через hidden anchor + location
+        }
+      } catch (err) {}
+
+      const tempLink = document.createElement('a');
+      tempLink.href = telUrl;
+      tempLink.style.display = 'none';
+      document.body.appendChild(tempLink);
+      tempLink.click();
+      document.body.removeChild(tempLink);
+
+      setTimeout(() => {
+        try {
+          window.location.href = telUrl;
+        } catch (err) {}
+      }, 80);
+
+      // Показываем удобную плашку с копированием номера на случай если десктопный Telegram без звонилки
+      showPhoneCopyFallbackBanner(phoneStr, normalized);
+    }
+
+    function showPhoneCopyFallbackBanner(displayPhone, normalizedPhone) {
+      const box = document.getElementById('detailUnlockedContactsBox');
+      if (!box) return;
+      let helper = document.getElementById('phoneCallHelperBar');
+      if (!helper) {
+        helper = document.createElement('div');
+        helper.id = 'phoneCallHelperBar';
+        helper.style.cssText = 'margin-top:9px; padding:8px 10px; border-radius:10px; background:#ffffff; border:1px solid #86efac; font-size:12px; color:#14532d; display:flex; align-items:center; justify-content:space-between; gap:8px;';
+        box.appendChild(helper);
+      }
+      helper.innerHTML = `
+        <span>Номер: <b>${displayPhone}</b></span>
+        <button type="button" class="btn btn-outline btn-sm" style="width:auto; padding:5px 10px; font-size:11.5px;" onclick="copyClientPhone('${normalizedPhone}', this)">Скопировать</button>
+      `;
+    }
+
+    function copyClientPhone(phoneText, btnEl) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(phoneText).catch(() => {});
+      } else {
+        const inp = document.createElement('input');
+        inp.value = phoneText;
+        document.body.appendChild(inp);
+        inp.select();
+        document.execCommand('copy');
+        document.body.removeChild(inp);
+      }
+      if (btnEl) {
+        btnEl.textContent = '✓ Скопировано';
+        setTimeout(() => { btnEl.textContent = 'Скопировать'; }, 2000);
+      }
+      haptic('light');
+    }
+
     const EKB_DISTRICTS_SHORT = [
       'Академический',
       'Ленинский',
@@ -2788,6 +2954,9 @@
       taskTitle: '',
       category: 'Отделка и ремонт',
       selectedZones: ['Ремонт комнат'],
+      selectedWorkTypes: [],
+      objectType: 'Квартира (новостройка)',
+      materialsType: 'Нужна помощь с закупкой',
       area: '',
       height: '',
       designProject: 'Есть готовый дизайн-проект',
@@ -2798,8 +2967,11 @@
       district: 'Ленинский',
       lat: 56.8359,
       lon: 60.6145,
-      clientPhone: '+7 ',
+      clientPhone: '',
+      clientPhoneVerifiedByTg: false,
       clientTelegram: currentUserTgHandle,
+      clientTgId: currentUserTgNumericId,
+      tgVerified: Boolean(currentUserTgHandle || currentUserTgNumericId),
       maxPriceInput: '',
       maxPrice: null,
       extraText: '',
@@ -3128,8 +3300,17 @@
     }
 
     function onTaskQueryInput(rawText) {
-      draft.taskTitle = rawText;
-      const q = rawText.trim().toLowerCase();
+      const mod = sanitizeOrderDescription(rawText);
+      const bounded = mod.cleanText.slice(0, 85);
+      const inputEl = document.getElementById('quizTaskQuery');
+      if (inputEl && inputEl.value !== bounded) {
+        inputEl.value = bounded;
+      }
+      const countEl = document.getElementById('quizTaskCharCount');
+      if (countEl) countEl.textContent = `${bounded.length} / 85`;
+
+      draft.taskTitle = bounded;
+      const q = bounded.trim().toLowerCase();
 
       if (q.includes('санузел') || q.includes('ванн') || q.includes('туалет') || q.includes('плитк')) {
         draft.category = 'Санузел под ключ';
@@ -3193,7 +3374,8 @@
     }
 
     function validateStep1AndNext() {
-      const val = document.getElementById('quizTaskQuery').value.trim();
+      const rawVal = document.getElementById('quizTaskQuery').value.trim();
+      const val = sanitizeOrderDescription(rawVal).cleanText.slice(0, 85).trim();
       if (val.length < 3) {
         alert('Напишите, какой ремонт вам нужно сделать, или выберите вариант из списка.');
         return;
@@ -3215,6 +3397,7 @@
           </div>
         `;
       }).join('');
+      renderRepairWorkTypesGrid();
     }
 
     function toggleRepairZone(zone) {
@@ -3225,30 +3408,247 @@
       renderRepairZonesGrid();
     }
 
+    function renderRepairWorkTypesGrid() {
+      const grid = document.getElementById('repairWorkTypesGrid');
+      if (!grid) return;
+      const selected = draft.selectedWorkTypes || [];
+      grid.innerHTML = ALL_REPAIR_WORK_TYPES.map(wt => {
+        const isChecked = selected.includes(wt);
+        return `
+          <div class="check-chip ${isChecked ? 'checked' : ''}" onclick="toggleRepairWorkType('${wt}')">
+            <span class="check-box-icon">${isChecked ? '✓' : ''}</span>
+            <span>${wt}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleRepairWorkType(wt) {
+      haptic('light');
+      const list = draft.selectedWorkTypes || [];
+      draft.selectedWorkTypes = list.includes(wt) ? list.filter(w => w !== wt) : [...list, wt];
+      saveDraft();
+      renderRepairWorkTypesGrid();
+    }
+
+    const RESERVED_TG_HANDLES = new Set([
+      'admin', 'administrator', 'support', 'telegram', 'durov', 'repairekb_bot', 'prorabekb_bot', 'the_fabo', 'bot', 'null', 'undefined', 'test', 'user'
+    ]);
+
+    function normalizeAndValidateTgUsername(rawInput) {
+      let cleaned = String(rawInput || '').trim();
+      cleaned = cleaned.replace(/^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\//i, '');
+      cleaned = cleaned.split(/[/?#]/)[0].trim();
+      cleaned = cleaned.replace(/^@+/, '');
+
+      if (!cleaned) {
+        return { valid: false, error: 'Укажите ваш @username в Telegram (обязательное поле).' };
+      }
+      if (cleaned.length < 5 || cleaned.length > 32) {
+        return { valid: false, error: 'Username в Telegram должен содержать от 5 до 32 символов.' };
+      }
+      if (!/^[a-zA-Z][a-zA-Z0-9_]{3,30}[a-zA-Z0-9]$/.test(cleaned)) {
+        return { valid: false, error: 'Username должен начинаться с латинской буквы, заканчиваться буквой или цифрой и содержать только латиницу, цифры и _.' };
+      }
+      if (/__/.test(cleaned)) {
+        return { valid: false, error: 'В username Telegram не может быть двух подчёркиваний подряд (__).' };
+      }
+      if (RESERVED_TG_HANDLES.has(cleaned.toLowerCase())) {
+        return { valid: false, error: 'Укажите ваш личный профиль Telegram, а не служебное имя.' };
+      }
+      return { valid: true, username: cleaned, handle: '@' + cleaned };
+    }
+
+    function isTelegramProfileReadyForPublish() {
+      // 1. Если приложение открыто в Telegram и у пользователя задан @username — подтверждено автоматически
+      if (currentUserTgHandle) {
+        const res = normalizeAndValidateTgUsername(currentUserTgHandle);
+        if (res.valid) {
+          return {
+            ok: true,
+            handle: res.handle,
+            tgId: currentUserTgNumericId,
+            phoneVerified: Boolean(draft.clientPhoneVerifiedByTg)
+          };
+        }
+      }
+
+      // 2. Если @username в Telegram не задан, но пользователь открыл приложение в Telegram
+      // и/или нажал «Поделиться контактом Telegram» (tg.requestContact)
+      if (draft.clientPhoneVerifiedByTg || currentUserTgNumericId) {
+        return {
+          ok: true,
+          handle: '',
+          tgId: draft.clientTgId || currentUserTgNumericId,
+          phoneVerified: Boolean(draft.clientPhoneVerifiedByTg)
+        };
+      }
+
+      return {
+        ok: false,
+        error: 'Откройте приложение внутри Telegram или нажмите «Поделиться контактом Telegram» для подтверждения профиля.'
+      };
+    }
+
+    function renderTelegramBindingUI() {
+      const autoBox = document.getElementById('quizTgAutoBox');
+      const contactBox = document.getElementById('quizTgContactBox');
+      const contactStatus = document.getElementById('quizTgContactStatus');
+      const phoneHint = document.getElementById('quizPhoneVerifyHint');
+      if (!autoBox) return;
+
+      if (currentUserTgHandle) {
+        draft.clientTelegram = currentUserTgHandle;
+        draft.clientTgId = currentUserTgNumericId;
+        draft.tgVerified = true;
+        saveDraft();
+        autoBox.innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 13px; border-radius:12px; background:var(--success-bg); border:1px solid #86efac;">
+            <div>
+              <div style="font-size:13.5px; font-weight:800; color:#15803d;">✓ Профиль Telegram подтверждён: ${currentUserTgHandle}</div>
+              <div style="font-size:11.5px; color:#166534;">Никнейм получен напрямую от Telegram — подмена невозможна</div>
+            </div>
+          </div>
+        `;
+      } else if (currentUserTgNumericId) {
+        draft.clientTelegram = '';
+        draft.clientTgId = currentUserTgNumericId;
+        draft.tgVerified = true;
+        saveDraft();
+        autoBox.innerHTML = `
+          <div style="padding:11px 13px; border-radius:12px; background:#eff6ff; border:1px solid #bfdbfe; font-size:12.5px; color:#1e40af; line-height:1.4;">
+            <div style="font-weight:800;">✓ Аккаунт Telegram подтверждён (ID ${currentUserTgNumericId})</div>
+            <div style="font-size:11.5px; margin-top:2px;">В ваших настройках Telegram не указан @username, поэтому нажмите «Поделиться контактом Telegram» ниже, чтобы мастера могли связаться с вами по подтверждённому номеру и профилю.</div>
+          </div>
+        `;
+      } else {
+        autoBox.innerHTML = `
+          <div style="padding:10px 12px; border-radius:12px; background:#fffbeb; border:1px solid #fde68a; font-size:12px; color:#92400e; line-height:1.4;">
+            Приложение открыто вне Telegram. Для защиты от фейковых заявок откройте мини-приложение через Telegram и подтвердите контакт.
+          </div>
+        `;
+      }
+
+      if (contactStatus) {
+        if (draft.clientPhoneVerifiedByTg && draft.clientPhone) {
+          contactStatus.innerHTML = `<span style="color:var(--success);">✓ Номер ${draft.clientPhone} подтверждён через Telegram Contact</span>`;
+        } else {
+          contactStatus.innerHTML = '';
+        }
+      }
+
+      if (phoneHint && draft.clientPhoneVerifiedByTg) {
+        phoneHint.innerHTML = `<span style="color:var(--success); font-weight:700;">✓ Номер подтверждён официально через кнопку «Поделиться контактом Telegram»</span>`;
+      }
+    }
+
+    function requestTelegramContactVerification() {
+      haptic('medium');
+      const statusEl = document.getElementById('quizTgContactStatus');
+      const btn = document.getElementById('btnShareTgContact');
+
+      if (!tg || typeof tg.requestContact !== 'function') {
+        if (statusEl) {
+          statusEl.innerHTML = `<span style="color:var(--danger);">Функция «Поделиться контактом» доступна только при запуске приложения внутри Telegram (версия 6.9+).</span>`;
+        }
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>Ожидаем подтверждение в Telegram...</span>';
+      }
+
+      try {
+        tg.requestContact((isShared, eventData) => {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<span>📱 Поделиться контактом Telegram</span>';
+          }
+
+          if (!isShared) {
+            if (statusEl) {
+              statusEl.innerHTML = `<span style="color:var(--warning);">Вы отменили передачу контакта. Нажмите кнопку ещё раз, чтобы подтвердить номер.</span>`;
+            }
+            return;
+          }
+
+          // Извлекаем номер телефона из ответа Telegram WebApp (responseUnsafe.contact.phone_number)
+          const contactObj = eventData?.responseUnsafe?.contact || eventData?.contact || null;
+          let rawPhone = contactObj?.phone_number || '';
+
+          if (!rawPhone && eventData?.response) {
+            try {
+              const params = new URLSearchParams(eventData.response);
+              const contactJson = params.get('contact');
+              if (contactJson) {
+                const parsed = JSON.parse(contactJson);
+                rawPhone = parsed.phone_number || '';
+              }
+            } catch (e) {}
+          }
+
+          if (rawPhone) {
+            const formatted = formatRuPhoneMask(rawPhone);
+            draft.clientPhone = formatted;
+            draft.clientPhoneVerifiedByTg = true;
+            draft.tgVerified = true;
+            if (contactObj?.user_id) {
+              draft.clientTgId = String(contactObj.user_id);
+            }
+            saveDraft();
+
+            const phoneInput = document.getElementById('quizClientPhone');
+            if (phoneInput) phoneInput.value = formatted;
+
+            renderTelegramBindingUI();
+            haptic('heavy');
+          } else {
+            // Контакт разрешён пользователем в клиенте Telegram, но номер не распарсился (например, иностранный формат)
+            draft.clientPhoneVerifiedByTg = true;
+            draft.tgVerified = true;
+            saveDraft();
+            renderTelegramBindingUI();
+            if (statusEl) {
+              statusEl.innerHTML = `<span style="color:var(--success);">✓ Контакт Telegram подтверждён! Проверьте номер телефона в поле ниже.</span>`;
+            }
+            haptic('heavy');
+          }
+        });
+      } catch (err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>📱 Поделиться контактом Telegram</span>';
+        }
+        if (statusEl) {
+          statusEl.innerHTML = `<span style="color:var(--danger);">Не удалось запросить контакт: ${err.message || 'ошибка клиента Telegram'}</span>`;
+        }
+      }
+    }
+
     function restoreDraftToUI() {
-      document.getElementById('quizTaskQuery').value = draft.taskTitle || '';
+      const restoredTitle = sanitizeOrderDescription(draft.taskTitle || '').cleanText.slice(0, 85);
+      draft.taskTitle = restoredTitle;
+      document.getElementById('quizTaskQuery').value = restoredTitle;
+      const cntEl = document.getElementById('quizTaskCharCount');
+      if (cntEl) cntEl.textContent = `${restoredTitle.length} / 85`;
       document.getElementById('quizArea').value = draft.area || '';
       document.getElementById('quizHeight').value = draft.height || '';
+      const objTypeEl = document.getElementById('quizObjectType');
+      if (objTypeEl) objTypeEl.value = draft.objectType || 'Квартира (новостройка)';
+      const matTypeEl = document.getElementById('quizMaterialsType');
+      if (matTypeEl) matTypeEl.value = draft.materialsType || 'Нужна помощь с закупкой';
       document.getElementById('quizStartDate').value = draft.startDate || '';
       document.getElementById('quizEndDate').value = draft.endDate || '';
       document.getElementById('quizAddress').value = draft.address || '';
       document.getElementById('quizDistrict').value = draft.district || 'Ленинский';
       document.getElementById('quizClientPhone').value = draft.clientPhone ? formatRuPhoneMask(draft.clientPhone) : '+7 ';
-      const tgInput = document.getElementById('quizClientTg');
-      const tgHint = document.getElementById('quizTgAutoHint');
-      if (tgInput) {
-        const initialTg = draft.clientTelegram !== undefined ? draft.clientTelegram : currentUserTgHandle;
-        tgInput.value = initialTg || '';
-        if (currentUserTgHandle) {
-          tgHint.innerHTML = `<span style="color:var(--success);">✓ Автоматически подставлен из вашего Telegram (${currentUserTgHandle})</span>`;
-        } else if (currentUserTgNumericId) {
-          tgHint.textContent = 'У вас не задан @username в Telegram — если оставить пустым, мастер сможет открыть ваш профиль по ID Telegram или позвонить.';
-        } else {
-          tgHint.textContent = 'Укажите @username, чтобы мастер мог написать вам в Telegram.';
-        }
-      }
+
+      renderTelegramBindingUI();
+
       document.getElementById('quizMaxPrice').value = draft.maxPriceInput || '';
-      document.getElementById('quizExtraText').value = draft.extraText || '';
+      const cleanExtra = sanitizeOrderDescription(draft.extraText || '').cleanText;
+      document.getElementById('quizExtraText').value = cleanExtra;
 
       renderDynamicSuggestions((draft.taskTitle || '').toLowerCase());
       renderRepairZonesGrid();
@@ -3422,24 +3822,31 @@
       nextQuizStep();
     }
 
-    // --- МАСКА ТЕЛЕФОНА НАЧИНАЯ С +7 ---
-    function formatRuPhoneMask(rawValue) {
+    // --- МАСКА И ПАРСЕР ТЕЛЕФОНА НАЧИНАЯ С +7 (СТРОГО 10 ЦИФР ПОСЛЕ +7) ---
+    function extractRuPhoneDigits10(rawValue) {
       let digits = (rawValue || '').replace(/\D/g, '');
-      if (!digits.length) return '+7 ';
-      if (digits[0] === '8') {
-        digits = '7' + digits.slice(1);
-      } else if (digits[0] !== '7') {
-        digits = '7' + digits;
+      if (!digits.length) return '';
+      if (digits[0] === '8' || digits[0] === '7') {
+        digits = digits.slice(1);
       }
-      digits = digits.slice(0, 11);
+      return digits.slice(0, 10);
+    }
+
+    function formatRuPhoneMask(rawValue) {
+      const d10 = extractRuPhoneDigits10(rawValue);
+      if (!d10.length) return '+7 ';
 
       let res = '+7';
-      if (digits.length > 1) res += ' (' + digits.slice(1, 4);
-      if (digits.length >= 4) res += ') ';
-      if (digits.length > 4) res += digits.slice(4, 7);
-      if (digits.length > 7) res += '-' + digits.slice(7, 9);
-      if (digits.length > 9) res += '-' + digits.slice(9, 11);
+      if (d10.length > 0) res += ' (' + d10.slice(0, 3);
+      if (d10.length >= 3) res += ') ';
+      if (d10.length > 3) res += d10.slice(3, 6);
+      if (d10.length > 6) res += '-' + d10.slice(6, 8);
+      if (d10.length > 8) res += '-' + d10.slice(8, 10);
       return res;
+    }
+
+    function isValidRuPhone(rawValue) {
+      return extractRuPhoneDigits10(rawValue).length === 10;
     }
 
     function ensurePhonePrefix(inputEl) {
@@ -3455,7 +3862,12 @@
     function onPhoneMaskInput(inputEl) {
       const formatted = formatRuPhoneMask(inputEl.value);
       inputEl.value = formatted;
+      draft.clientPhoneVerifiedByTg = false;
       updateDraftField('clientPhone', formatted);
+      const phoneHint = document.getElementById('quizPhoneVerifyHint');
+      if (phoneHint) {
+        phoneHint.innerHTML = 'Номер введён вручную (можно подтвердить через кнопку «Поделиться контактом Telegram» выше)';
+      }
     }
 
     function openTelegramProfileLink(e, url) {
@@ -3495,21 +3907,29 @@
     }
 
     function savePriceAndNext() {
+      const tgReady = isTelegramProfileReadyForPublish();
+      if (!tgReady.ok) {
+        alert(tgReady.error);
+        return;
+      }
+
       const rawPhone = document.getElementById('quizClientPhone').value.trim();
-      const digitsOnly = rawPhone.replace(/\D/g, '');
-      if (digitsOnly.length < 11) {
-        alert('Введите полный номер телефона из 10 цифр после +7 (например: +7 (912) 000-00-00).');
+      if (!isValidRuPhone(rawPhone)) {
+        alert('Нажмите «Поделиться контактом Telegram» или введите полный номер телефона из 10 цифр после +7.');
         return;
       }
       const formattedPhone = formatRuPhoneMask(rawPhone);
-      let tgVal = (document.getElementById('quizClientTg')?.value || '').trim();
-      if (tgVal && !tgVal.startsWith('@') && !tgVal.startsWith('http')) {
-        tgVal = '@' + tgVal;
+
+      // Если у пользователя нет @username в Telegram, обязательно требуем подтвердить контакт через tg.requestContact()
+      if (!tgReady.handle && !draft.clientPhoneVerifiedByTg) {
+        alert('Так как у вас не задан @username в Telegram, нажмите кнопку «Поделиться контактом Telegram» для подтверждения аккаунта.');
+        return;
       }
 
       const val = document.getElementById('quizMaxPrice').value.trim();
       draft.clientPhone = formattedPhone;
-      draft.clientTelegram = tgVal;
+      draft.clientTelegram = tgReady.handle;
+      draft.clientTgId = tgReady.tgId || currentUserTgNumericId;
       draft.maxPriceInput = val;
       draft.maxPrice = val && Number(val) > 0 ? Number(val) : null;
       saveDraft();
@@ -3571,8 +3991,8 @@
         ['Дизайн-проект', draft.designProject],
         ['Сроки', draft.timingText || 'Не указаны'],
         ['Адрес и район', `${draft.district}, ${draft.address}`],
-        ['Телефон', draft.clientPhone],
-        ['Telegram', draft.clientTelegram || (currentUserTgNumericId ? 'По ID профиля Telegram' : 'По номеру телефона')],
+        ['Телефон', draft.clientPhone + (draft.clientPhoneVerifiedByTg ? ' (подтверждён TG)' : '')],
+        ['Профиль Telegram', draft.clientTelegram || (draft.clientTgId ? `Подтверждён (ID ${draft.clientTgId})` : 'Не указан')],
         ['Бюджет', draft.maxPrice ? `До ${draft.maxPrice.toLocaleString('ru-RU')} ₽` : 'Не указан'],
         ['Описание', draft.extraText || 'Без дополнительных комментариев'],
         ['Фотографии', draft.photos.length ? `${draft.photos.length} шт.` : 'Нет']
@@ -3593,6 +4013,28 @@
     }
 
     async function publishQuizOrder() {
+      // Защита от спама и флуда заявками
+      const myOrdersAll = (state.orders || []).filter(o => o.authorId === currentUserId);
+      const myActiveOpen = myOrdersAll.filter(o => o.status === 'open');
+      if (myActiveOpen.length >= 5) {
+        alert('У вас уже опубликовано 5 активных заявок. Завершите или отмените одну из текущих перед созданием новой.');
+        return;
+      }
+      const lastOrder = myOrdersAll.sort((a, b) => (b.createdAtTs || 0) - (a.createdAtTs || 0))[0];
+      if (lastOrder && (Date.now() - (lastOrder.createdAtTs || 0)) < 120000) {
+        const waitSec = Math.ceil((120000 - (Date.now() - lastOrder.createdAtTs)) / 1000);
+        alert(`Слишком частая публикация. Подождите ${waitSec} сек. перед созданием следующей заявки.`);
+        return;
+      }
+
+      const tgReady = isTelegramProfileReadyForPublish();
+      if (!tgReady.ok || (!tgReady.handle && !draft.clientPhoneVerifiedByTg)) {
+        alert('Для публикации заявки подтвердите контакт или профиль через Telegram. ' + (tgReady.error || ''));
+        goToStep(6);
+        return;
+      }
+      draft.clientTelegram = tgReady.handle;
+
       const isConsent = document.getElementById('clientPublishConsentRow')?.classList.contains('checked');
       if (!isConsent) {
         alert('Подтвердите согласие на обработку и передачу контактных данных откликнувшимся мастерам.');
@@ -3610,7 +4052,7 @@
         isPromoted: false,
         promotedAtTs: null,
         maxResponses: 5,
-        taskTitle: draft.taskTitle,
+        taskTitle: sanitizeOrderDescription(draft.taskTitle).cleanText.slice(0, 85).trim(),
         category: draft.category,
         selectedZones: [...(draft.selectedZones || [])],
         area: draft.area,
@@ -3622,12 +4064,13 @@
         lon: draft.lon,
         timingText: draft.timingText || '',
         maxPrice: draft.maxPrice,
-        desc: draft.extraText || `${draft.taskTitle}. Площадь ${draft.area} м², потолки ${draft.height} м.`,
+        desc: sanitizeOrderDescription(draft.extraText).cleanText || `${sanitizeOrderDescription(draft.taskTitle).cleanText.slice(0, 85)}. Площадь ${draft.area} м², потолки ${draft.height} м.`,
         photos: [...(draft.photos || [])],
         author: currentUserName,
         authorPhone: draft.clientPhone,
+        authorPhoneVerified: Boolean(draft.clientPhoneVerifiedByTg),
         authorTelegram: draft.clientTelegram || currentUserTgHandle || '',
-        authorTgId: currentUserTgNumericId,
+        authorTgId: draft.clientTgId || currentUserTgNumericId,
         authorJoinedAt: '14.12.2026',
         authorRating: '5.0',
         authorOrdersCount: state.orders.filter(o => o.authorId === currentUserId).length + 1,
@@ -3661,13 +4104,18 @@
       document.getElementById('editOrderModal').classList.add('open');
     }
 
+    function onEditOrderTitleInput(el) {
+      const clean = sanitizeOrderDescription(el.value).cleanText.slice(0, 85);
+      if (el.value !== clean) el.value = clean;
+    }
+
     async function saveEditedOrder() {
       const order = state.orders.find(o => o.id === editingOrderId);
       if (!order) return;
 
-      const newTitle = document.getElementById('editOrderTitle').value.trim();
+      const newTitle = sanitizeOrderDescription(document.getElementById('editOrderTitle').value).cleanText.slice(0, 85).trim();
       const newPriceRaw = document.getElementById('editOrderPrice').value.trim();
-      const newDesc = document.getElementById('editOrderDesc').value.trim();
+      const newDesc = sanitizeOrderDescription(document.getElementById('editOrderDesc').value).cleanText.trim();
 
       if (newTitle.length >= 3) order.taskTitle = newTitle;
       order.maxPrice = newPriceRaw && Number(newPriceRaw) > 0 ? Number(newPriceRaw) : null;
@@ -3765,10 +4213,6 @@
               <div style="font-size:13px; color:var(--hint); margin-top:2px;">Расскажите, что нужно сделать</div>
             </div>
           </div>
-          <button class="client-hero-ai-btn" onclick="openAiAssistantModal()">
-            <span>✨ Заполнить через ИИ-помощника</span>
-            <span style="font-size:12px; opacity:0.85;">Диалог ›</span>
-          </button>
         </div>
       `;
 
@@ -3797,7 +4241,7 @@
         html += `
           <div class="card" style="text-align:center; padding: 28px 16px;">
             <div style="font-weight:700; font-size:15px; color:var(--text); margin-bottom:4px;">У вас пока нет опубликованных заказов</div>
-            <div style="font-size:13px; color:var(--hint);">Создайте заказ вручную или опишите задачу ИИ-помощнику.</div>
+            <div style="font-size:13px; color:var(--hint);">Нажмите «Создать заказ», чтобы опубликовать заявку для мастеров.</div>
           </div>
         `;
       } else {
@@ -3820,7 +4264,7 @@
 
           return `
             <div class="client-order-clean-card" onclick="openClientOrderManageModal(${order.id})">
-              <div class="client-order-clean-title">${order.taskTitle || order.category}</div>
+              <div class="client-order-clean-title">${formatShortOrderTitle(order.taskTitle || order.category, 68)}</div>
               <div class="client-order-clean-status">
                 <span style="${hasPending ? 'color:#d97706; font-weight:700;' : ''}">${statusText}</span>
                 ${!isCanceled && !isCompleted && responses.length > 0
@@ -3974,380 +4418,6 @@
     }
 
     // =========================================================
-    // ПУНКТ 5: ИИ-АССИСТЕНТ ДЛЯ СОЗДАНИЯ ЗАКАЗА ПО РАЗДЕЛАМ СЕРВИСА
-    // =========================================================
-    let aiChatState = {
-      messages: [],
-      parsed: {
-        taskTitle: '',
-        category: 'Отделка и ремонт',
-        selectedZones: [],
-        area: '',
-        height: '2.7',
-        designProject: 'Проект не нужен',
-        timingText: '',
-        district: '',
-        address: '',
-        lat: 56.8359,
-        lon: 60.6145,
-        maxPrice: null,
-        clientPhone: formatRuPhoneMask(draft.clientPhone || '+7 '),
-        clientTelegram: draft.clientTelegram || currentUserTgHandle || '',
-        desc: ''
-      },
-      awaitingField: null,
-      readyToPublish: false
-    };
-
-    function openAiAssistantModal() {
-      haptic('light');
-      if (!aiChatState.messages.length) {
-        resetAiChat(true);
-      } else {
-        renderAiChatMessages();
-      }
-      document.getElementById('aiAssistantModal').classList.add('open');
-    }
-
-    function resetAiChat(silent = false) {
-      aiChatState = {
-        messages: [
-          {
-            role: 'bot',
-            text: 'Привет! Опишите задачу своими словами (например: «Нужно сделать санузел под ключ 5 м² на Малышева 51, бюджет до 70 000 ₽»).\n\nЯ сам заполню нужные разделы заявки (категорию, зоны, площадь, адрес, район и бюджет), а в конце спрошу — публиковать или нет.',
-            chips: [
-              'Ремонт квартиры 45 м², ул. Ленина 25',
-              'Санузел под ключ 4.5 м², Академический',
-              'Замена проводки и розеток на кухне'
-            ]
-          }
-        ],
-        parsed: {
-          taskTitle: '',
-          category: 'Отделка и ремонт',
-          selectedZones: [],
-          area: '',
-          height: '2.7',
-          designProject: 'Проект не нужен',
-          timingText: '',
-          district: '',
-          address: '',
-          lat: 56.8359,
-          lon: 60.6145,
-          maxPrice: null,
-          clientPhone: formatRuPhoneMask(draft.clientPhone || '+7 '),
-          clientTelegram: draft.clientTelegram || currentUserTgHandle || '',
-          desc: ''
-        },
-        awaitingField: null,
-        readyToPublish: false
-      };
-      if (!silent) haptic('light');
-      renderAiChatMessages();
-    }
-
-    function useAiQuickChip(text) {
-      document.getElementById('aiChatInput').value = text;
-      sendAiUserMessage();
-    }
-
-    function parseUserTextIntoSections(text) {
-      const p = aiChatState.parsed;
-      const lower = text.toLowerCase();
-
-      // 1. Сохраняем описание
-      p.desc = p.desc ? `${p.desc}. ${text}` : text;
-
-      // 2. Определяем категорию и заголовок
-      if (!p.taskTitle && text.length >= 4 && aiChatState.awaitingField === null) {
-        p.taskTitle = text.length > 68 ? text.slice(0, 68).trim() + '...' : text.trim();
-      }
-
-      if (lower.includes('санузел') || lower.includes('ванн') || lower.includes('туалет') || lower.includes('плитк') || lower.includes('керамогранит')) {
-        p.category = 'Санузел под ключ';
-        if (!p.selectedZones.includes('Ремонт ванной')) p.selectedZones.push('Ремонт ванной');
-        if (lower.includes('туалет') || lower.includes('санузел')) {
-          if (!p.selectedZones.includes('Ремонт туалета')) p.selectedZones.push('Ремонт туалета');
-        }
-      } else if (lower.includes('электр') || lower.includes('проводк') || lower.includes('розетк') || lower.includes('щит')) {
-        p.category = 'Электрика';
-      } else if (lower.includes('сантех') || lower.includes('труб') || lower.includes('радиатор') || lower.includes('отоплен')) {
-        p.category = 'Сантехника';
-      }
-
-      if (lower.includes('кухн') && !p.selectedZones.includes('Ремонт кухни')) p.selectedZones.push('Ремонт кухни');
-      if ((lower.includes('комнат') || lower.includes('квартир')) && !p.selectedZones.includes('Ремонт комнат')) p.selectedZones.push('Ремонт комнат');
-      if (lower.includes('коридор') || lower.includes('прихож')) {
-        if (!p.selectedZones.includes('Коридор / прихожая')) p.selectedZones.push('Коридор / прихожая');
-      }
-      if (lower.includes('балкон') || lower.includes('лоджи')) {
-        if (!p.selectedZones.includes('Балкон / лоджия')) p.selectedZones.push('Балкон / лоджия');
-      }
-      if (lower.includes('под ключ') && lower.includes('квартир') && !p.selectedZones.includes('Вся квартира под ключ')) {
-        p.selectedZones.push('Вся квартира под ключ');
-      }
-      if (lower.includes('дизайн') || lower.includes('проект') || lower.includes('чертеж')) {
-        p.designProject = 'Есть готовый дизайн-проект';
-        if (!p.selectedZones.includes('По дизайн-проекту')) p.selectedZones.push('По дизайн-проекту');
-      }
-
-      // 3. Площадь (м2)
-      const areaMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(?:м2|м²|кв\.?\s*м|квадрат)/);
-      if (areaMatch) {
-        p.area = areaMatch[1].replace(',', '.');
-      } else if (aiChatState.awaitingField === 'area') {
-        const numOnly = lower.match(/(\d+(?:[.,]\d+)?)/);
-        if (numOnly) p.area = numOnly[1].replace(',', '.');
-      }
-
-      // 4. Высота потолков
-      const heightMatch = lower.match(/(?:потолк\w*|высота)\s*(\d(?:[.,]\d+)?)/);
-      if (heightMatch) {
-        p.height = heightMatch[1].replace(',', '.');
-      }
-
-      // 5. Бюджет (₽)
-      const priceKMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(?:тыс|т\.р|к\b)/);
-      const priceFullMatch = lower.match(/(?:бюджет|до|за|ценой|цена|не дороже)?\s*(\d{4,7})\s*(?:₽|руб|р\b)?/);
-      if (priceKMatch) {
-        p.maxPrice = Math.round(parseFloat(priceKMatch[1].replace(',', '.')) * 1000);
-      } else if (priceFullMatch && Number(priceFullMatch[1]) >= 1000) {
-        p.maxPrice = Number(priceFullMatch[1]);
-      } else if (aiChatState.awaitingField === 'price' && lower.includes('без')) {
-        p.maxPrice = null;
-      }
-
-      // 6. Район Екатеринбурга
-      for (const dist of EKB_DISTRICTS_SHORT) {
-        if (lower.includes(dist.toLowerCase().slice(0, 6))) {
-          p.district = dist;
-          break;
-        }
-      }
-      if (lower.includes('виз')) p.district = 'Верх-Исетский';
-      if (lower.includes('урмаше') || lower.includes('уралмаш') || lower.includes('эльмаш')) p.district = 'Орджоникидзевский';
-      if (lower.includes('ботаник') || lower.includes('вторчермет') || lower.includes('химмаш')) p.district = 'Чкаловский';
-      if (lower.includes('жби') || lower.includes('втузгородок') || lower.includes('пионерск')) p.district = 'Кировский';
-      if (lower.includes('кольцово') || lower.includes('парков')) p.district = 'Октябрьский';
-      if (lower.includes('сортировк')) p.district = 'Железнодорожный';
-      if (lower.includes('юго-запад') || lower.includes('центр')) p.district = 'Ленинский';
-
-      // 7. Адрес (улица и дом)
-      const streetMatch = text.match(/(?:ул\.?|улица|пр\.?|проспект|пер\.?|переулок|бульвар|б-р)\s*[А-Яа-яЁёA-Za-z0-9\-\s]+?,?\s*\d+[А-Яа-яA-Za-z0-9\/\-]*/i);
-      if (streetMatch) {
-        p.address = streetMatch[0].trim();
-      } else if (aiChatState.awaitingField === 'address' && text.trim().length >= 4) {
-        p.address = text.trim();
-      }
-
-      // 8. Телефон
-      const phoneDigits = text.replace(/\D/g, '');
-      if (phoneDigits.length >= 10) {
-        p.clientPhone = formatRuPhoneMask(phoneDigits);
-      }
-
-      // 9. Сроки
-      if (lower.includes('срочно') || lower.includes('сегодня') || lower.includes('завтра') || lower.includes('недел')) {
-        if (lower.includes('срочно')) p.timingText = 'Срочно, в ближайшее время';
-        else if (lower.includes('завтра')) p.timingText = 'Начать с завтрашнего дня';
-        else if (lower.includes('недел')) p.timingText = 'В течение недели';
-      }
-
-      if (!p.selectedZones.length) {
-        p.selectedZones = p.category === 'Санузел под ключ' ? ['Ремонт ванной', 'Ремонт туалета'] : ['Ремонт комнат'];
-      }
-      if (!p.district) p.district = 'Ленинский';
-    }
-
-    async function sendAiUserMessage() {
-      const inputEl = document.getElementById('aiChatInput');
-      const text = inputEl.value.trim();
-      if (!text) return;
-
-      inputEl.value = '';
-      haptic('light');
-      aiChatState.messages.push({ role: 'user', text });
-
-      const lower = text.toLowerCase();
-
-      // Проверка подтверждения публикации
-      if (aiChatState.readyToPublish && (lower === 'да' || lower.includes('публикуй') || lower.includes('опубликовать') || lower.includes('давай'))) {
-        await publishAiAssistantOrder();
-        return;
-      }
-
-      parseUserTextIntoSections(text);
-      const p = aiChatState.parsed;
-
-      // Попробуем геокодировать адрес в фоне, если он есть
-      if (p.address && p.address.length >= 4) {
-        try {
-          const query = encodeURIComponent(`Екатеринбург, ${p.address}`);
-          const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=ru&viewbox=60.35,56.98,60.85,56.68&bounded=1&limit=1&q=${query}`;
-          const res = await fetch(url);
-          const data = await res.json();
-          if (data && data.length > 0) {
-            p.lat = parseFloat(data[0].lat);
-            p.lon = parseFloat(data[0].lon);
-            p.district = mapOsmToEkbDistrict(data[0].address, data[0].display_name);
-          }
-        } catch (e) {}
-      }
-
-      // Проверяем, каких обязательных полей ещё не хватает
-      const phoneDigits = (p.clientPhone || '').replace(/\D/g, '');
-      if (!p.area) {
-        aiChatState.awaitingField = 'area';
-        aiChatState.readyToPublish = false;
-        aiChatState.messages.push({
-          role: 'bot',
-          text: `Понял задачу: «${p.taskTitle}» (раздел: ${p.category}).\n\nУточните, пожалуйста, примерную площадь помещения в м²?`,
-          chips: ['5 м²', '18 м²', '45 м²', '65 м²']
-        });
-      } else if (!p.address) {
-        aiChatState.awaitingField = 'address';
-        aiChatState.readyToPublish = false;
-        aiChatState.messages.push({
-          role: 'bot',
-          text: `Отлично, площадь ${p.area} м² записал.\n\nПодскажите улицу и номер дома в Екатеринбурге (без квартиры), чтобы мастера видели район?`,
-          chips: ['ул. Малышева, 51', 'ул. Академика Ландау, 7Г', 'ул. Белинского, 86']
-        });
-      } else if (phoneDigits.length < 11) {
-        aiChatState.awaitingField = 'phone';
-        aiChatState.readyToPublish = false;
-        aiChatState.messages.push({
-          role: 'bot',
-          text: 'Укажите ваш контактный номер телефона (начиная с +7) — его увидят только мастера, которые оплатят отклик на заказ.'
-        });
-      } else {
-        aiChatState.awaitingField = null;
-        aiChatState.readyToPublish = true;
-        aiChatState.messages.push({
-          role: 'bot',
-          text: 'Я распределил всё по разделам нашей формы. Проверьте карточку ниже — публиковать заказ или хотите что-то поправить?',
-          showSummaryCard: true
-        });
-      }
-
-      renderAiChatMessages();
-    }
-
-    function renderAiChatMessages() {
-      const box = document.getElementById('aiChatMessages');
-      if (!box) return;
-      const p = aiChatState.parsed;
-
-      box.innerHTML = aiChatState.messages.map(m => {
-        const formattedText = (m.text || '').replace(/\n/g, '<br/>');
-        let extraHtml = '';
-
-        if (m.chips && m.chips.length) {
-          extraHtml += `
-            <div class="ai-quick-replies">
-              ${m.chips.map(ch => `<button class="ai-quick-chip" onclick="useAiQuickChip('${ch.replace(/'/g, '')}')">${ch}</button>`).join('')}
-            </div>
-          `;
-        }
-
-        if (m.showSummaryCard) {
-          extraHtml += `
-            <div class="ai-summary-card">
-              <div style="font-size:13px; font-weight:800; color:#1d4ed8; margin-bottom:8px;">📋 Сформированный заказ</div>
-              <div class="summary-row"><span class="summary-key">Задача</span><span class="summary-val">${p.taskTitle}</span></div>
-              <div class="summary-row"><span class="summary-key">Раздел</span><span class="summary-val">${p.category}</span></div>
-              <div class="summary-row"><span class="summary-key">Зоны</span><span class="summary-val">${p.selectedZones.join(', ')}</span></div>
-              <div class="summary-row"><span class="summary-key">Площадь</span><span class="summary-val">${p.area} м² • h ${p.height} м</span></div>
-              <div class="summary-row"><span class="summary-key">Адрес</span><span class="summary-val">${p.district}, ${p.address}</span></div>
-              <div class="summary-row"><span class="summary-key">Бюджет</span><span class="summary-val">${p.maxPrice ? `до ${p.maxPrice.toLocaleString('ru-RU')} ₽` : 'Не указан'}</span></div>
-              <div class="summary-row"><span class="summary-key">Телефон</span><span class="summary-val">${p.clientPhone}</span></div>
-              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:12px;">
-                <button class="btn btn-success btn-sm" onclick="publishAiAssistantOrder()">Да, опубликовать</button>
-                <button class="btn btn-outline btn-sm" onclick="transferAiToManualForm()">Изменить вручную</button>
-              </div>
-            </div>
-          `;
-        }
-
-        return `
-          <div class="ai-msg-row ${m.role}">
-            <div class="ai-msg-bubble">${formattedText}</div>
-            ${extraHtml}
-          </div>
-        `;
-      }).join('');
-
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function transferAiToManualForm() {
-      const p = aiChatState.parsed;
-      draft.taskTitle = p.taskTitle;
-      draft.category = p.category;
-      draft.selectedZones = [...p.selectedZones];
-      draft.area = p.area;
-      draft.height = p.height;
-      draft.designProject = p.designProject;
-      draft.timingText = p.timingText;
-      draft.district = p.district;
-      draft.address = p.address;
-      draft.lat = p.lat;
-      draft.lon = p.lon;
-      draft.maxPrice = p.maxPrice;
-      draft.maxPriceInput = p.maxPrice ? String(p.maxPrice) : '';
-      draft.clientPhone = p.clientPhone;
-      draft.clientTelegram = p.clientTelegram;
-      draft.extraText = p.desc;
-      draft.step = 8;
-      saveDraft();
-      closeModal('aiAssistantModal');
-      switchClientTab('create');
-    }
-
-    async function publishAiAssistantOrder() {
-      const p = aiChatState.parsed;
-      const newOrder = {
-        id: Math.floor(1043 + Math.random() * 9000),
-        authorId: currentUserId,
-        createdAtTs: Date.now(),
-        updatedAtTs: null,
-        isPromoted: false,
-        promotedAtTs: null,
-        maxResponses: 5,
-        taskTitle: p.taskTitle || p.category,
-        category: p.category,
-        selectedZones: [...(p.selectedZones || [])],
-        area: p.area || '10',
-        height: p.height || '2.7',
-        designProject: p.designProject || 'Проект не нужен',
-        district: p.district || 'Ленинский',
-        address: p.address || 'Екатеринбург',
-        lat: p.lat,
-        lon: p.lon,
-        timingText: p.timingText || '',
-        maxPrice: p.maxPrice,
-        desc: p.desc || p.taskTitle,
-        photos: [],
-        author: currentUserName,
-        authorPhone: p.clientPhone || '+7 (912) 000-00-00',
-        authorTelegram: p.clientTelegram || currentUserTgHandle || '',
-        authorTgId: currentUserTgNumericId,
-        authorJoinedAt: '14.12.2026',
-        authorRating: '5.0',
-        authorOrdersCount: state.orders.filter(o => o.authorId === currentUserId).length + 1,
-        clientReviews: [],
-        status: 'open',
-        responses: []
-      };
-
-      state.orders.unshift(newOrder);
-      await pushToCloud();
-      resetAiChat(true);
-      closeModal('aiAssistantModal');
-      haptic('heavy');
-      switchClientTab('my');
-    }
-
-    // =========================================================
     // ЛОГИКА КАБИНЕТА МАСТЕРА
     // =========================================================
     function switchMasterBottomTab(tab) {
@@ -4482,7 +4552,7 @@
               </div>
             `}
 
-            <div class="feed-title">${order.taskTitle || order.category}</div>
+            <div class="feed-title">${formatShortOrderTitle(order.taskTitle || order.category, 68)}</div>
 
             ${order.maxPrice ? `<div class="feed-price">до ${order.maxPrice.toLocaleString('ru-RU')} ₽</div>` : ''}
 
@@ -4712,9 +4782,9 @@
         promotedBannerEl.classList.add('hidden');
       }
 
-      document.getElementById('detailHeaderMiniTitle').textContent = order.taskTitle || order.category;
+      document.getElementById('detailHeaderMiniTitle').textContent = formatShortOrderTitle(order.taskTitle || order.category, 42);
       document.getElementById('detailTopMetaTime').innerHTML = renderOrderTimeBadgeHtml(order);
-      document.getElementById('detailTaskTitle').textContent = order.taskTitle || order.category;
+      document.getElementById('detailTaskTitle').textContent = formatShortOrderTitle(order.taskTitle || order.category, 85);
 
       const budgetEl = document.getElementById('detailBudget');
       if (order.maxPrice) {
@@ -5197,7 +5267,7 @@
       const files = Array.from(event.target.files || []).slice(0, 6);
       if (!files.length) return;
       const captionInput = document.getElementById('mpWorkCaptionInput');
-      const captionText = captionInput.value.trim() || 'Выполненный объект';
+      const captionText = sanitizeOrderDescription(captionInput.value).cleanText.slice(0, 65).trim() || 'Выполненный объект';
 
       try {
         for (const file of files) {
@@ -5243,13 +5313,13 @@
         return;
       }
       const mp = state.masters[currentUserId];
-      mp.name = document.getElementById('mpName').value.trim() || currentUserName;
-      mp.spec = document.getElementById('mpSpec').value.trim();
+      mp.name = sanitizeOrderDescription(document.getElementById('mpName').value).cleanText.slice(0, 60).trim() || currentUserName;
+      mp.spec = sanitizeOrderDescription(document.getElementById('mpSpec').value).cleanText.slice(0, 70).trim();
       mp.exp = Number(document.getElementById('mpExp').value) || 1;
       let tgVal = document.getElementById('mpTelegram').value.trim();
       if (tgVal && !tgVal.startsWith('@') && !tgVal.startsWith('http')) tgVal = '@' + tgVal;
       mp.telegram = tgVal;
-      mp.about = document.getElementById('mpAbout').value.trim();
+      mp.about = sanitizeOrderDescription(document.getElementById('mpAbout').value).cleanText.trim();
       await pushToCloud();
       loadMasterProfileEditor();
       haptic('medium');
@@ -5462,7 +5532,7 @@
       const mp = state.masters[masterId];
       const masterName = mp?.name || order.responses[respIdx].masterName || 'Мастер';
       const leaveReview = document.getElementById('leaveReviewNowChip').classList.contains('checked');
-      const text = leaveReview ? (document.getElementById('clientToMasterText')?.value.trim() || '') : '';
+      const text = leaveReview ? sanitizeOrderDescription(document.getElementById('clientToMasterText')?.value || '').cleanText.trim() : '';
 
       order.status = 'completed';
       order.completedAtTs = Date.now();
@@ -5525,7 +5595,7 @@
       const order = state.orders.find(o => o.id === orderId);
       if (!order || !order.completedMasterId) return;
 
-      const text = document.getElementById('clientToMasterText').value.trim();
+      const text = sanitizeOrderDescription(document.getElementById('clientToMasterText').value).cleanText.trim();
       const masterId = order.completedMasterId;
       const respIdx = (order.responses || []).findIndex(r => r.masterId === masterId);
       if (respIdx !== -1) order.responses[respIdx].clientReviewed = true;
@@ -5654,7 +5724,7 @@
         return;
       }
 
-      const text = document.getElementById('masterToClientText').value.trim();
+      const text = sanitizeOrderDescription(document.getElementById('masterToClientText').value).cleanText.trim();
       const mp = state.masters[currentUserId];
 
       resp.masterReviewed = true;
@@ -5722,7 +5792,7 @@
             <div class="feed-time-row">
               ${renderOrderTimeBadgeHtml(o)}
             </div>
-            <div class="feed-title">${o.taskTitle || o.category}</div>
+            <div class="feed-title">${formatShortOrderTitle(o.taskTitle || o.category, 64)}</div>
             ${o.maxPrice ? `<div class="feed-price">до ${o.maxPrice.toLocaleString('ru-RU')} ₽</div>` : ''}
             <div class="feed-specs-line">${specsParts.join(' · ')}</div>
             <div class="feed-meta-line">
