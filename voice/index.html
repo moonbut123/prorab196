@@ -1503,8 +1503,9 @@
       </div>
 
       <div class="sub-tabs">
-        <button class="sub-tab active" id="tabClientMy" onclick="switchClientTab('my')">Мои заказы (<span id="myOrdersCount">0</span>)</button>
-        <button class="sub-tab" id="tabClientCreate" onclick="switchClientTab('create')">+ Оставить новый заказ</button>
+        <button class="sub-tab active" id="tabClientMy" onclick="switchClientTab('my')">Активные (<span id="myOrdersCount">0</span>)</button>
+        <button class="sub-tab" id="tabClientArchive" onclick="switchClientTab('archive')">Архив (<span id="myArchiveOrdersCount">0</span>)</button>
+        <button class="sub-tab" id="tabClientCreate" onclick="switchClientTab('create')">+ Новый заказ</button>
       </div>
 
       <div id="clientMyOrdersView"></div>
@@ -2606,9 +2607,16 @@
       }
     }
 
+    let currentClientSubTab = 'my';
+
     function updateMyOrdersBadge() {
-      const myCount = state.orders.filter(o => o.authorId === currentUserId && o.status !== 'canceled').length;
-      document.getElementById('myOrdersCount').textContent = myCount;
+      const myAll = state.orders.filter(o => o.authorId === currentUserId);
+      const activeCount = myAll.filter(o => o.status !== 'canceled' && o.status !== 'completed').length;
+      const archiveCount = myAll.filter(o => o.status === 'canceled' || o.status === 'completed').length;
+      const elActive = document.getElementById('myOrdersCount');
+      const elArchive = document.getElementById('myArchiveOrdersCount');
+      if (elActive) elActive.textContent = activeCount;
+      if (elArchive) elArchive.textContent = archiveCount;
     }
 
     let currentMasterTab = 'orders';
@@ -2647,12 +2655,14 @@
     // =========================================================
     function switchClientTab(tab) {
       haptic('light');
+      currentClientSubTab = tab;
       document.getElementById('tabClientMy').classList.toggle('active', tab === 'my');
+      document.getElementById('tabClientArchive').classList.toggle('active', tab === 'archive');
       document.getElementById('tabClientCreate').classList.toggle('active', tab === 'create');
-      document.getElementById('clientMyOrdersView').classList.toggle('hidden', tab !== 'my');
+      document.getElementById('clientMyOrdersView').classList.toggle('hidden', tab === 'create');
       document.getElementById('clientCreateOrderView').classList.toggle('hidden', tab !== 'create');
-      if (tab === 'my') renderClientOrders();
-      else restoreDraftToUI();
+      if (tab === 'create') restoreDraftToUI();
+      else renderClientOrders();
     }
 
     function onTaskQueryInput(rawText) {
@@ -3246,41 +3256,75 @@
     }
 
     async function cancelOrder(orderId) {
-      if (!confirm('Отменить эту заявку? Она пропадет из ленты заказов.')) return;
+      if (!confirm('Отказаться от заказа и перенести его в архив? Заказ скроется из общей ленты мастеров.')) return;
       const order = state.orders.find(o => o.id === orderId);
       if (order) {
         order.status = 'canceled';
+        order.archivedAtTs = Date.now();
         await pushToCloud();
         renderClientOrders();
         haptic('medium');
       }
     }
 
+    async function restoreOrderFromArchive(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = 'open';
+      order.updatedAtTs = Date.now();
+      await pushToCloud();
+      switchClientTab('my');
+      haptic('medium');
+    }
+
     function renderClientOrders() {
       const container = document.getElementById('clientMyOrdersView');
-      const myOrders = state.orders.filter(o => o.authorId === currentUserId);
+      const isArchiveView = currentClientSubTab === 'archive';
+      const myOrders = state.orders.filter(o => {
+        if (o.authorId !== currentUserId) return false;
+        const isArchived = o.status === 'canceled' || o.status === 'completed';
+        return isArchiveView ? isArchived : !isArchived;
+      });
 
       if (!myOrders.length) {
-        container.innerHTML = `
-          <div class="card" style="text-align:center; padding: 32px 16px;">
-            <div style="font-weight:800; font-size:17px; margin-bottom:6px;">У вас пока нет созданных заказов</div>
-            <div style="font-size:13px; color:var(--hint); margin-bottom:16px;">Опишите задачу — мастера Екатеринбурга увидят её и свяжутся с вами.</div>
-            <button class="btn" onclick="switchClientTab('create')">+ Создать первый заказ</button>
-          </div>
-        `;
+        if (isArchiveView) {
+          container.innerHTML = `
+            <div class="card" style="text-align:center; padding: 32px 16px;">
+              <div style="font-weight:800; font-size:17px; margin-bottom:6px;">Архив пуст</div>
+              <div style="font-size:13px; color:var(--hint);">Здесь будут отображаться завершённые заказы и заявки, от которых вы отказались.</div>
+            </div>
+          `;
+        } else {
+          container.innerHTML = `
+            <div class="card" style="text-align:center; padding: 32px 16px;">
+              <div style="font-weight:800; font-size:17px; margin-bottom:6px;">У вас нет активных заказов</div>
+              <div style="font-size:13px; color:var(--hint); margin-bottom:16px;">Опишите задачу — мастера Екатеринбурга увидят её и свяжутся с вами.</div>
+              <button class="btn" onclick="switchClientTab('create')">+ Создать новый заказ</button>
+            </div>
+          `;
+        }
         return;
       }
 
       container.innerHTML = myOrders.map(order => {
         const isCanceled = order.status === 'canceled';
+        const isCompleted = order.status === 'completed';
+        const isInactive = isCanceled || isCompleted;
         const responses = order.responses || [];
         const maxResp = order.maxResponses || 5;
         const zones = order.selectedZones || [];
         const canPromote = canPromoteClientOrder(order);
 
+        let statusBadgeHtml = `<span class="slots-badge">Откликов: ${responses.length} из ${maxResp}</span>`;
+        if (isCanceled) {
+          statusBadgeHtml = `<span class="slots-badge canceled">В архиве • Отказ</span>`;
+        } else if (isCompleted) {
+          statusBadgeHtml = `<span class="slots-badge" style="background: var(--success-bg); color: var(--success);">✓ Завершён</span>`;
+        }
+
         return `
-          <div class="card" style="${isCanceled ? 'opacity: 0.65;' : ''} ${order.isPromoted && !isCanceled ? 'background: #fffbeb; border-color: #fde68a;' : ''}">
-            ${order.isPromoted && !isCanceled ? `
+          <div class="card" style="${isCanceled ? 'opacity: 0.78;' : ''} ${order.isPromoted && !isInactive ? 'background: #fffbeb; border-color: #fde68a;' : ''}">
+            ${order.isPromoted && !isInactive ? `
               <div class="promoted-banner-line">
                 <span>⚡ Вы запросили ещё отклики ${formatRelativeOrderTime(order.promotedAtTs).toLowerCase()}</span>
               </div>
@@ -3289,10 +3333,7 @@
               <div style="font-size:12px; color:var(--hint); display:flex; align-items:center; gap:5px;">
                 ${renderOrderTimeBadgeHtml(order)}
               </div>
-              ${isCanceled
-                ? `<span class="slots-badge canceled">Отменена</span>`
-                : `<span class="slots-badge">Откликов: ${responses.length} из ${maxResp}</span>`
-              }
+              ${statusBadgeHtml}
             </div>
             <div style="font-size:17px; font-weight:800; margin-bottom:4px;">${order.taskTitle || order.category}</div>
             <div style="font-size:15px; font-weight:700; color:var(--primary); margin-bottom:8px;">
@@ -3313,10 +3354,30 @@
               ${order.timingText ? `<div style="margin-top:3px;">${order.timingText}</div>` : ''}
             </div>
 
-            ${!isCanceled ? `
-              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:12px;">
+            ${isCompleted ? `
+              <div style="margin-top: 12px; padding: 12px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--border); font-size: 13px;">
+                <div style="font-weight: 700; color: var(--text);">
+                  Исполнитель: ${order.completedMasterName || 'Выбранный мастер'}
+                  ${order.completedRating ? `<span style="color: var(--warning); margin-left: 6px;">★ ${order.completedRating}.0</span>` : ''}
+                </div>
+                ${order.completedReviewText
+                  ? `<div style="color: var(--text-secondary); margin-top: 4px;">«${order.completedReviewText}»</div>`
+                  : `<div style="color: var(--hint); margin-top: 2px;">Оценка выставлена без текстового отзыва</div>`
+                }
+              </div>
+            ` : ''}
+
+            ${isCanceled ? `
+              <button class="btn btn-outline btn-sm" style="margin-top: 12px;" onclick="restoreOrderFromArchive(${order.id})">Вернуть заказ в активные</button>
+            ` : ''}
+
+            ${!isInactive ? `
+              <div style="margin-top: 12px;">
+                <button class="btn btn-success" onclick="openCompleteOrderModal(${order.id})">✓ Завершить заказ</button>
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:8px;">
                 <button class="btn btn-outline btn-sm" onclick="openEditOrderModal(${order.id})">Обновить заказ</button>
-                <button class="btn btn-danger-outline" style="margin-top:0;" onclick="cancelOrder(${order.id})">Отменить</button>
+                <button class="btn btn-danger-outline" style="margin-top:0;" onclick="cancelOrder(${order.id})">Отказаться (в архив)</button>
               </div>
               ${!order.isPromoted ? (
                 canPromote
@@ -3344,10 +3405,7 @@
                       </div>
                       <div style="display:flex; gap:8px; margin-top:8px;">
                         <button class="btn btn-outline btn-sm" style="flex:1;" onclick="openMasterPublicProfile('${r.masterId}')">Анкета мастера</button>
-                        ${!r.clientReviewed
-                          ? `<button class="btn btn-success btn-sm" style="flex:1;" onclick="openClientReviewModal(${order.id}, ${idx})">Оставить отзыв</button>`
-                          : `<span style="font-size:12px; color:var(--hint); align-self:center;">Отзыв оставлен</span>`
-                        }
+                        <button class="btn btn-success btn-sm" style="flex:1;" onclick="openCompleteOrderModal(${order.id}, '${r.masterId}')">Выбрать и завершить</button>
                       </div>
                     </div>
                   `;
@@ -4183,49 +4241,132 @@
     let selectedThumbUp = true;
     let selectedClientTags = ['Оплатил вовремя', 'Адекватное общение', 'Всё как договаривались'];
 
-    function openClientReviewModal(orderId, respIdx) {
-      const order = state.orders.find(o => o.id === orderId);
-      const resp = order.responses[respIdx];
-      selectedStar = 5;
+    let selectedCompletionMasterId = null;
 
-      document.getElementById('reviewModalTitle').textContent = `Отзыв о мастере: ${resp.masterName}`;
+    function openCompleteOrderModal(orderId, preselectedMasterId = null) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const responses = order.responses || [];
+      if (!responses.length) {
+        alert('Пока ни один мастер не откликнулся на заказ. Если работы уже не требуются, нажмите «Отказаться (в архив)».');
+        return;
+      }
+
+      haptic('light');
+      selectedStar = 5;
+      selectedCompletionMasterId = preselectedMasterId || responses[0].masterId;
+
+      document.getElementById('reviewModalTitle').textContent = 'Завершение заказа';
       document.getElementById('reviewModalBody').innerHTML = `
-        <div class="detail-label">Оцените качество работы</div>
-        <div class="stars-row" id="starPickerRow">
-          ${[5, 4, 3, 2, 1].map(s => `
-            <div class="star-pick ${s === 5 ? 'selected' : ''}" onclick="pickStar(${s}, this)">★ ${s}</div>
-          `).join('')}
-        </div>
         <div class="form-group">
-          <label>Напишите ваш отзыв</label>
-          <textarea id="clientToMasterText" placeholder="Как прошел ремонт, соблюдены ли сроки и смета?"></textarea>
+          <label>1. Выберите мастера, который выполнил заказ</label>
+          <div class="option-list" id="completionMasterList" style="margin-bottom: 10px;">
+            ${responses.map(r => {
+              const mp = state.masters[r.masterId] || { name: r.masterName, rating: '5.0', exp: 5 };
+              const isSel = r.masterId === selectedCompletionMasterId;
+              return `
+                <div class="option-card ${isSel ? 'selected' : ''}" onclick="selectCompletionMaster('${r.masterId}', this)">
+                  <div class="master-mini-header">
+                    ${mp.avatar
+                      ? `<img src="${mp.avatar}" class="avatar-circle" />`
+                      : `<div class="avatar-circle">${mp.name[0]}</div>`
+                    }
+                    <div>
+                      <div class="option-title">${mp.name}</div>
+                      <div class="option-sub">★ ${mp.rating} · Стаж ${mp.exp} лет</div>
+                    </div>
+                  </div>
+                  <div class="radio-dot"></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
         </div>
-        <button class="btn btn-success" onclick="submitClientReview(${orderId}, ${respIdx})">Опубликовать отзыв</button>
+
+        <div class="form-group">
+          <label>2. Поставьте оценку мастеру</label>
+          <div class="stars-row" id="starPickerRow">
+            ${[5, 4, 3, 2, 1].map(s => `
+              <div class="star-pick ${s === 5 ? 'selected' : ''}" onclick="pickStar(${s}, this)">★ ${s}</div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>3. Отзыв о работе (необязательно)</label>
+          <textarea id="clientToMasterText" style="min-height: 74px;" placeholder="Можете оставить поле пустым или написать пару слов о качестве и сроках..."></textarea>
+        </div>
+
+        <label class="check-chip" id="confirmDoneChip" style="margin-bottom: 14px; width: 100%;" onclick="toggleConfirmDoneChip(this)">
+          <span class="check-box-icon" id="confirmDoneIcon"></span>
+          <span>Подтверждаю, что работы по заказу выполнены</span>
+        </label>
+
+        <button class="btn btn-success" onclick="submitCompleteOrder(${orderId})">Подтвердить и завершить заказ</button>
       `;
       document.getElementById('reviewModal').classList.add('open');
     }
 
+    function selectCompletionMaster(masterId, el) {
+      haptic('light');
+      selectedCompletionMasterId = masterId;
+      document.querySelectorAll('#completionMasterList .option-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function toggleConfirmDoneChip(el) {
+      haptic('light');
+      const isChecked = el.classList.toggle('checked');
+      const icon = document.getElementById('confirmDoneIcon');
+      if (icon) icon.textContent = isChecked ? '✓' : '';
+    }
+
     function pickStar(val, el) {
+      haptic('light');
       selectedStar = val;
       document.querySelectorAll('#starPickerRow .star-pick').forEach(b => b.classList.remove('selected'));
       el.classList.add('selected');
     }
 
-    async function submitClientReview(orderId, respIdx) {
-      const text = document.getElementById('clientToMasterText').value.trim();
-      if (text.length < 5) {
-        alert('Напишите хотя бы пару слов о работе мастера.');
+    async function submitCompleteOrder(orderId) {
+      const isConfirmed = document.getElementById('confirmDoneChip')?.classList.contains('checked');
+      if (!isConfirmed) {
+        alert('Поставьте галочку «Подтверждаю, что работы по заказу выполнены».');
         return;
       }
-      const order = state.orders.find(o => o.id === orderId);
-      const resp = order.responses[respIdx];
-      resp.clientReviewed = true;
-      order.status = 'completed';
 
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const resp = (order.responses || []).find(r => r.masterId === selectedCompletionMasterId);
+      if (!resp) {
+        alert('Выберите мастера, выполнившего заказ.');
+        return;
+      }
+
+      const text = (document.getElementById('clientToMasterText')?.value || '').trim();
       const mp = state.masters[resp.masterId];
+      const masterDisplayName = mp?.name || resp.masterName;
+
+      resp.clientReviewed = true;
+      resp.isChosenExecutor = true;
+      order.status = 'completed';
+      order.completedAtTs = Date.now();
+      order.completedMasterId = resp.masterId;
+      order.completedMasterName = masterDisplayName;
+      order.completedRating = selectedStar;
+      order.completedReviewText = text;
+
       if (mp) {
         if (!mp.reviews) mp.reviews = [];
-        mp.reviews.unshift({ author: currentUserName, rating: selectedStar, text });
+        mp.reviews.unshift({
+          author: currentUserName,
+          rating: selectedStar,
+          text: text || 'Заказ выполнен, оценка поставлена без комментария.'
+        });
+        const total = mp.reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
+        mp.rating = Number((total / mp.reviews.length).toFixed(1));
       }
 
       await pushToCloud();
