@@ -2130,7 +2130,7 @@
 
   <script>
     // ВСТАВЬ СЮДА URL ТВОЕЙ FIREBASE REALTIME DATABASE
-    const FIREBASE_DB_URL = '';
+    const FIREBASE_DB_URL = 'https://repair-ekb-default-rtdb.europe-west1.firebasedatabase.app';
 
     // ДИНАМИЧЕСКАЯ СТОИМОСТЬ ОТКРЫТИЯ КОНТАКТОВ (100–200 ₽ В ЗАВИСИМОСТИ ОТ ЗАКАЗА)
     function getOrderResponsePrice(order) {
@@ -2563,13 +2563,12 @@
       }
     }
 
-    // Точечное сохранение в облако без перезаписи чужих заказов
     async function pushToCloud() {
       localStorage.setItem('tma_remont_v11', JSON.stringify(state));
       updateMyOrdersBadge();
       if (!FIREBASE_DB_URL) return;
       try {
-        // Превращаем массив заказов в объект по ID, чтобы заказы разных людей не затирали друг друга
+        // Сохраняем заказы как словарь по ID, чтобы заказы разных людей не перезаписывали друг друга
         const ordersMap = {};
         (state.orders || []).forEach(o => {
           ordersMap[o.id] = o;
@@ -2587,6 +2586,19 @@
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(state.masters[currentUserId])
+          });
+        }
+
+        // Сохраняем историю оплат точечно по ID платежа
+        if (state.payments && state.payments.length > 0) {
+          const paymentsMap = {};
+          state.payments.forEach(p => {
+            if (p && p.id) paymentsMap[p.id] = p;
+          });
+          await fetch(`${FIREBASE_DB_URL}/remont_ekb_state/payments.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(paymentsMap)
           });
         }
       } catch (e) {
