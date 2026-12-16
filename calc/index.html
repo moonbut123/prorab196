@@ -1,19 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <!-- Yandex.Metrika counter -->
-<script type="text/javascript">
-    (function(m,e,t,r,i,k,a){
-        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-        m[i].l=1*new Date();
-        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115146522', 'ym');
-
-    ym(115146522, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
-</script>
-<noscript><div><img src="https://mc.yandex.ru/watch/115146522" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-<!-- /Yandex.Metrika counter -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Калькулятор ремонта — ПРОРАБ.ЕКБ</title>
@@ -507,11 +494,15 @@
       box-shadow: 0 4px 14px rgba(245, 166, 35, 0.35);
       transition: 0.15s;
     }
+    .btn-submit-max:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
     .btn-submit-max:active {
       transform: scale(0.97);
     }
 
-    /* Модальное окно успешной отправки / фоллбэка */
+    /* Модальное окно успешной отправки (без ручного копирования) */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -528,55 +519,61 @@
       background: #fff;
       color: var(--text);
       width: 100%;
-      max-width: 400px;
-      border-radius: 18px;
-      padding: 22px 20px;
+      max-width: 380px;
+      border-radius: 20px;
+      padding: 26px 22px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+      animation: popUp 0.22s ease;
+    }
+    @keyframes popUp {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .modal-icon {
-      width: 52px;
-      height: 52px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       background: #ecfdf5;
       color: #10b981;
-      font-size: 26px;
+      font-size: 30px;
       display: grid;
       place-items: center;
-      margin: 0 auto 12px;
+      margin: 0 auto 14px;
       font-weight: 800;
     }
     .modal-card h3 {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 800;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
+      color: var(--dark);
     }
     .modal-card p {
-      font-size: 13.5px;
+      font-size: 14px;
       color: var(--muted);
-      margin-bottom: 14px;
+      line-height: 1.45;
+      margin-bottom: 18px;
     }
-    .summary-preview {
-      width: 100%;
+    .modal-summary-pill {
       background: #f8fafc;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 12px;
-      font-family: inherit;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 700;
       color: var(--dark);
-      margin-bottom: 12px;
-      resize: none;
+      margin-bottom: 18px;
+      line-height: 1.5;
     }
     .btn-modal-action {
       width: 100%;
-      background: var(--dark);
-      color: #fff;
+      background: var(--accent);
+      color: var(--dark);
       border: none;
-      border-radius: 11px;
-      padding: 13px;
-      font-size: 14px;
-      font-weight: 700;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 14.5px;
+      font-weight: 800;
       font-family: inherit;
       cursor: pointer;
     }
@@ -606,7 +603,7 @@
       <button type="button" class="mode-btn" data-cat="bathroom">🚿 Санузел / Ванная</button>
     </div>
 
-    <!-- 1. ВИД РЕМОНТА (динамически меняется под Квартиру или Санузел) -->
+    <!-- 1. ВИД РЕМОНТА -->
     <section class="card">
       <div class="sec-head">
         <span class="sec-title" id="step1Title">1. Вид ремонта квартиры</span>
@@ -625,7 +622,7 @@
         <div class="presets" id="areaPresets"></div>
         <div class="area-input-box">
           <input type="number" id="areaInput" step="0.5" min="1.5" max="300" value="42" inputmode="decimal" />
-          <span id="areaUnitLabel">м²</span>
+          <span>м²</span>
         </div>
       </div>
       <input type="range" class="range-slider" id="areaRange" min="15" max="150" step="1" value="42" />
@@ -643,16 +640,13 @@
         <span class="sec-title">3. Параметры объекта</span>
       </div>
 
-      <!-- Подтип объекта (Новостройка/Вторичка для квартиры ИЛИ Совмещённый/Раздельный/Ванная для санузла) -->
       <div class="seg-grid" id="subTypeSwitch" style="margin-bottom: 10px;"></div>
 
-      <!-- Переключатель материалов (показывается для квартиры) -->
       <div class="seg-grid" id="matSwitch">
         <button type="button" class="seg-btn active" data-mat="no">Без материалов</button>
         <button type="button" class="seg-btn" data-mat="yes">С материалами</button>
       </div>
 
-      <!-- Доп. работы для санузла (показываются в режиме Санузел) -->
       <div class="bath-extras" id="bathExtrasBox" style="display: none;">
         <button type="button" class="extra-chip" data-extra="installation" data-price="6500">
           <span>Инсталляция</span>
@@ -722,21 +716,29 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО ПОСЛЕ ОТПРАВКИ -->
+  <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ -->
   <div class="modal-overlay" id="resultModal">
     <div class="modal-card">
       <div class="modal-icon">✓</div>
-      <h3 id="modalHeading">Расчёт сформирован!</h3>
-      <p id="modalSubtext">Заявка передана в чат с Александром. Если окно не закрылось автоматически, скопируйте текст ниже:</p>
-      <textarea class="summary-preview" id="summaryText" rows="8" readonly></textarea>
-      <button type="button" class="btn-modal-action" id="copyAndCloseBtn">Скопировать и закрыть</button>
+      <h3>Заявка отправлена!</h3>
+      <p>Расчёт передан прорабу Александру. Я свяжусь с вами в ближайшее время, чтобы обсудить детали и удобное время замера.</p>
+      <div class="modal-summary-pill" id="modalSummaryPill"></div>
+      <button type="button" class="btn-modal-action" id="closeAppBtn">Вернуться в чат</button>
     </div>
   </div>
 
   <script>
     (function() {
       // =========================================================================
-      // НАСТРОЙКИ ЦЕН И ТАРИФОВ (легко редактировать под актуальный прайс)
+      // 1. НАСТРОЙКИ УВЕДОМЛЕНИЙ (дублирование заявки вам в Telegram)
+      // Вставьте токен бота и ваш chat_id, чтобы заявки приходили 100% всегда,
+      // даже если клиент открыл страницу в обычном браузере вне MAX.
+      // =========================================================================
+      var TG_BOT_TOKEN = ''; // Например: '123456789:AAH...' (оставьте пустым, если не нужно)
+      var TG_CHAT_ID = '1044366963';   // Ваш Telegram ID (узнать можно у @userinfobot)
+
+      // =========================================================================
+      // 2. НАСТРОЙКИ ЦЕН И ТАРИФОВ
       // =========================================================================
       var CONFIG = {
         apartment: {
@@ -755,7 +757,6 @@
           tariffs: {
             rough: {
               name: 'Черновой',
-              calcMode: 'per_m2',
               rateNoMat: 2750,
               rateWithMat: 3350,
               badgeNoMat: 'от 2 750 ₽/м²',
@@ -766,7 +767,6 @@
             },
             cosmetic: {
               name: 'Косметический',
-              calcMode: 'per_m2',
               rateNoMat: 4500,
               rateWithMat: 4500,
               badgeNoMat: 'от 4 500 ₽/м²',
@@ -777,7 +777,6 @@
             },
             turnkey: {
               name: 'Под ключ',
-              calcMode: 'per_m2',
               rateNoMat: 8900,
               rateWithMat: 8900,
               badgeNoMat: 'от 8 900 ₽/м²',
@@ -788,7 +787,6 @@
             },
             designer: {
               name: 'Дизайнерский',
-              calcMode: 'per_m2',
               rateNoMat: 14300,
               rateWithMat: 14300,
               badgeNoMat: 'от 14 300 ₽/м²',
@@ -816,7 +814,6 @@
           tariffs: {
             bath_econ: {
               name: 'Бюджетный / Панели',
-              calcMode: 'bath_package',
               basePrice: 45000,
               baseArea: 3.5,
               extraPerM2: 7500,
@@ -827,7 +824,6 @@
             },
             bath_only: {
               name: 'Ванная под ключ',
-              calcMode: 'bath_package',
               basePrice: 89000,
               baseArea: 3.5,
               extraPerM2: 14500,
@@ -838,7 +834,6 @@
             },
             combined_key: {
               name: 'Санузел под ключ',
-              calcMode: 'bath_package',
               basePrice: 125000,
               baseArea: 4.5,
               extraPerM2: 18500,
@@ -849,7 +844,6 @@
             },
             bath_design: {
               name: 'Керамогранит / Дизайн',
-              calcMode: 'bath_package',
               basePrice: 165000,
               baseArea: 5.0,
               extraPerM2: 24000,
@@ -863,7 +857,7 @@
       };
 
       // =========================================================================
-      // ИНИЦИАЛИЗАЦИЯ MAX WEBAPP SDK
+      // 3. ИНИЦИАЛИЗАЦИЯ MAX WEBAPP SDK
       // =========================================================================
       var maxApp = window.WebApp || null;
       if (maxApp) {
@@ -881,29 +875,28 @@
         } catch (e) {}
       }
 
-      // Состояние калькулятора
       var state = {
-        category: 'apartment', // 'apartment' | 'bathroom'
+        category: 'apartment',
         tariff: 'turnkey',
         area: 42,
         subType: 'Новостройка',
         withMaterials: false,
-        bathExtras: {}, // { installation: 6500, ... }
+        bathExtras: {},
         district: 'Не указан'
       };
 
-      // Автоподстановка имени пользователя из MAX
       var nameInput = document.getElementById('clientName');
       var phoneInput = document.getElementById('clientPhone');
+      var maxUser = null;
+
       try {
         if (maxApp && maxApp.initDataUnsafe && maxApp.initDataUnsafe.user) {
-          var u = maxApp.initDataUnsafe.user;
-          var fullName = [u.first_name, u.last_name].filter(Boolean).join(' ');
+          maxUser = maxApp.initDataUnsafe.user;
+          var fullName = [maxUser.first_name, maxUser.last_name].filter(Boolean).join(' ');
           if (fullName && !nameInput.value) nameInput.value = fullName;
         }
       } catch (e) {}
 
-      // DOM элементы
       var catBtns = document.querySelectorAll('#categorySwitcher .mode-btn');
       var step1Title = document.getElementById('step1Title');
       var step2Title = document.getElementById('step2Title');
@@ -926,13 +919,11 @@
         return Math.round(num).toLocaleString('ru-RU') + ' ₽';
       }
 
-      // Перерисовка интерфейса при смене режима (Квартира / Санузел)
       function buildCategoryUI() {
         var cfg = CONFIG[state.category];
         step1Title.textContent = cfg.step1Title;
         step2Title.textContent = cfg.step2Title;
 
-        // 1. Карточки тарифов
         tariffGrid.innerHTML = '';
         Object.keys(cfg.tariffs).forEach(function(key) {
           var t = cfg.tariffs[key];
@@ -963,7 +954,6 @@
           tariffGrid.appendChild(btn);
         });
 
-        // 2. Пресеты и слайдер площади
         areaPresets.innerHTML = '';
         cfg.presets.forEach(function(p) {
           var pBtn = document.createElement('button');
@@ -988,7 +978,6 @@
         areaInput.value = state.area;
         rangeMarks.innerHTML = cfg.range.marks.map(function(m) { return '<span>' + m + '</span>'; }).join('');
 
-        // 3. Подтипы объекта
         subTypeSwitch.innerHTML = '';
         subTypeSwitch.className = 'seg-grid' + (cfg.subTypes.length === 3 ? ' seg-grid-3' : '');
         cfg.subTypes.forEach(function(st) {
@@ -1006,7 +995,6 @@
           subTypeSwitch.appendChild(sBtn);
         });
 
-        // Показываем либо переключатель материалов (квартира), либо доп. опции (санузел)
         if (state.category === 'apartment') {
           matSwitch.style.display = 'grid';
           bathExtrasBox.style.display = 'none';
@@ -1018,7 +1006,6 @@
         recalculate();
       }
 
-      // Расчёт стоимости и обновление сводки
       function recalculate() {
         var cfg = CONFIG[state.category];
         var t = cfg.tariffs[state.tariff];
@@ -1038,14 +1025,9 @@
             descText += ' + помощь с закупкой материалов со скидками.';
           }
         } else {
-          // Расчёт санузла: базовая стоимость пакета + доплата за площадь свыше базовой + доп. опции
           var extraArea = Math.max(0, area - t.baseArea);
           total = t.basePrice + (extraArea * t.extraPerM2);
-
-          // Надбавка за раздельный санузел (больше перегородок, дверей и точек)
-          if (state.subType === 'Раздельный') {
-            total += 12000;
-          }
+          if (state.subType === 'Раздельный') total += 12000;
 
           var extrasSum = 0;
           var selectedExtrasNames = [];
@@ -1059,7 +1041,7 @@
 
           rateText = 'Пакет: ' + t.name + ' (' + area + ' м²)';
           if (selectedExtrasNames.length > 0) {
-            descText += ' Дополнительно включено: ' + selectedExtrasNames.join(', ') + '.';
+            descText += ' Дополнительно: ' + selectedExtrasNames.join(', ') + '.';
           }
         }
 
@@ -1068,7 +1050,6 @@
         scopeDesc.textContent = descText;
         totalPriceOut.textContent = 'от ' + formatRub(total);
 
-        // Подсветка активного пресета
         areaPresets.querySelectorAll('.preset-btn').forEach(function(btn) {
           btn.classList.toggle('active', Number(btn.dataset.area) === Number(area));
         });
@@ -1076,7 +1057,6 @@
         return { total: Math.round(total), tariffName: t.name, area: area };
       }
 
-      // Переключение Квартира / Санузел
       catBtns.forEach(function(btn) {
         btn.addEventListener('click', function() {
           var newCat = btn.dataset.cat;
@@ -1094,7 +1074,6 @@
         });
       });
 
-      // Слайдер и ручной ввод площади
       areaRange.addEventListener('input', function() {
         state.area = parseFloat(this.value);
         areaInput.value = state.area;
@@ -1106,14 +1085,11 @@
         if (!isNaN(val) && val > 0) {
           state.area = val;
           var cfg = CONFIG[state.category];
-          if (val >= cfg.range.min && val <= cfg.range.max) {
-            areaRange.value = val;
-          }
+          if (val >= cfg.range.min && val <= cfg.range.max) areaRange.value = val;
           recalculate();
         }
       });
 
-      // Материалы (для квартиры)
       matSwitch.querySelectorAll('.seg-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
           haptic('light');
@@ -1124,7 +1100,6 @@
         });
       });
 
-      // Доп. опции (для санузла)
       bathExtrasBox.querySelectorAll('.extra-chip').forEach(function(chip) {
         chip.addEventListener('click', function() {
           haptic('light');
@@ -1143,12 +1118,10 @@
         });
       });
 
-      // Район
       districtSelect.addEventListener('change', function() {
         state.district = this.value;
       });
 
-      // Маска телефона +7
       phoneInput.addEventListener('input', function(e) {
         var d = e.target.value.replace(/\D/g, '');
         if (d.startsWith('8')) d = '7' + d.slice(1);
@@ -1168,8 +1141,9 @@
         if (e.target.value === '+7 (' || e.target.value === '+7') e.target.value = '';
       });
 
-      // Отправка данных в бот MAX
-      document.getElementById('submitCalcBtn').addEventListener('click', function() {
+      // Отправка заявки (MAX WebApp Bridge + фоновый дубль в Telegram)
+      var submitBtn = document.getElementById('submitCalcBtn');
+      submitBtn.addEventListener('click', async function() {
         var name = nameInput.value.trim();
         var phone = phoneInput.value.trim();
 
@@ -1190,9 +1164,11 @@
         }
 
         haptic('heavy');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Отправляем...';
+
         var res = recalculate();
         var isApt = state.category === 'apartment';
-
         var extrasList = Object.keys(state.bathExtras).map(function(k) {
           return state.bathExtras[k].label;
         });
@@ -1208,58 +1184,63 @@
           district: state.district,
           total: res.total,
           name: name,
-          phone: phone
+          phone: phone,
+          max_user_id: maxUser ? maxUser.id : null,
+          max_username: maxUser ? maxUser.username : null
         };
 
-        var lines = [
-          '🔨 Расчёт из Mini App ПРОРАБ.ЕКБ',
-          'Имя: ' + name,
-          'Телефон: ' + phone,
-          'Раздел: ' + payload.category + ' (' + state.subType + ', ' + res.area + ' м²)',
-          'Тариф: ' + res.tariffName + (isApt ? ' (' + payload.with_materials + ')' : ''),
-          extrasList.length ? ('Доп. работы: ' + extrasList.join(', ')) : '',
-          'Район: ' + state.district,
-          'Предварительно: от ' + formatRub(res.total)
-        ].filter(Boolean);
+        var tgLines = [
+          '🔨 <b>Новая заявка с калькулятора ПРОРАБ.ЕКБ</b>',
+          '',
+          '👤 <b>Имя:</b> ' + name,
+          '📞 <b>Телефон:</b> <code>' + phone + '</code>',
+          '🏠 <b>Объект:</b> ' + payload.category + ' (' + state.subType + ', ' + res.area + ' м²)',
+          '🛠 <b>Тариф:</b> ' + res.tariffName + (isApt ? ' (' + payload.with_materials + ')' : ''),
+          extrasList.length ? ('➕ <b>Доп. работы:</b> ' + extrasList.join(', ')) : '',
+          '📍 <b>Район:</b> ' + state.district,
+          '💰 <b>Предварительный расчёт:</b> от <b>' + formatRub(res.total) + '</b>',
+          maxUser && maxUser.username ? ('💬 <b>MAX:</b> @' + maxUser.username) : ''
+        ].filter(Boolean).join('\n');
 
-        var humanText = lines.join('\n');
+        // 1. Фоновая отправка в Telegram (если заполнены TG_BOT_TOKEN и TG_CHAT_ID)
+        if (TG_BOT_TOKEN && TG_CHAT_ID) {
+          try {
+            await fetch('https://api.telegram.org/bot' + TG_BOT_TOKEN + '/sendMessage', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                chat_id: TG_CHAT_ID,
+                text: tgLines,
+                parse_mode: 'HTML'
+              })
+            });
+          } catch (e) {}
+        }
 
-        var sentViaBridge = false;
+        // 2. Отправка данных напрямую в бота MAX (если открыто внутри MAX)
         if (maxApp && typeof maxApp.sendData === 'function') {
           try {
             maxApp.sendData(JSON.stringify(payload));
-            sentViaBridge = true;
-          } catch (err) {
-            sentViaBridge = false;
-          }
+          } catch (err) {}
         }
 
-        document.getElementById('summaryText').value = humanText;
-        if (sentViaBridge) {
-          document.getElementById('modalHeading').textContent = 'Заявка отправлена прорабу!';
-          document.getElementById('modalSubtext').textContent = 'Александр получил ваш расчёт в чате MAX и скоро свяжется с вами.';
-        } else {
-          document.getElementById('modalHeading').textContent = 'Расчёт готов!';
-          document.getElementById('modalSubtext').textContent = 'Скопируйте смету и отправьте её в чат с Александром:';
-        }
+        // Показываем красивый экран подтверждения клиенту
+        document.getElementById('modalSummaryPill').innerHTML =
+          payload.category + ' · ' + res.tariffName + ' (' + res.area + ' м²)<br>' +
+          'Ориентир: <b>от ' + formatRub(res.total) + '</b>';
+
         document.getElementById('resultModal').classList.add('show');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Отправить расчёт';
       });
 
-      document.getElementById('copyAndCloseBtn').addEventListener('click', function() {
-        var ta = document.getElementById('summaryText');
-        ta.select();
-        document.execCommand('copy');
-        this.textContent = '✅ Скопировано!';
-
-        setTimeout(function() {
-          document.getElementById('resultModal').classList.remove('show');
-          if (maxApp && typeof maxApp.close === 'function') {
-            try { maxApp.close(); } catch (e) {}
-          }
-        }, 700);
+      document.getElementById('closeAppBtn').addEventListener('click', function() {
+        document.getElementById('resultModal').classList.remove('show');
+        if (maxApp && typeof maxApp.close === 'function') {
+          try { maxApp.close(); } catch (e) {}
+        }
       });
 
-      // Первый запуск
       buildCategoryUI();
     })();
   </script>
