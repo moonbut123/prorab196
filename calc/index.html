@@ -45,7 +45,6 @@
       padding-bottom: calc(96px + var(--safe-bottom));
     }
 
-    /* Шапка мини-приложения */
     .app-header {
       background: var(--dark);
       color: #fff;
@@ -108,7 +107,6 @@
       white-space: nowrap;
     }
 
-    /* Контейнер секций */
     .app-wrap {
       max-width: 540px;
       margin: 0 auto;
@@ -118,7 +116,6 @@
       gap: 12px;
     }
 
-    /* Главный выбор: Квартира или Санузел */
     .mode-switcher {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -177,7 +174,6 @@
       color: var(--muted);
     }
 
-    /* Тарифы (сетка 2х2) */
     .tariffs-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -226,7 +222,6 @@
       line-height: 1.25;
     }
 
-    /* Площадь */
     .area-top {
       display: flex;
       align-items: center;
@@ -309,7 +304,6 @@
       margin-top: 6px;
     }
 
-    /* Сегментные переключатели и чекбоксы опций санузла */
     .seg-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -391,7 +385,6 @@
       background: #fff;
     }
 
-    /* Карточка состава работ */
     .scope-box {
       background: var(--dark);
       color: #fff;
@@ -420,7 +413,6 @@
       line-height: 1.45;
     }
 
-    /* Контактные поля */
     .input-group {
       display: flex;
       flex-direction: column;
@@ -448,7 +440,6 @@
       background: #fef2f2;
     }
 
-    /* Фиксированная нижняя панель с итогом */
     .bottom-dock {
       position: fixed;
       bottom: 0;
@@ -502,7 +493,6 @@
       transform: scale(0.97);
     }
 
-    /* Модальное окно успешной отправки */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -581,7 +571,6 @@
 </head>
 <body>
 
-  <!-- ШАПКА MINI APP -->
   <header class="app-header">
     <div class="app-header-top">
       <div class="brand">
@@ -597,13 +586,11 @@
 
   <main class="app-wrap">
 
-    <!-- 0. ГЛАВНЫЙ ВЫБОР: КВАРТИРА ИЛИ САНУЗЕЛ -->
     <div class="mode-switcher" id="categorySwitcher">
       <button type="button" class="mode-btn active" data-cat="apartment">🏠 Квартира</button>
       <button type="button" class="mode-btn" data-cat="bathroom">🚿 Санузел / Ванная</button>
     </div>
 
-    <!-- 1. ВИД РЕМОНТА -->
     <section class="card">
       <div class="sec-head">
         <span class="sec-title" id="step1Title">1. Вид ремонта квартиры</span>
@@ -612,7 +599,6 @@
       <div class="tariffs-grid" id="tariffGrid"></div>
     </section>
 
-    <!-- 2. ПЛОЩАДЬ ПО ПОЛУ -->
     <section class="card">
       <div class="sec-head">
         <span class="sec-title" id="step2Title">2. Площадь квартиры</span>
@@ -634,7 +620,6 @@
       </div>
     </section>
 
-    <!-- 3. ДЕТАЛИ ОБЪЕКТА -->
     <section class="card">
       <div class="sec-head">
         <span class="sec-title">3. Параметры объекта</span>
@@ -682,7 +667,6 @@
       </select>
     </section>
 
-    <!-- ЧТО ВХОДИТ В РАСЧЁТ -->
     <section class="scope-box">
       <div class="scope-top">
         <span id="rateSummaryLabel">Тариф: от 8 900 ₽/м²</span>
@@ -691,7 +675,6 @@
       <div class="scope-desc" id="scopeDesc"></div>
     </section>
 
-    <!-- 4. КОНТАКТЫ ДЛЯ СМЕТЫ -->
     <section class="card">
       <div class="sec-head">
         <span class="sec-title">4. Куда отправить смету</span>
@@ -705,7 +688,6 @@
 
   </main>
 
-  <!-- НИЖНЯЯ ПАНЕЛЬ С ИТОГОМ -->
   <div class="bottom-dock">
     <div class="dock-inner">
       <div class="dock-price-info">
@@ -716,7 +698,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ -->
   <div class="modal-overlay" id="resultModal">
     <div class="modal-card">
       <div class="modal-icon">✓</div>
@@ -729,14 +710,8 @@
 
   <script>
     (function() {
-      // =========================================================================
-      // 1. URL ТВОЕГО CLOUDFLARE WORKER
-      // =========================================================================
       var WORKER_LEAD_URL = 'https://little-water-58f1prorab196-max-bot.cypukan.workers.dev/lead';
 
-      // =========================================================================
-      // 2. НАСТРОЙКИ ЦЕН И ТАРИФОВ
-      // =========================================================================
       var CONFIG = {
         apartment: {
           step1Title: '1. Вид ремонта квартиры',
@@ -853,9 +828,6 @@
         }
       };
 
-      // =========================================================================
-      // 3. ИНИЦИАЛИЗАЦИЯ MAX WEBAPP SDK
-      // =========================================================================
       var maxApp = window.WebApp || null;
       if (maxApp) {
         try {
@@ -884,15 +856,21 @@
 
       var nameInput = document.getElementById('clientName');
       var phoneInput = document.getElementById('clientPhone');
-      var maxUser = null;
 
-      try {
-        if (maxApp && maxApp.initDataUnsafe && maxApp.initDataUnsafe.user) {
-          maxUser = maxApp.initDataUnsafe.user;
-          var fullName = [maxUser.first_name, maxUser.last_name].filter(Boolean).join(' ');
-          if (fullName && !nameInput.value) nameInput.value = fullName;
-        }
-      } catch (e) {}
+      function getMaxUser() {
+        try {
+          if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.user) {
+            return window.WebApp.initDataUnsafe.user;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      var initialUser = getMaxUser();
+      if (initialUser) {
+        var fullName = [initialUser.first_name, initialUser.last_name].filter(Boolean).join(' ');
+        if (fullName && !nameInput.value) nameInput.value = fullName;
+      }
 
       var catBtns = document.querySelectorAll('#categorySwitcher .mode-btn');
       var step1Title = document.getElementById('step1Title');
@@ -1138,7 +1116,7 @@
         if (e.target.value === '+7 (' || e.target.value === '+7') e.target.value = '';
       });
 
-      // Отправка заявки напрямую в Cloudflare Worker
+      // Отправка заявки в Cloudflare Worker + резервный sendData через MAX SDK
       var submitBtn = document.getElementById('submitCalcBtn');
       submitBtn.addEventListener('click', async function() {
         var name = nameInput.value.trim();
@@ -1170,6 +1148,8 @@
           return state.bathExtras[k].label;
         });
 
+        var currentUser = getMaxUser();
+
         var payload = {
           action: 'calc_lead',
           category: isApt ? 'Квартира' : 'Санузел',
@@ -1182,17 +1162,44 @@
           total: res.total,
           name: name,
           phone: phone,
-          max_user_id: maxUser ? maxUser.id : null,
-          max_username: maxUser ? maxUser.username : null
+          max_user_id: currentUser ? currentUser.id : null,
+          max_username: currentUser ? currentUser.username : null
         };
 
+        var sentViaFetch = false;
+        var fetchError = '';
+
         try {
-          await fetch(WORKER_LEAD_URL, {
+          var response = await fetch(WORKER_LEAD_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
-        } catch (e) {}
+          if (response.ok) {
+            sentViaFetch = true;
+          } else {
+            fetchError = 'HTTP ' + response.status;
+          }
+        } catch (e) {
+          fetchError = e.message || 'Network error';
+        }
+
+        // Если прямой fetch заблокирован WebView мессенджера — отправляем через MAX WebApp SDK
+        if (!sentViaFetch) {
+          if (window.WebApp && typeof window.WebApp.sendData === 'function') {
+            try {
+              window.WebApp.sendData(JSON.stringify(payload));
+              sentViaFetch = true;
+            } catch (e) {}
+          }
+        }
+
+        if (!sentViaFetch) {
+          alert('Ошибка отправки (' + fetchError + '). Попробуйте ещё раз или напишите номер в чат бота.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Отправить расчёт';
+          return;
+        }
 
         document.getElementById('modalSummaryPill').innerHTML =
           payload.category + ' · ' + res.tariffName + ' (' + res.area + ' м²)<br>' +
@@ -1205,8 +1212,8 @@
 
       document.getElementById('closeAppBtn').addEventListener('click', function() {
         document.getElementById('resultModal').classList.remove('show');
-        if (maxApp && typeof maxApp.close === 'function') {
-          try { maxApp.close(); } catch (e) {}
+        if (window.WebApp && typeof window.WebApp.close === 'function') {
+          try { window.WebApp.close(); } catch (e) {}
         }
       });
 
