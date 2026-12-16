@@ -118,6 +118,38 @@
       gap: 12px;
     }
 
+    /* Главный выбор: Квартира или Санузел */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--dark);
+      padding: 6px;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(28, 35, 49, 0.12);
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #b9c0cf;
+      padding: 12px 10px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: 0.18s ease;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--dark);
+      box-shadow: 0 4px 12px rgba(245, 166, 35, 0.35);
+    }
+
     .card {
       background: var(--white);
       border-radius: var(--radius);
@@ -145,7 +177,7 @@
       color: var(--muted);
     }
 
-    /* 1. Тарифы (сетка 2х2) */
+    /* Тарифы (сетка 2х2) */
     .tariffs-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -163,7 +195,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 82px;
+      min-height: 86px;
     }
     .tariff-btn.active {
       background: #fff8eb;
@@ -171,13 +203,14 @@
       box-shadow: 0 4px 14px rgba(245, 166, 35, 0.18);
     }
     .tariff-name {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--dark);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
+      line-height: 1.2;
     }
     .tariff-price {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--accent-dark);
       background: #fff;
@@ -193,7 +226,7 @@
       line-height: 1.25;
     }
 
-    /* 2. Площадь */
+    /* Площадь */
     .area-top {
       display: flex;
       align-items: center;
@@ -276,7 +309,7 @@
       margin-top: 6px;
     }
 
-    /* 3. Сегментные переключатели и селекты */
+    /* Сегментные переключатели и чекбоксы опций санузла */
     .seg-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -304,6 +337,40 @@
       background: #fff;
       color: var(--dark);
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .bath-extras {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .extra-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--dark);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .extra-chip.active {
+      background: #fff8eb;
+      border-color: var(--accent);
+    }
+    .extra-chip span.plus {
+      font-size: 10.5px;
+      color: var(--accent-dark);
+      font-weight: 800;
+      white-space: nowrap;
     }
 
     .select-box {
@@ -520,67 +587,36 @@
 
   <main class="app-wrap">
 
-    <!-- 1. ТИП РЕМОНТА -->
+    <!-- 0. ГЛАВНЫЙ ВЫБОР: КВАРТИРА ИЛИ САНУЗЕЛ -->
+    <div class="mode-switcher" id="categorySwitcher">
+      <button type="button" class="mode-btn active" data-cat="apartment">🏠 Квартира</button>
+      <button type="button" class="mode-btn" data-cat="bathroom">🚿 Санузел / Ванная</button>
+    </div>
+
+    <!-- 1. ВИД РЕМОНТА (динамически меняется под Квартиру или Санузел) -->
     <section class="card">
       <div class="sec-head">
-        <span class="sec-title">1. Вид ремонта</span>
-        <span class="sec-hint">Прайс Екатеринбург</span>
+        <span class="sec-title" id="step1Title">1. Вид ремонта квартиры</span>
+        <span class="sec-hint">Прайс Екб</span>
       </div>
-      <div class="tariffs-grid" id="tariffGrid">
-        <button type="button" class="tariff-btn" data-type="rough">
-          <div>
-            <div class="tariff-name">Черновой</div>
-            <div class="tariff-price" id="roughPriceBadge">от 2 750 ₽/м²</div>
-          </div>
-          <div class="tariff-sub">Стяжка, штукатурка, электрика, сантехника</div>
-        </button>
-
-        <button type="button" class="tariff-btn" data-type="cosmetic">
-          <div>
-            <div class="tariff-name">Косметический</div>
-            <div class="tariff-price">от 4 500 ₽/м²</div>
-          </div>
-          <div class="tariff-sub">Обои, покраска, полы, потолки, электрика</div>
-        </button>
-
-        <button type="button" class="tariff-btn active" data-type="turnkey">
-          <div>
-            <div class="tariff-name">Под ключ</div>
-            <div class="tariff-price">от 8 900 ₽/м²</div>
-          </div>
-          <div class="tariff-sub">Полный цикл работ во всех помещениях</div>
-        </button>
-
-        <button type="button" class="tariff-btn" data-type="designer">
-          <div>
-            <div class="tariff-name">Дизайнерский</div>
-            <div class="tariff-price">от 14 300 ₽/м²</div>
-          </div>
-          <div class="tariff-sub">По проекту, керамогранит, сложный свет</div>
-        </button>
-      </div>
+      <div class="tariffs-grid" id="tariffGrid"></div>
     </section>
 
-    <!-- 2. ПЛОЩАДЬ -->
+    <!-- 2. ПЛОЩАДЬ ПО ПОЛУ -->
     <section class="card">
       <div class="sec-head">
-        <span class="sec-title">2. Площадь помещения</span>
+        <span class="sec-title" id="step2Title">2. Площадь квартиры</span>
         <span class="sec-hint">по полу</span>
       </div>
       <div class="area-top">
-        <div class="presets" id="areaPresets">
-          <button type="button" class="preset-btn" data-area="28">28 м²</button>
-          <button type="button" class="preset-btn active" data-area="42">42 м²</button>
-          <button type="button" class="preset-btn" data-area="62">62 м²</button>
-          <button type="button" class="preset-btn" data-area="85">85 м²</button>
-        </div>
+        <div class="presets" id="areaPresets"></div>
         <div class="area-input-box">
-          <input type="number" id="areaInput" min="5" max="300" value="42" inputmode="numeric" />
-          <span>м²</span>
+          <input type="number" id="areaInput" step="0.5" min="1.5" max="300" value="42" inputmode="decimal" />
+          <span id="areaUnitLabel">м²</span>
         </div>
       </div>
-      <input type="range" class="range-slider" id="areaRange" min="15" max="150" value="42" />
-      <div class="range-marks">
+      <input type="range" class="range-slider" id="areaRange" min="15" max="150" step="1" value="42" />
+      <div class="range-marks" id="rangeMarks">
         <span>15 м²</span>
         <span>50 м²</span>
         <span>100 м²</span>
@@ -588,21 +624,39 @@
       </div>
     </section>
 
-    <!-- 3. ОБЪЕКТ, МАТЕРИАЛЫ И РАЙОН -->
+    <!-- 3. ДЕТАЛИ ОБЪЕКТА -->
     <section class="card">
       <div class="sec-head">
-        <span class="sec-title">3. Детали объекта</span>
+        <span class="sec-title">3. Параметры объекта</span>
       </div>
 
-      <div class="seg-grid seg-grid-3" id="objectSwitch" style="margin-bottom: 10px;">
-        <button type="button" class="seg-btn active" data-obj="Новостройка">Новостройка</button>
-        <button type="button" class="seg-btn" data-obj="Вторичка">Вторичка</button>
-        <button type="button" class="seg-btn" data-obj="Санузел">Санузел</button>
-      </div>
+      <!-- Подтип объекта (Новостройка/Вторичка для квартиры ИЛИ Совмещённый/Раздельный/Ванная для санузла) -->
+      <div class="seg-grid" id="subTypeSwitch" style="margin-bottom: 10px;"></div>
 
+      <!-- Переключатель материалов (показывается для квартиры) -->
       <div class="seg-grid" id="matSwitch">
         <button type="button" class="seg-btn active" data-mat="no">Без материалов</button>
         <button type="button" class="seg-btn" data-mat="yes">С материалами</button>
+      </div>
+
+      <!-- Доп. работы для санузла (показываются в режиме Санузел) -->
+      <div class="bath-extras" id="bathExtrasBox" style="display: none;">
+        <button type="button" class="extra-chip" data-extra="installation" data-price="6500">
+          <span>Инсталляция</span>
+          <span class="plus">+6 500 ₽</span>
+        </button>
+        <button type="button" class="extra-chip" data-extra="shower" data-price="18000">
+          <span>Душ в стройисп.</span>
+          <span class="plus">+18 000 ₽</span>
+        </button>
+        <button type="button" class="extra-chip" data-extra="miter45" data-price="9000">
+          <span>Запил углов 45°</span>
+          <span class="plus">+9 000 ₽</span>
+        </button>
+        <button type="button" class="extra-chip" data-extra="warmfloor" data-price="4500">
+          <span>Тёплый пол</span>
+          <span class="plus">+4 500 ₽</span>
+        </button>
       </div>
 
       <select class="select-box" id="districtSelect">
@@ -627,9 +681,7 @@
         <span id="rateSummaryLabel">Тариф: от 8 900 ₽/м²</span>
         <b id="daysSummaryLabel">Срок: от 25 дней</b>
       </div>
-      <div class="scope-desc" id="scopeDesc">
-        Полный цикл черновых и чистовых работ, разводка электрики и сантехники, плитка в санузле, чистовая отделка стен, полов и потолков.
-      </div>
+      <div class="scope-desc" id="scopeDesc"></div>
     </section>
 
     <!-- 4. КОНТАКТЫ ДЛЯ СМЕТЫ -->
@@ -663,14 +715,143 @@
       <div class="modal-icon">✓</div>
       <h3 id="modalHeading">Расчёт сформирован!</h3>
       <p id="modalSubtext">Заявка передана в чат с Александром. Если окно не закрылось автоматически, скопируйте текст ниже:</p>
-      <textarea class="summary-preview" id="summaryText" rows="7" readonly></textarea>
+      <textarea class="summary-preview" id="summaryText" rows="8" readonly></textarea>
       <button type="button" class="btn-modal-action" id="copyAndCloseBtn">Скопировать и закрыть</button>
     </div>
   </div>
 
   <script>
     (function() {
-      // Инициализация MAX WebApp SDK
+      // =========================================================================
+      // НАСТРОЙКИ ЦЕН И ТАРИФОВ (легко редактировать под актуальный прайс)
+      // =========================================================================
+      var CONFIG = {
+        apartment: {
+          step1Title: '1. Вид ремонта квартиры',
+          step2Title: '2. Площадь квартиры',
+          defaultTariff: 'turnkey',
+          defaultArea: 42,
+          range: { min: 15, max: 150, step: 1, marks: ['15 м²', '50 м²', '100 м²', '150 м²'] },
+          presets: [
+            { label: '28 м²', area: 28 },
+            { label: '42 м²', area: 42 },
+            { label: '62 м²', area: 62 },
+            { label: '85 м²', area: 85 }
+          ],
+          subTypes: ['Новостройка', 'Вторичка'],
+          tariffs: {
+            rough: {
+              name: 'Черновой',
+              calcMode: 'per_m2',
+              rateNoMat: 2750,
+              rateWithMat: 3350,
+              badgeNoMat: 'от 2 750 ₽/м²',
+              badgeWithMat: 'от 3 350 ₽/м²',
+              sub: 'Стяжка, штукатурка, электрика, сантехника',
+              days: 'от 3–14 дней',
+              desc: 'Грунтовка, стяжка / наливной пол, штукатурка и шпатлёвка стен, перегородки, разводка электрики и сантехники, уборка.'
+            },
+            cosmetic: {
+              name: 'Косметический',
+              calcMode: 'per_m2',
+              rateNoMat: 4500,
+              rateWithMat: 4500,
+              badgeNoMat: 'от 4 500 ₽/м²',
+              badgeWithMat: 'от 4 500 ₽/м²',
+              sub: 'Обои, покраска, полы, потолки, электрика',
+              days: 'от 14 дней',
+              desc: 'Демонтаж старых покрытий, шпатлёвка, поклейка обоев или покраска, укладка напольного покрытия, потолки, замена розеток.'
+            },
+            turnkey: {
+              name: 'Под ключ',
+              calcMode: 'per_m2',
+              rateNoMat: 8900,
+              rateWithMat: 8900,
+              badgeNoMat: 'от 8 900 ₽/м²',
+              badgeWithMat: 'от 8 900 ₽/м²',
+              sub: 'Полный цикл работ во всех помещениях',
+              days: 'от 25 дней',
+              desc: 'Полный цикл черновых и чистовых работ, электрика под ключ, плитка в санузле, чистовая отделка стен, полов и потолков.'
+            },
+            designer: {
+              name: 'Дизайнерский',
+              calcMode: 'per_m2',
+              rateNoMat: 14300,
+              rateWithMat: 14300,
+              badgeNoMat: 'от 14 300 ₽/м²',
+              badgeWithMat: 'от 14 300 ₽/м²',
+              sub: 'По проекту, керамогранит, сложный свет',
+              days: 'от 30 дней',
+              desc: 'Реализация строго по дизайн-проекту, крупноформатный керамогранит, скрытые двери, теневые профили, сложный свет и технадзор.'
+            }
+          }
+        },
+
+        bathroom: {
+          step1Title: '1. Вариант ремонта санузла',
+          step2Title: '2. Площадь санузла (по полу)',
+          defaultTariff: 'combined_key',
+          defaultArea: 4.5,
+          range: { min: 2, max: 14, step: 0.5, marks: ['2 м²', '5 м²', '9 м²', '14 м²'] },
+          presets: [
+            { label: '3 м²', area: 3 },
+            { label: '4.5 м²', area: 4.5 },
+            { label: '6 м²', area: 6 },
+            { label: '8 м²', area: 8 }
+          ],
+          subTypes: ['Совмещённый', 'Раздельный', 'Только ванная'],
+          tariffs: {
+            bath_econ: {
+              name: 'Бюджетный / Панели',
+              calcMode: 'bath_package',
+              basePrice: 45000,
+              baseArea: 3.5,
+              extraPerM2: 7500,
+              badgeNoMat: 'от 45 000 ₽',
+              sub: 'Обшивка ПВХ-панелями, замена сантехники',
+              days: '3–5 дней',
+              desc: 'Демонтаж старой отделки, частичная замена труб, монтаж влагостойких ПВХ-панелей на стены и потолок, укладка плитки на пол, установка ванны и смесителей.'
+            },
+            bath_only: {
+              name: 'Ванная под ключ',
+              calcMode: 'bath_package',
+              basePrice: 89000,
+              baseArea: 3.5,
+              extraPerM2: 14500,
+              badgeNoMat: 'от 89 000 ₽',
+              sub: 'Плитка, разводка труб, ванна, потолок',
+              days: '10–14 дней',
+              desc: 'Полный демонтаж, разводка полипропиленовых труб и канализации, выравнивание стен, гидроизоляция, укладка кафеля/керамогранита, натяжной потолок и установка сантехники.'
+            },
+            combined_key: {
+              name: 'Санузел под ключ',
+              calcMode: 'bath_package',
+              basePrice: 125000,
+              baseArea: 4.5,
+              extraPerM2: 18500,
+              badgeNoMat: 'от 125 000 ₽',
+              sub: 'Ванная + туалет, коллектор, короб, люк',
+              days: '14–18 дней',
+              desc: 'Демонтаж до бетона, коллекторный узел с фильтрами, замена стояков, штукатурка по маякам, гидроизоляция, укладка плитки, короб со скрытым люком, монтаж всей сантехники и электрики.'
+            },
+            bath_design: {
+              name: 'Керамогранит / Дизайн',
+              calcMode: 'bath_package',
+              basePrice: 165000,
+              baseArea: 5.0,
+              extraPerM2: 24000,
+              badgeNoMat: 'от 165 000 ₽',
+              sub: 'Крупный формат, эпоксидная затирка, свет',
+              days: '18–25 дней',
+              desc: 'Работа с крупноформатным керамогранитом, эпоксидная затирка, встроенные смесители, ниши с LED-подсветкой, теневой потолок, премиальная сантехника и инженерная обвязка.'
+            }
+          }
+        }
+      };
+
+      // =========================================================================
+      // ИНИЦИАЛИЗАЦИЯ MAX WEBAPP SDK
+      // =========================================================================
       var maxApp = window.WebApp || null;
       if (maxApp) {
         try {
@@ -687,68 +868,40 @@
         } catch (e) {}
       }
 
-      // Актуальные тарифы prorab196.ru
-      var TARIFFS = {
-        rough: {
-          name: 'Черновой',
-          rateNoMat: 2750,
-          rateWithMat: 3350,
-          days: 'от 3–14 дней',
-          desc: 'Грунтовка, стяжка / наливной пол, штукатурка и шпатлёвка стен, перегородки, разводка электрики и сантехники, уборка.'
-        },
-        cosmetic: {
-          name: 'Косметический',
-          rateNoMat: 4500,
-          rateWithMat: 4500,
-          days: 'от 14 дней',
-          desc: 'Демонтаж старых покрытий, шпатлёвка, поклейка обоев или покраска, укладка напольного покрытия, потолки, замена розеток.'
-        },
-        turnkey: {
-          name: 'Под ключ',
-          rateNoMat: 8900,
-          rateWithMat: 8900,
-          days: 'от 25 дней',
-          desc: 'Полный цикл черновых и чистовых работ, электрика под ключ, плитка в санузле, чистовая отделка стен, полов и потолков.'
-        },
-        designer: {
-          name: 'Дизайнерский',
-          rateNoMat: 14300,
-          rateWithMat: 14300,
-          days: 'от 30 дней',
-          desc: 'Реализация строго по дизайн-проекту, крупноформатный керамогранит, скрытые двери, теневые профили, сложный свет и технадзор.'
-        }
-      };
-
+      // Состояние калькулятора
       var state = {
-        type: 'turnkey',
+        category: 'apartment', // 'apartment' | 'bathroom'
+        tariff: 'turnkey',
         area: 42,
-        objectType: 'Новостройка',
+        subType: 'Новостройка',
         withMaterials: false,
+        bathExtras: {}, // { installation: 6500, ... }
         district: 'Не указан'
       };
 
-      // Автозаполнение имени пользователя из MAX
+      // Автоподстановка имени пользователя из MAX
       var nameInput = document.getElementById('clientName');
       var phoneInput = document.getElementById('clientPhone');
-
       try {
         if (maxApp && maxApp.initDataUnsafe && maxApp.initDataUnsafe.user) {
           var u = maxApp.initDataUnsafe.user;
           var fullName = [u.first_name, u.last_name].filter(Boolean).join(' ');
-          if (fullName && !nameInput.value) {
-            nameInput.value = fullName;
-          }
+          if (fullName && !nameInput.value) nameInput.value = fullName;
         }
       } catch (e) {}
 
-      // Элементы интерфейса
-      var tariffBtns = document.querySelectorAll('.tariff-btn');
-      var roughBadge = document.getElementById('roughPriceBadge');
+      // DOM элементы
+      var catBtns = document.querySelectorAll('#categorySwitcher .mode-btn');
+      var step1Title = document.getElementById('step1Title');
+      var step2Title = document.getElementById('step2Title');
+      var tariffGrid = document.getElementById('tariffGrid');
+      var areaPresets = document.getElementById('areaPresets');
       var areaInput = document.getElementById('areaInput');
       var areaRange = document.getElementById('areaRange');
-      var presetBtns = document.querySelectorAll('.preset-btn');
-      var objBtns = document.querySelectorAll('#objectSwitch .seg-btn');
-      var matBtns = document.querySelectorAll('#matSwitch .seg-btn');
+      var rangeMarks = document.getElementById('rangeMarks');
+      var subTypeSwitch = document.getElementById('subTypeSwitch');
+      var matSwitch = document.getElementById('matSwitch');
+      var bathExtrasBox = document.getElementById('bathExtrasBox');
       var districtSelect = document.getElementById('districtSelect');
 
       var rateSummaryLabel = document.getElementById('rateSummaryLabel');
@@ -757,98 +910,223 @@
       var totalPriceOut = document.getElementById('totalPriceOut');
 
       function formatRub(num) {
-        return num.toLocaleString('ru-RU') + ' ₽';
+        return Math.round(num).toLocaleString('ru-RU') + ' ₽';
       }
 
-      function renderCalc() {
-        var t = TARIFFS[state.type] || TARIFFS.turnkey;
-        var area = Math.max(5, Math.min(300, parseInt(state.area, 10) || 10));
-        var rate = state.withMaterials ? t.rateWithMat : t.rateNoMat;
-        var total = area * rate;
+      // Перерисовка интерфейса при смене режима (Квартира / Санузел)
+      function buildCategoryUI() {
+        var cfg = CONFIG[state.category];
+        step1Title.textContent = cfg.step1Title;
+        step2Title.textContent = cfg.step2Title;
 
-        roughBadge.textContent = state.withMaterials ? 'от 3 350 ₽/м²' : 'от 2 750 ₽/м²';
+        // 1. Карточки тарифов
+        tariffGrid.innerHTML = '';
+        Object.keys(cfg.tariffs).forEach(function(key) {
+          var t = cfg.tariffs[key];
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tariff-btn' + (state.tariff === key ? ' active' : '');
+          btn.dataset.type = key;
 
-        var matSuffix = '';
-        if (state.type === 'rough') {
-          matSuffix = state.withMaterials ? ' (с материалами)' : ' (без материалов)';
-        } else if (state.withMaterials) {
-          matSuffix = ' + помощь с закупкой со скидкой';
+          var badgeText = (state.category === 'apartment' && state.withMaterials && t.badgeWithMat)
+            ? t.badgeWithMat
+            : t.badgeNoMat;
+
+          btn.innerHTML =
+            '<div>' +
+              '<div class="tariff-name">' + t.name + '</div>' +
+              '<div class="tariff-price">' + badgeText + '</div>' +
+            '</div>' +
+            '<div class="tariff-sub">' + t.sub + '</div>';
+
+          btn.addEventListener('click', function() {
+            haptic('light');
+            state.tariff = key;
+            tariffGrid.querySelectorAll('.tariff-btn').forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            recalculate();
+          });
+
+          tariffGrid.appendChild(btn);
+        });
+
+        // 2. Пресеты и слайдер площади
+        areaPresets.innerHTML = '';
+        cfg.presets.forEach(function(p) {
+          var pBtn = document.createElement('button');
+          pBtn.type = 'button';
+          pBtn.className = 'preset-btn' + (Number(state.area) === Number(p.area) ? ' active' : '');
+          pBtn.dataset.area = p.area;
+          pBtn.textContent = p.label;
+          pBtn.addEventListener('click', function() {
+            haptic('light');
+            state.area = p.area;
+            areaInput.value = p.area;
+            areaRange.value = Math.min(cfg.range.max, Math.max(cfg.range.min, p.area));
+            recalculate();
+          });
+          areaPresets.appendChild(pBtn);
+        });
+
+        areaRange.min = cfg.range.min;
+        areaRange.max = cfg.range.max;
+        areaRange.step = cfg.range.step;
+        areaRange.value = Math.min(cfg.range.max, Math.max(cfg.range.min, state.area));
+        areaInput.value = state.area;
+        rangeMarks.innerHTML = cfg.range.marks.map(function(m) { return '<span>' + m + '</span>'; }).join('');
+
+        // 3. Подтипы объекта
+        subTypeSwitch.innerHTML = '';
+        subTypeSwitch.className = 'seg-grid' + (cfg.subTypes.length === 3 ? ' seg-grid-3' : '');
+        cfg.subTypes.forEach(function(st) {
+          var sBtn = document.createElement('button');
+          sBtn.type = 'button';
+          sBtn.className = 'seg-btn' + (state.subType === st ? ' active' : '');
+          sBtn.textContent = st;
+          sBtn.addEventListener('click', function() {
+            haptic('light');
+            state.subType = st;
+            subTypeSwitch.querySelectorAll('.seg-btn').forEach(function(b) { b.classList.remove('active'); });
+            sBtn.classList.add('active');
+            recalculate();
+          });
+          subTypeSwitch.appendChild(sBtn);
+        });
+
+        // Показываем либо переключатель материалов (квартира), либо доп. опции (санузел)
+        if (state.category === 'apartment') {
+          matSwitch.style.display = 'grid';
+          bathExtrasBox.style.display = 'none';
+        } else {
+          matSwitch.style.display = 'none';
+          bathExtrasBox.style.display = 'grid';
         }
 
-        rateSummaryLabel.textContent = 'Тариф: от ' + formatRub(rate) + '/м²';
-        daysSummaryLabel.textContent = 'Срок: ' + t.days;
-        scopeDesc.textContent = t.desc + matSuffix;
-        totalPriceOut.textContent = 'от ' + formatRub(total);
-
-        presetBtns.forEach(function(btn) {
-          btn.classList.toggle('active', parseInt(btn.dataset.area, 10) === area);
-        });
+        recalculate();
       }
 
-      // Выбор тарифа
-      tariffBtns.forEach(function(btn) {
+      // Расчёт стоимости и обновление сводки
+      function recalculate() {
+        var cfg = CONFIG[state.category];
+        var t = cfg.tariffs[state.tariff];
+        var area = Math.max(1.5, Math.min(300, parseFloat(state.area) || cfg.defaultArea));
+        var total = 0;
+        var rateText = '';
+        var descText = t.desc;
+
+        if (state.category === 'apartment') {
+          var rate = state.withMaterials ? t.rateWithMat : t.rateNoMat;
+          total = area * rate;
+          rateText = 'Тариф: от ' + formatRub(rate) + '/м²';
+
+          if (state.tariff === 'rough') {
+            descText += state.withMaterials ? ' (с черновыми материалами)' : ' (работа без материалов)';
+          } else if (state.withMaterials) {
+            descText += ' + помощь с закупкой материалов со скидками.';
+          }
+        } else {
+          // Расчёт санузла: базовая стоимость пакета + доплата за площадь свыше базовой + доп. опции
+          var extraArea = Math.max(0, area - t.baseArea);
+          total = t.basePrice + (extraArea * t.extraPerM2);
+
+          // Надбавка за раздельный санузел (больше перегородок, дверей и точек)
+          if (state.subType === 'Раздельный') {
+            total += 12000;
+          }
+
+          var extrasSum = 0;
+          var selectedExtrasNames = [];
+          Object.keys(state.bathExtras).forEach(function(k) {
+            if (state.bathExtras[k]) {
+              extrasSum += state.bathExtras[k].price;
+              selectedExtrasNames.push(state.bathExtras[k].label);
+            }
+          });
+          total += extrasSum;
+
+          rateText = 'Пакет: ' + t.name + ' (' + area + ' м²)';
+          if (selectedExtrasNames.length > 0) {
+            descText += ' Дополнительно включено: ' + selectedExtrasNames.join(', ') + '.';
+          }
+        }
+
+        rateSummaryLabel.textContent = rateText;
+        daysSummaryLabel.textContent = 'Срок: ' + t.days;
+        scopeDesc.textContent = descText;
+        totalPriceOut.textContent = 'от ' + formatRub(total);
+
+        // Подсветка активного пресета
+        areaPresets.querySelectorAll('.preset-btn').forEach(function(btn) {
+          btn.classList.toggle('active', Number(btn.dataset.area) === Number(area));
+        });
+
+        return { total: Math.round(total), tariffName: t.name, area: area };
+      }
+
+      // Переключение Квартира / Санузел
+      catBtns.forEach(function(btn) {
         btn.addEventListener('click', function() {
-          haptic('light');
-          tariffBtns.forEach(function(b) { b.classList.remove('active'); });
+          var newCat = btn.dataset.cat;
+          if (newCat === state.category) return;
+          haptic('medium');
+          catBtns.forEach(function(b) { b.classList.remove('active'); });
           btn.classList.add('active');
-          state.type = btn.dataset.type;
-          renderCalc();
+
+          state.category = newCat;
+          var cfg = CONFIG[newCat];
+          state.tariff = cfg.defaultTariff;
+          state.area = cfg.defaultArea;
+          state.subType = cfg.subTypes[0];
+          buildCategoryUI();
         });
       });
 
-      // Площадь (ползунок + ручной ввод + пресеты)
+      // Слайдер и ручной ввод площади
       areaRange.addEventListener('input', function() {
-        state.area = parseInt(this.value, 10);
+        state.area = parseFloat(this.value);
         areaInput.value = state.area;
-        renderCalc();
+        recalculate();
       });
 
       areaInput.addEventListener('input', function() {
-        var val = parseInt(this.value, 10);
-        if (!isNaN(val)) {
+        var val = parseFloat(this.value);
+        if (!isNaN(val) && val > 0) {
           state.area = val;
-          if (val >= 15 && val <= 150) areaRange.value = val;
-          renderCalc();
+          var cfg = CONFIG[state.category];
+          if (val >= cfg.range.min && val <= cfg.range.max) {
+            areaRange.value = val;
+          }
+          recalculate();
         }
       });
 
-      presetBtns.forEach(function(btn) {
+      // Материалы (для квартиры)
+      matSwitch.querySelectorAll('.seg-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
           haptic('light');
-          var a = parseInt(btn.dataset.area, 10);
-          state.area = a;
-          areaInput.value = a;
-          areaRange.value = Math.min(150, Math.max(15, a));
-          renderCalc();
-        });
-      });
-
-      // Тип объекта
-      objBtns.forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          haptic('light');
-          objBtns.forEach(function(b) { b.classList.remove('active'); });
-          btn.classList.add('active');
-          state.objectType = btn.dataset.obj;
-
-          // Если выбрали санузел, логично предложить площадь 5 м², если стояло 42
-          if (state.objectType === 'Санузел' && state.area === 42) {
-            state.area = 5;
-            areaInput.value = 5;
-            areaRange.value = 15;
-          }
-          renderCalc();
-        });
-      });
-
-      // Материалы
-      matBtns.forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          haptic('light');
-          matBtns.forEach(function(b) { b.classList.remove('active'); });
+          matSwitch.querySelectorAll('.seg-btn').forEach(function(b) { b.classList.remove('active'); });
           btn.classList.add('active');
           state.withMaterials = btn.dataset.mat === 'yes';
-          renderCalc();
+          buildCategoryUI();
+        });
+      });
+
+      // Доп. опции (для санузла)
+      bathExtrasBox.querySelectorAll('.extra-chip').forEach(function(chip) {
+        chip.addEventListener('click', function() {
+          haptic('light');
+          var key = chip.dataset.extra;
+          var price = parseInt(chip.dataset.price, 10);
+          var label = chip.querySelector('span').textContent;
+
+          if (state.bathExtras[key]) {
+            delete state.bathExtras[key];
+            chip.classList.remove('active');
+          } else {
+            state.bathExtras[key] = { price: price, label: label };
+            chip.classList.add('active');
+          }
+          recalculate();
         });
       });
 
@@ -899,36 +1177,40 @@
         }
 
         haptic('heavy');
+        var res = recalculate();
+        var isApt = state.category === 'apartment';
 
-        var t = TARIFFS[state.type] || TARIFFS.turnkey;
-        var area = Math.max(5, parseInt(state.area, 10) || 42);
-        var rate = state.withMaterials ? t.rateWithMat : t.rateNoMat;
-        var total = area * rate;
+        var extrasList = Object.keys(state.bathExtras).map(function(k) {
+          return state.bathExtras[k].label;
+        });
 
         var payload = {
           action: 'calc_lead',
-          name: name,
-          phone: phone,
-          tariff: t.name,
-          object_type: state.objectType,
-          area: area,
-          with_materials: state.withMaterials ? 'С материалами' : 'Без материалов',
+          category: isApt ? 'Квартира' : 'Санузел',
+          sub_type: state.subType,
+          tariff: res.tariffName,
+          area: res.area,
+          with_materials: isApt ? (state.withMaterials ? 'С материалами' : 'Без материалов') : 'По смете',
+          extras: extrasList,
           district: state.district,
-          rate: rate,
-          total: total
+          total: res.total,
+          name: name,
+          phone: phone
         };
 
-        var humanText = [
+        var lines = [
           '🔨 Расчёт из Mini App ПРОРАБ.ЕКБ',
           'Имя: ' + name,
           'Телефон: ' + phone,
-          'Объект: ' + state.objectType + ' (' + area + ' м²)',
-          'Ремонт: ' + t.name + ' (' + payload.with_materials + ')',
+          'Раздел: ' + payload.category + ' (' + state.subType + ', ' + res.area + ' м²)',
+          'Тариф: ' + res.tariffName + (isApt ? ' (' + payload.with_materials + ')' : ''),
+          extrasList.length ? ('Доп. работы: ' + extrasList.join(', ')) : '',
           'Район: ' + state.district,
-          'Предварительно: от ' + formatRub(total) + ' (' + formatRub(rate) + '/м²)'
-        ].join('\n');
+          'Предварительно: от ' + formatRub(res.total)
+        ].filter(Boolean);
 
-        // Если открыто внутри MAX как Mini App — отправляем данные напрямую в бота
+        var humanText = lines.join('\n');
+
         var sentViaBridge = false;
         if (maxApp && typeof maxApp.sendData === 'function') {
           try {
@@ -939,7 +1221,6 @@
           }
         }
 
-        // Показываем подтверждение (или фоллбэк, если открыто в обычном браузере)
         document.getElementById('summaryText').value = humanText;
         if (sentViaBridge) {
           document.getElementById('modalHeading').textContent = 'Заявка отправлена прорабу!';
@@ -965,7 +1246,8 @@
         }, 700);
       });
 
-      renderCalc();
+      // Первый запуск
+      buildCategoryUI();
     })();
   </script>
 </body>
