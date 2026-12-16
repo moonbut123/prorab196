@@ -3,502 +3,970 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Калькулятор ремонта — PRORAB 196 | Екатеринбург</title>
+  <title>Калькулятор ремонта — ПРОРАБ.ЕКБ</title>
+  <meta name="theme-color" content="#1c2331" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- SDK мини-приложений мессенджера MAX -->
   <script src="https://st.max.ru/js/max-web-app.js"></script>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
   <style>
     :root {
-      --bg: #121316;
-      --card: #1b1d22;
-      --card-active: #252830;
-      --border: #2c303a;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #f97316;
-      --accent-hover: #ea580c;
-      --success: #22c55e;
+      --dark: #1c2331;
+      --dark-card: #242d3f;
+      --accent: #f5a623;
+      --accent-dark: #d98e12;
+      --bg: #f3f5f8;
+      --white: #ffffff;
+      --text: #1c2331;
+      --muted: #647084;
+      --border: #e2e7f0;
+      --max: #7b3fe4;
       --radius: 14px;
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
-      margin: 0;
-      padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(96px + var(--safe-bottom));
     }
 
-    .container { max-width: 520px; margin: 0 auto; }
-
-    .header {
+    /* Шапка мини-приложения */
+    .app-header {
+      background: var(--dark);
+      color: #fff;
+      padding: 14px 16px 16px;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 8px 24px rgba(28, 35, 49, 0.16);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .app-header-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      gap: 10px;
     }
     .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      background: var(--accent);
+      color: var(--dark);
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .brand-title {
       font-weight: 800;
       font-size: 15px;
-      letter-spacing: 0.5px;
-      color: var(--accent);
+      letter-spacing: 0.2px;
     }
-    .step-badge {
-      font-size: 13px;
-      color: var(--muted);
-      background: var(--card);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
-
-    .progress {
-      height: 5px;
-      background: var(--card);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 20px;
-    }
-    .progress-bar {
-      height: 100%;
-      width: 25%;
-      background: var(--accent);
-      transition: width 0.25s ease;
-    }
-
-    h1 { font-size: 21px; margin: 0 0 6px; font-weight: 700; }
-    .subtitle { font-size: 14px; color: var(--muted); margin: 0 0 18px; }
-
-    .step { display: none; animation: fadeIn 0.2s ease; }
-    .step.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .option-card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 12px;
-      cursor: pointer;
-      transition: all 0.15s ease;
+    .brand-sub {
+      font-size: 11.5px;
+      color: #aeb7c9;
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .option-card.selected {
-      background: var(--card-active);
-      border-color: var(--accent);
-    }
-    .option-title { font-weight: 600; font-size: 14px; }
-    .option-desc { font-size: 12px; color: var(--muted); }
-
-    .list-options {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .list-card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 13px 14px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
       align-items: center;
+      gap: 5px;
     }
-    .list-card.selected {
-      background: var(--card-active);
-      border-color: var(--accent);
+    .dot-online {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+    .app-badge {
+      background: rgba(245, 166, 35, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(245, 166, 35, 0.35);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
     }
 
-    .field-group { margin-bottom: 16px; }
-    .field-label {
+    /* Контейнер секций */
+    .app-wrap {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 14px 0;
       display: flex;
-      justify-content: space-between;
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-    .area-val { color: var(--accent); font-weight: 700; }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      height: 6px;
-      background: var(--card);
-      border-radius: 5px;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    input[type="text"], input[type="tel"], textarea {
-      width: 100%;
-      background: var(--card);
-      border: 1.5px solid var(--border);
+    .card {
+      background: var(--white);
       border-radius: var(--radius);
-      padding: 13px 14px;
-      color: var(--text);
-      font-size: 16px;
-      font-family: inherit;
-      outline: none;
-    }
-    input:focus, textarea:focus { border-color: var(--accent); }
-
-    .toggle-row {
-      background: var(--card);
+      padding: 15px;
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
+      box-shadow: 0 4px 14px rgba(28, 35, 49, 0.04);
+    }
+
+    .sec-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
+    }
+    .sec-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--dark);
+    }
+    .sec-hint {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* 1. Тарифы (сетка 2х2) */
+    .tariffs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .tariff-btn {
+      text-align: left;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
       cursor: pointer;
-    }
-    .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent); }
-
-    .result-box {
-      background: linear-gradient(145deg, #1f2229, #17191e);
-      border: 1.5px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-    .result-caption { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
-    .result-price { font-size: 26px; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
-    .result-meta { font-size: 13px; color: var(--muted); line-height: 1.5; }
-
-    .footer-nav {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: rgba(18, 19, 22, 0.94);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-    }
-    .footer-inner {
-      max-width: 520px;
-      margin: 0 auto;
+      font-family: inherit;
+      transition: 0.16s ease;
       display: flex;
-      gap: 10px;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 82px;
     }
-    button {
-      border: none;
-      border-radius: var(--radius);
-      padding: 14px 18px;
-      font-size: 15px;
+    .tariff-btn.active {
+      background: #fff8eb;
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(245, 166, 35, 0.18);
+    }
+    .tariff-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--dark);
+      margin-bottom: 3px;
+    }
+    .tariff-price {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      background: #fff;
+      border: 1px solid rgba(245, 166, 35, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+      width: fit-content;
+      margin-bottom: 5px;
+    }
+    .tariff-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    /* 2. Площадь */
+    .area-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .preset-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11.5px;
       font-weight: 700;
+      color: var(--dark);
       cursor: pointer;
       font-family: inherit;
     }
-    .btn-back {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      width: 34%;
+    .preset-btn.active {
+      background: var(--dark);
+      color: var(--accent);
+      border-color: var(--dark);
     }
-    .btn-next {
+    .area-input-box {
+      display: inline-flex;
+      align-items: center;
+      background: #fff8eb;
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      padding: 4px 10px;
+      flex-shrink: 0;
+    }
+    .area-input-box input {
+      width: 54px;
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--dark);
+      text-align: right;
+      font-family: inherit;
+      outline: none;
+    }
+    .area-input-box span {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .range-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 99px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
       background: var(--accent);
-      color: #fff;
-      flex: 1;
+      border: 3px solid var(--dark);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      cursor: pointer;
     }
-    .btn-next:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-success { background: var(--success) !important; color: #052e16 !important; }
+    .range-marks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    /* 3. Сегментные переключатели и селекты */
+    .seg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .seg-grid-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .seg-btn.active {
+      background: #fff;
+      color: var(--dark);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .select-box {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--dark);
+      background: #f8fafc;
+      font-family: inherit;
+      outline: none;
+      margin-top: 10px;
+    }
+    .select-box:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    /* Карточка состава работ */
+    .scope-box {
+      background: var(--dark);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 15px;
+    }
+    .scope-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .scope-top span {
+      font-size: 12px;
+      color: #b9c0cf;
+    }
+    .scope-top b {
+      font-size: 13px;
+      color: var(--accent);
+    }
+    .scope-desc {
+      font-size: 12.5px;
+      color: #dbe2ef;
+      line-height: 1.45;
+    }
+
+    /* Контактные поля */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .app-input {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--dark);
+      font-family: inherit;
+      outline: none;
+      transition: 0.15s;
+    }
+    .app-input:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+    .app-input.error {
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    /* Фиксированная нижняя панель с итогом */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: var(--dark);
+      color: #fff;
+      padding: 10px 14px calc(10px + var(--safe-bottom));
+      border-top: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.25);
+    }
+    .dock-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .dock-price-info span {
+      display: block;
+      font-size: 11px;
+      color: #aeb7c9;
+    }
+    .dock-price-info b {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.2px;
+    }
+    .btn-submit-max {
+      background: var(--accent);
+      color: var(--dark);
+      border: none;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(245, 166, 35, 0.35);
+      transition: 0.15s;
+    }
+    .btn-submit-max:active {
+      transform: scale(0.97);
+    }
+
+    /* Модальное окно успешной отправки / фоллбэка */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 20, 30, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-card {
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+      max-width: 400px;
+      border-radius: 18px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .modal-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #ecfdf5;
+      color: #10b981;
+      font-size: 26px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      font-weight: 800;
+    }
+    .modal-card h3 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .modal-card p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .summary-preview {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      font-family: inherit;
+      color: var(--dark);
+      margin-bottom: 12px;
+      resize: none;
+    }
+    .btn-modal-action {
+      width: 100%;
+      background: var(--dark);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <div class="brand">PRORAB 196 • ЕКБ</div>
-      <div class="step-badge" id="stepBadge">Шаг 1 из 4</div>
+
+  <!-- ШАПКА MINI APP -->
+  <header class="app-header">
+    <div class="app-header-top">
+      <div class="brand">
+        <div class="brand-logo">П</div>
+        <div>
+          <div class="brand-title">ПРОРАБ.ЕКБ</div>
+          <div class="brand-sub"><span class="dot-online"></span> Александр · Смета онлайн</div>
+        </div>
+      </div>
+      <div class="app-badge">Замер 0 ₽</div>
     </div>
-    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+  </header>
 
-    <!-- ШАГ 1 -->
-    <div class="step active" id="step1">
-      <h1>Что планируете ремонтировать?</h1>
-      <p class="subtitle">Выберите формат объекта — расчёт адаптируется под состав работ</p>
-      <div class="grid-2" id="typeGrid">
-        <div class="option-card selected" data-value="Санузел под ключ">
-          <div class="option-title">🚿 Санузел</div>
-          <div class="option-desc">Ванная, туалет или совмещённый</div>
-        </div>
-        <div class="option-card" data-value="Квартира под ключ">
-          <div class="option-title">🏠 Квартира</div>
-          <div class="option-desc">Комплексный ремонт всех комнат</div>
-        </div>
-        <div class="option-card" data-value="Кухня / комната">
-          <div class="option-title">🛋 Комната / кухня</div>
-          <div class="option-desc">Ремонт отдельного помещения</div>
-        </div>
-        <div class="option-card" data-value="Отдельные работы">
-          <div class="option-title">⚡ Отдельные работы</div>
-          <div class="option-desc">Плитка, электрика, пол, демонтаж</div>
-        </div>
+  <main class="app-wrap">
+
+    <!-- 1. ТИП РЕМОНТА -->
+    <section class="card">
+      <div class="sec-head">
+        <span class="sec-title">1. Вид ремонта</span>
+        <span class="sec-hint">Прайс Екатеринбург</span>
       </div>
-
-      <div class="field-group">
-        <div class="field-label"><span>Тип дома</span></div>
-        <div class="grid-2" id="buildingGrid">
-          <div class="option-card selected" data-value="Новостройка">
-            <div class="option-title">🏗 Новостройка</div>
-            <div class="option-desc">Без сложного демонтажа</div>
-          </div>
-          <div class="option-card" data-value="Вторичка">
-            <div class="option-title">🏢 Вторичка</div>
-            <div class="option-desc">Со снятием старой отделки</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ШАГ 2 -->
-    <div class="step" id="step2">
-      <h1>Уровень отделки и площадь</h1>
-      <p class="subtitle">Укажите площадь по полу и желаемый класс ремонта</p>
-
-      <div class="field-group">
-        <div class="field-label">
-          <span>Площадь по полу</span>
-          <span class="area-val"><span id="areaText">6</span> м²</span>
-        </div>
-        <input type="range" id="areaRange" min="2" max="150" value="6" />
-      </div>
-
-      <div class="list-options" id="levelList">
-        <div class="list-card" data-value="Черновой" data-rate="8500">
+      <div class="tariffs-grid" id="tariffGrid">
+        <button type="button" class="tariff-btn" data-type="rough">
           <div>
-            <div class="option-title">Черновой / подготовка</div>
-            <div class="option-desc">Стяжка, штукатурка, разводка труб и электрики</div>
+            <div class="tariff-name">Черновой</div>
+            <div class="tariff-price" id="roughPriceBadge">от 2 750 ₽/м²</div>
           </div>
-          <div class="option-title">от 8 500 ₽/м²</div>
-        </div>
-        <div class="list-card" data-value="Косметический" data-rate="7500">
+          <div class="tariff-sub">Стяжка, штукатурка, электрика, сантехника</div>
+        </button>
+
+        <button type="button" class="tariff-btn" data-type="cosmetic">
           <div>
-            <div class="option-title">Косметический</div>
-            <div class="option-desc">Обновление покрытий без переделки инженерии</div>
+            <div class="tariff-name">Косметический</div>
+            <div class="tariff-price">от 4 500 ₽/м²</div>
           </div>
-          <div class="option-title">от 7 500 ₽/м²</div>
-        </div>
-        <div class="list-card selected" data-value="Капитальный" data-rate="14500">
+          <div class="tariff-sub">Обои, покраска, полы, потолки, электрика</div>
+        </button>
+
+        <button type="button" class="tariff-btn active" data-type="turnkey">
           <div>
-            <div class="option-title">Капитальный под ключ</div>
-            <div class="option-desc">Полный цикл: инженерия, выравнивание, плитка, чистовая</div>
+            <div class="tariff-name">Под ключ</div>
+            <div class="tariff-price">от 8 900 ₽/м²</div>
           </div>
-          <div class="option-title">от 14 500 ₽/м²</div>
-        </div>
-        <div class="list-card" data-value="Дизайнерский" data-rate="21000">
+          <div class="tariff-sub">Полный цикл работ во всех помещениях</div>
+        </button>
+
+        <button type="button" class="tariff-btn" data-type="designer">
           <div>
-            <div class="option-title">По дизайн-проекту</div>
-            <div class="option-desc">Крупный формат, скрытый монтаж, сложные узлы</div>
+            <div class="tariff-name">Дизайнерский</div>
+            <div class="tariff-price">от 14 300 ₽/м²</div>
           </div>
-          <div class="option-title">от 21 000 ₽/м²</div>
+          <div class="tariff-sub">По проекту, керамогранит, сложный свет</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. ПЛОЩАДЬ -->
+    <section class="card">
+      <div class="sec-head">
+        <span class="sec-title">2. Площадь помещения</span>
+        <span class="sec-hint">по полу</span>
+      </div>
+      <div class="area-top">
+        <div class="presets" id="areaPresets">
+          <button type="button" class="preset-btn" data-area="28">28 м²</button>
+          <button type="button" class="preset-btn active" data-area="42">42 м²</button>
+          <button type="button" class="preset-btn" data-area="62">62 м²</button>
+          <button type="button" class="preset-btn" data-area="85">85 м²</button>
+        </div>
+        <div class="area-input-box">
+          <input type="number" id="areaInput" min="5" max="300" value="42" inputmode="numeric" />
+          <span>м²</span>
         </div>
       </div>
-    </div>
+      <input type="range" class="range-slider" id="areaRange" min="15" max="150" value="42" />
+      <div class="range-marks">
+        <span>15 м²</span>
+        <span>50 м²</span>
+        <span>100 м²</span>
+        <span>150 м²</span>
+      </div>
+    </section>
 
-    <!-- ШАГ 3 -->
-    <div class="step" id="step3">
-      <h1>Дополнительные работы</h1>
-      <p class="subtitle">Отметьте, что потребуется учесть в смете</p>
-
-      <label class="toggle-row">
-        <span>Демонтаж старой отделки и сантехники</span>
-        <input type="checkbox" id="optDemolition" />
-      </label>
-      <label class="toggle-row">
-        <span>Монтаж электрического тёплого пола</span>
-        <input type="checkbox" id="optWarmFloor" checked />
-      </label>
-      <label class="toggle-row">
-        <span>Уже есть готовый дизайн-проект / чертежи</span>
-        <input type="checkbox" id="optProject" />
-      </label>
-    </div>
-
-    <!-- ШАГ 4 -->
-    <div class="step" id="step4">
-      <h1>Предварительный расчёт</h1>
-      <p class="subtitle">Ориентир по стоимости работ без черновых и чистовых материалов</p>
-
-      <div class="result-box">
-        <div class="result-caption">Ориентировочная стоимость работ:</div>
-        <div class="result-price" id="priceOutput">85 000 – 105 000 ₽</div>
-        <div class="result-meta" id="summaryMeta"></div>
+    <!-- 3. ОБЪЕКТ, МАТЕРИАЛЫ И РАЙОН -->
+    <section class="card">
+      <div class="sec-head">
+        <span class="sec-title">3. Детали объекта</span>
       </div>
 
-      <div class="field-group">
-        <div class="field-label"><span>Ваш телефон (для связи и замера)</span></div>
-        <input type="tel" id="phoneInput" placeholder="+7 (___) ___-__-__" />
+      <div class="seg-grid seg-grid-3" id="objectSwitch" style="margin-bottom: 10px;">
+        <button type="button" class="seg-btn active" data-obj="Новостройка">Новостройка</button>
+        <button type="button" class="seg-btn" data-obj="Вторичка">Вторичка</button>
+        <button type="button" class="seg-btn" data-obj="Санузел">Санузел</button>
       </div>
 
-      <div class="field-group">
-        <div class="field-label"><span>Район / ЖК или пожелания</span></div>
-        <textarea id="noteInput" rows="2" placeholder="Например: Академический, новостройка, нужно начать в следующем месяце"></textarea>
+      <div class="seg-grid" id="matSwitch">
+        <button type="button" class="seg-btn active" data-mat="no">Без материалов</button>
+        <button type="button" class="seg-btn" data-mat="yes">С материалами</button>
       </div>
+
+      <select class="select-box" id="districtSelect">
+        <option value="Не указан">Район Екатеринбурга (необязательно)</option>
+        <option value="Академический">Академический</option>
+        <option value="ВИЗ">ВИЗ</option>
+        <option value="Уралмаш">Уралмаш</option>
+        <option value="Ботанический">Ботанический</option>
+        <option value="Центр / Ленинский">Центр / Ленинский</option>
+        <option value="Пионерский">Пионерский</option>
+        <option value="Широкая Речка">Широкая Речка</option>
+        <option value="ЖБИ / Кировский">ЖБИ / Кировский</option>
+        <option value="Октябрьский">Октябрьский</option>
+        <option value="Чкаловский">Чкаловский</option>
+        <option value="Верхняя Пышма / Пригород">Верхняя Пышма / Пригород</option>
+      </select>
+    </section>
+
+    <!-- ЧТО ВХОДИТ В РАСЧЁТ -->
+    <section class="scope-box">
+      <div class="scope-top">
+        <span id="rateSummaryLabel">Тариф: от 8 900 ₽/м²</span>
+        <b id="daysSummaryLabel">Срок: от 25 дней</b>
+      </div>
+      <div class="scope-desc" id="scopeDesc">
+        Полный цикл черновых и чистовых работ, разводка электрики и сантехники, плитка в санузле, чистовая отделка стен, полов и потолков.
+      </div>
+    </section>
+
+    <!-- 4. КОНТАКТЫ ДЛЯ СМЕТЫ -->
+    <section class="card">
+      <div class="sec-head">
+        <span class="sec-title">4. Куда отправить смету</span>
+        <span class="sec-hint">Бесплатный замер</span>
+      </div>
+      <div class="input-group">
+        <input type="text" class="app-input" id="clientName" placeholder="Ваше имя" autocomplete="name" />
+        <input type="tel" class="app-input" id="clientPhone" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" />
+      </div>
+    </section>
+
+  </main>
+
+  <!-- НИЖНЯЯ ПАНЕЛЬ С ИТОГОМ -->
+  <div class="bottom-dock">
+    <div class="dock-inner">
+      <div class="dock-price-info">
+        <span>Предварительно:</span>
+        <b id="totalPriceOut">от 373 800 ₽</b>
+      </div>
+      <button type="button" class="btn-submit-max" id="submitCalcBtn">Отправить расчёт</button>
     </div>
   </div>
 
-  <div class="footer-nav">
-    <div class="footer-inner">
-      <button type="button" class="btn-back" id="btnBack" style="display:none;">Назад</button>
-      <button type="button" class="btn-next" id="btnNext">Далее</button>
+  <!-- МОДАЛЬНОЕ ОКНО ПОСЛЕ ОТПРАВКИ -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-card">
+      <div class="modal-icon">✓</div>
+      <h3 id="modalHeading">Расчёт сформирован!</h3>
+      <p id="modalSubtext">Заявка передана в чат с Александром. Если окно не закрылось автоматически, скопируйте текст ниже:</p>
+      <textarea class="summary-preview" id="summaryText" rows="7" readonly></textarea>
+      <button type="button" class="btn-modal-action" id="copyAndCloseBtn">Скопировать и закрыть</button>
     </div>
   </div>
 
   <script>
-    const WORKER_LEAD_URL = "https://little-water-58f1prorab196-max-bot.cypukan.workers.dev/lead";
-
-    const maxApp = window.WebApp;
-    const tgApp = window.Telegram?.WebApp;
-    if (maxApp?.ready) maxApp.ready();
-    if (tgApp?.ready) { tgApp.ready(); tgApp.expand(); }
-
-    let currentStep = 1;
-    const state = {
-      type: "Санузел под ключ",
-      building: "Новостройка",
-      area: 6,
-      level: "Капитальный",
-      rate: 14500,
-      min_price: 0,
-      max_price: 0
-    };
-
-    function bindSingleSelect(containerId, key, extraAttr) {
-      const box = document.getElementById(containerId);
-      box.querySelectorAll(".option-card, .list-card").forEach(card => {
-        card.addEventListener("click", () => {
-          box.querySelectorAll(".option-card, .list-card").forEach(c => c.classList.remove("selected"));
-          card.classList.add("selected");
-          state[key] = card.dataset.value;
-          if (extraAttr && card.dataset[extraAttr]) {
-            state[extraAttr] = Number(card.dataset[extraAttr]);
-          }
-          if (key === "type") {
-            const range = document.getElementById("areaRange");
-            if (state.type === "Санузел под ключ") { range.value = 6; state.area = 6; }
-            else if (state.type === "Квартира под ключ") { range.value = 45; state.area = 45; }
-            document.getElementById("areaText").textContent = state.area;
-          }
-        });
-      });
-    }
-
-    bindSingleSelect("typeGrid", "type");
-    bindSingleSelect("buildingGrid", "building");
-    bindSingleSelect("levelList", "level", "rate");
-
-    const areaRange = document.getElementById("areaRange");
-    const areaText = document.getElementById("areaText");
-    areaRange.addEventListener("input", () => {
-      state.area = Number(areaRange.value);
-      areaText.textContent = state.area;
-    });
-
-    function calculatePrice() {
-      let base = state.area * state.rate;
-      if (state.type === "Санузел под ключ" && base < 85000) base = 85000;
-      if (state.building === "Вторичка") base *= 1.12;
-      if (document.getElementById("optDemolition").checked) base += state.area * 1800;
-      if (document.getElementById("optWarmFloor").checked) base += 9500;
-      if (document.getElementById("optProject").checked) base *= 0.97;
-
-      const minP = Math.round(base / 1000) * 1000;
-      const maxP = Math.round((base * 1.2) / 1000) * 1000;
-      state.min_price = minP;
-      state.max_price = maxP;
-
-      document.getElementById("priceOutput").textContent =
-        `${minP.toLocaleString("ru-RU")} – ${maxP.toLocaleString("ru-RU")} ₽`;
-
-      document.getElementById("summaryMeta").innerHTML =
-        `• Объект: <b>${state.type}</b> (${state.building})<br>` +
-        `• Площадь: <b>${state.area} м²</b> • Уровень: <b>${state.level}</b>`;
-    }
-
-    const btnBack = document.getElementById("btnBack");
-    const btnNext = document.getElementById("btnNext");
-
-    function updateStepUI() {
-      document.querySelectorAll(".step").forEach((el, idx) => {
-        el.classList.toggle("active", idx + 1 === currentStep);
-      });
-      document.getElementById("stepBadge").textContent = `Шаг ${currentStep} из 4`;
-      document.getElementById("progressBar").style.width = `${currentStep * 25}%`;
-      btnBack.style.display = currentStep > 1 ? "block" : "none";
-
-      if (currentStep === 4) {
-        calculatePrice();
-        btnNext.textContent = "Отправить расчёт мастеру";
-      } else {
-        btnNext.textContent = "Далее";
-        btnNext.classList.remove("btn-success");
-        btnNext.disabled = false;
-      }
-    }
-
-    btnBack.addEventListener("click", () => {
-      if (currentStep > 1) { currentStep--; updateStepUI(); }
-    });
-
-    btnNext.addEventListener("click", () => {
-      if (currentStep < 4) {
-        currentStep++;
-        updateStepUI();
-        return;
+    (function() {
+      // Инициализация MAX WebApp SDK
+      var maxApp = window.WebApp || null;
+      if (maxApp) {
+        try {
+          maxApp.ready();
+          maxApp.expand();
+        } catch (e) {}
       }
 
-      const maxUser = maxApp?.initDataUnsafe?.user;
-      const tgUser = tgApp?.initDataUnsafe?.user;
+      function haptic(style) {
+        try {
+          if (maxApp && maxApp.HapticFeedback) {
+            maxApp.HapticFeedback.impactOccurred(style || 'light');
+          }
+        } catch (e) {}
+      }
 
-      const payload = {
-        source: maxUser ? "MAX" : (tgUser ? "Telegram" : "Сайт"),
-        max_user_id: maxUser?.id || null,
-        user_name: maxUser
-          ? `${maxUser.first_name || ""} ${maxUser.last_name || ""}`.trim()
-          : (tgUser ? `${tgUser.first_name || ""} ${tgUser.last_name || ""}`.trim() : "Гость с сайта"),
-        type: state.type,
-        building: state.building,
-        area: state.area,
-        level: state.level,
-        demolition: document.getElementById("optDemolition").checked,
-        warm_floor: document.getElementById("optWarmFloor").checked,
-        has_project: document.getElementById("optProject").checked,
-        min_price: state.min_price,
-        max_price: state.max_price,
-        phone: document.getElementById("phoneInput").value.trim(),
-        note: document.getElementById("noteInput").value.trim()
+      // Актуальные тарифы prorab196.ru
+      var TARIFFS = {
+        rough: {
+          name: 'Черновой',
+          rateNoMat: 2750,
+          rateWithMat: 3350,
+          days: 'от 3–14 дней',
+          desc: 'Грунтовка, стяжка / наливной пол, штукатурка и шпатлёвка стен, перегородки, разводка электрики и сантехники, уборка.'
+        },
+        cosmetic: {
+          name: 'Косметический',
+          rateNoMat: 4500,
+          rateWithMat: 4500,
+          days: 'от 14 дней',
+          desc: 'Демонтаж старых покрытий, шпатлёвка, поклейка обоев или покраска, укладка напольного покрытия, потолки, замена розеток.'
+        },
+        turnkey: {
+          name: 'Под ключ',
+          rateNoMat: 8900,
+          rateWithMat: 8900,
+          days: 'от 25 дней',
+          desc: 'Полный цикл черновых и чистовых работ, электрика под ключ, плитка в санузле, чистовая отделка стен, полов и потолков.'
+        },
+        designer: {
+          name: 'Дизайнерский',
+          rateNoMat: 14300,
+          rateWithMat: 14300,
+          days: 'от 30 дней',
+          desc: 'Реализация строго по дизайн-проекту, крупноформатный керамогранит, скрытые двери, теневые профили, сложный свет и технадзор.'
+        }
       };
 
-      btnNext.disabled = true;
-      btnNext.textContent = "Отправляем...";
+      var state = {
+        type: 'turnkey',
+        area: 42,
+        objectType: 'Новостройка',
+        withMaterials: false,
+        district: 'Не указан'
+      };
 
-      fetch(WORKER_LEAD_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      })
-        .then(res => res.json())
-        .then(() => {
-          btnNext.textContent = "✅ Расчёт отправлен!";
-          btnNext.classList.add("btn-success");
-          if (maxApp?.close) setTimeout(() => maxApp.close(), 1400);
-          if (tgApp?.close) setTimeout(() => tgApp.close(), 1400);
-        })
-        .catch(() => {
-          btnNext.disabled = false;
-          btnNext.textContent = "Ошибка, повторить";
+      // Автозаполнение имени пользователя из MAX
+      var nameInput = document.getElementById('clientName');
+      var phoneInput = document.getElementById('clientPhone');
+
+      try {
+        if (maxApp && maxApp.initDataUnsafe && maxApp.initDataUnsafe.user) {
+          var u = maxApp.initDataUnsafe.user;
+          var fullName = [u.first_name, u.last_name].filter(Boolean).join(' ');
+          if (fullName && !nameInput.value) {
+            nameInput.value = fullName;
+          }
+        }
+      } catch (e) {}
+
+      // Элементы интерфейса
+      var tariffBtns = document.querySelectorAll('.tariff-btn');
+      var roughBadge = document.getElementById('roughPriceBadge');
+      var areaInput = document.getElementById('areaInput');
+      var areaRange = document.getElementById('areaRange');
+      var presetBtns = document.querySelectorAll('.preset-btn');
+      var objBtns = document.querySelectorAll('#objectSwitch .seg-btn');
+      var matBtns = document.querySelectorAll('#matSwitch .seg-btn');
+      var districtSelect = document.getElementById('districtSelect');
+
+      var rateSummaryLabel = document.getElementById('rateSummaryLabel');
+      var daysSummaryLabel = document.getElementById('daysSummaryLabel');
+      var scopeDesc = document.getElementById('scopeDesc');
+      var totalPriceOut = document.getElementById('totalPriceOut');
+
+      function formatRub(num) {
+        return num.toLocaleString('ru-RU') + ' ₽';
+      }
+
+      function renderCalc() {
+        var t = TARIFFS[state.type] || TARIFFS.turnkey;
+        var area = Math.max(5, Math.min(300, parseInt(state.area, 10) || 10));
+        var rate = state.withMaterials ? t.rateWithMat : t.rateNoMat;
+        var total = area * rate;
+
+        roughBadge.textContent = state.withMaterials ? 'от 3 350 ₽/м²' : 'от 2 750 ₽/м²';
+
+        var matSuffix = '';
+        if (state.type === 'rough') {
+          matSuffix = state.withMaterials ? ' (с материалами)' : ' (без материалов)';
+        } else if (state.withMaterials) {
+          matSuffix = ' + помощь с закупкой со скидкой';
+        }
+
+        rateSummaryLabel.textContent = 'Тариф: от ' + formatRub(rate) + '/м²';
+        daysSummaryLabel.textContent = 'Срок: ' + t.days;
+        scopeDesc.textContent = t.desc + matSuffix;
+        totalPriceOut.textContent = 'от ' + formatRub(total);
+
+        presetBtns.forEach(function(btn) {
+          btn.classList.toggle('active', parseInt(btn.dataset.area, 10) === area);
         });
-    });
+      }
+
+      // Выбор тарифа
+      tariffBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          haptic('light');
+          tariffBtns.forEach(function(b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          state.type = btn.dataset.type;
+          renderCalc();
+        });
+      });
+
+      // Площадь (ползунок + ручной ввод + пресеты)
+      areaRange.addEventListener('input', function() {
+        state.area = parseInt(this.value, 10);
+        areaInput.value = state.area;
+        renderCalc();
+      });
+
+      areaInput.addEventListener('input', function() {
+        var val = parseInt(this.value, 10);
+        if (!isNaN(val)) {
+          state.area = val;
+          if (val >= 15 && val <= 150) areaRange.value = val;
+          renderCalc();
+        }
+      });
+
+      presetBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          haptic('light');
+          var a = parseInt(btn.dataset.area, 10);
+          state.area = a;
+          areaInput.value = a;
+          areaRange.value = Math.min(150, Math.max(15, a));
+          renderCalc();
+        });
+      });
+
+      // Тип объекта
+      objBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          haptic('light');
+          objBtns.forEach(function(b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          state.objectType = btn.dataset.obj;
+
+          // Если выбрали санузел, логично предложить площадь 5 м², если стояло 42
+          if (state.objectType === 'Санузел' && state.area === 42) {
+            state.area = 5;
+            areaInput.value = 5;
+            areaRange.value = 15;
+          }
+          renderCalc();
+        });
+      });
+
+      // Материалы
+      matBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          haptic('light');
+          matBtns.forEach(function(b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          state.withMaterials = btn.dataset.mat === 'yes';
+          renderCalc();
+        });
+      });
+
+      // Район
+      districtSelect.addEventListener('change', function() {
+        state.district = this.value;
+      });
+
+      // Маска телефона +7
+      phoneInput.addEventListener('input', function(e) {
+        var d = e.target.value.replace(/\D/g, '');
+        if (d.startsWith('8')) d = '7' + d.slice(1);
+        if (!d.startsWith('7')) d = '7' + d;
+        d = d.slice(0, 11);
+        var f = '+7';
+        if (d.length > 1) f += ' (' + d.slice(1, 4);
+        if (d.length >= 4) f += ') ' + d.slice(4, 7);
+        if (d.length >= 7) f += '-' + d.slice(7, 9);
+        if (d.length >= 9) f += '-' + d.slice(9, 11);
+        e.target.value = f;
+      });
+      phoneInput.addEventListener('focus', function(e) {
+        if (!e.target.value) e.target.value = '+7 (';
+      });
+      phoneInput.addEventListener('blur', function(e) {
+        if (e.target.value === '+7 (' || e.target.value === '+7') e.target.value = '';
+      });
+
+      // Отправка данных в бот MAX
+      document.getElementById('submitCalcBtn').addEventListener('click', function() {
+        var name = nameInput.value.trim();
+        var phone = phoneInput.value.trim();
+
+        nameInput.classList.remove('error');
+        phoneInput.classList.remove('error');
+
+        if (!name) {
+          haptic('medium');
+          nameInput.classList.add('error');
+          nameInput.focus();
+          return;
+        }
+        if (phone.replace(/\D/g, '').length < 11) {
+          haptic('medium');
+          phoneInput.classList.add('error');
+          phoneInput.focus();
+          return;
+        }
+
+        haptic('heavy');
+
+        var t = TARIFFS[state.type] || TARIFFS.turnkey;
+        var area = Math.max(5, parseInt(state.area, 10) || 42);
+        var rate = state.withMaterials ? t.rateWithMat : t.rateNoMat;
+        var total = area * rate;
+
+        var payload = {
+          action: 'calc_lead',
+          name: name,
+          phone: phone,
+          tariff: t.name,
+          object_type: state.objectType,
+          area: area,
+          with_materials: state.withMaterials ? 'С материалами' : 'Без материалов',
+          district: state.district,
+          rate: rate,
+          total: total
+        };
+
+        var humanText = [
+          '🔨 Расчёт из Mini App ПРОРАБ.ЕКБ',
+          'Имя: ' + name,
+          'Телефон: ' + phone,
+          'Объект: ' + state.objectType + ' (' + area + ' м²)',
+          'Ремонт: ' + t.name + ' (' + payload.with_materials + ')',
+          'Район: ' + state.district,
+          'Предварительно: от ' + formatRub(total) + ' (' + formatRub(rate) + '/м²)'
+        ].join('\n');
+
+        // Если открыто внутри MAX как Mini App — отправляем данные напрямую в бота
+        var sentViaBridge = false;
+        if (maxApp && typeof maxApp.sendData === 'function') {
+          try {
+            maxApp.sendData(JSON.stringify(payload));
+            sentViaBridge = true;
+          } catch (err) {
+            sentViaBridge = false;
+          }
+        }
+
+        // Показываем подтверждение (или фоллбэк, если открыто в обычном браузере)
+        document.getElementById('summaryText').value = humanText;
+        if (sentViaBridge) {
+          document.getElementById('modalHeading').textContent = 'Заявка отправлена прорабу!';
+          document.getElementById('modalSubtext').textContent = 'Александр получил ваш расчёт в чате MAX и скоро свяжется с вами.';
+        } else {
+          document.getElementById('modalHeading').textContent = 'Расчёт готов!';
+          document.getElementById('modalSubtext').textContent = 'Скопируйте смету и отправьте её в чат с Александром:';
+        }
+        document.getElementById('resultModal').classList.add('show');
+      });
+
+      document.getElementById('copyAndCloseBtn').addEventListener('click', function() {
+        var ta = document.getElementById('summaryText');
+        ta.select();
+        document.execCommand('copy');
+        this.textContent = '✅ Скопировано!';
+
+        setTimeout(function() {
+          document.getElementById('resultModal').classList.remove('show');
+          if (maxApp && typeof maxApp.close === 'function') {
+            try { maxApp.close(); } catch (e) {}
+          }
+        }, 700);
+      });
+
+      renderCalc();
+    })();
   </script>
 </body>
 </html>
