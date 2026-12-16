@@ -1,1 +1,504 @@
-https://little-water-58f1prorab196-max-bot.cypukan.workers.dev/lead
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Калькулятор ремонта — PRORAB 196 | Екатеринбург</title>
+  <script src="https://st.max.ru/js/max-web-app.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #121316;
+      --card: #1b1d22;
+      --card-active: #252830;
+      --border: #2c303a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --success: #22c55e;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.4;
+    }
+
+    .container { max-width: 520px; margin: 0 auto; }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+    .step-badge {
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--card);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .progress {
+      height: 5px;
+      background: var(--card);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 25%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    h1 { font-size: 21px; margin: 0 0 6px; font-weight: 700; }
+    .subtitle { font-size: 14px; color: var(--muted); margin: 0 0 18px; }
+
+    .step { display: none; animation: fadeIn 0.2s ease; }
+    .step.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .option-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .option-card.selected {
+      background: var(--card-active);
+      border-color: var(--accent);
+    }
+    .option-title { font-weight: 600; font-size: 14px; }
+    .option-desc { font-size: 12px; color: var(--muted); }
+
+    .list-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .list-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .list-card.selected {
+      background: var(--card-active);
+      border-color: var(--accent);
+    }
+
+    .field-group { margin-bottom: 16px; }
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .area-val { color: var(--accent); font-weight: 700; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 6px;
+      background: var(--card);
+      border-radius: 5px;
+    }
+
+    input[type="text"], input[type="tel"], textarea {
+      width: 100%;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      color: var(--text);
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+
+    .toggle-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+    .result-box {
+      background: linear-gradient(145deg, #1f2229, #17191e);
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .result-caption { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .result-price { font-size: 26px; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
+    .result-meta { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    .footer-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(18, 19, 22, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    }
+    .footer-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      border: none;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-back {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 34%;
+    }
+    .btn-next {
+      background: var(--accent);
+      color: #fff;
+      flex: 1;
+    }
+    .btn-next:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-success { background: var(--success) !important; color: #052e16 !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">PRORAB 196 • ЕКБ</div>
+      <div class="step-badge" id="stepBadge">Шаг 1 из 4</div>
+    </div>
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+    <!-- ШАГ 1 -->
+    <div class="step active" id="step1">
+      <h1>Что планируете ремонтировать?</h1>
+      <p class="subtitle">Выберите формат объекта — расчёт адаптируется под состав работ</p>
+      <div class="grid-2" id="typeGrid">
+        <div class="option-card selected" data-value="Санузел под ключ">
+          <div class="option-title">🚿 Санузел</div>
+          <div class="option-desc">Ванная, туалет или совмещённый</div>
+        </div>
+        <div class="option-card" data-value="Квартира под ключ">
+          <div class="option-title">🏠 Квартира</div>
+          <div class="option-desc">Комплексный ремонт всех комнат</div>
+        </div>
+        <div class="option-card" data-value="Кухня / комната">
+          <div class="option-title">🛋 Комната / кухня</div>
+          <div class="option-desc">Ремонт отдельного помещения</div>
+        </div>
+        <div class="option-card" data-value="Отдельные работы">
+          <div class="option-title">⚡ Отдельные работы</div>
+          <div class="option-desc">Плитка, электрика, пол, демонтаж</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span>Тип дома</span></div>
+        <div class="grid-2" id="buildingGrid">
+          <div class="option-card selected" data-value="Новостройка">
+            <div class="option-title">🏗 Новостройка</div>
+            <div class="option-desc">Без сложного демонтажа</div>
+          </div>
+          <div class="option-card" data-value="Вторичка">
+            <div class="option-title">🏢 Вторичка</div>
+            <div class="option-desc">Со снятием старой отделки</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ШАГ 2 -->
+    <div class="step" id="step2">
+      <h1>Уровень отделки и площадь</h1>
+      <p class="subtitle">Укажите площадь по полу и желаемый класс ремонта</p>
+
+      <div class="field-group">
+        <div class="field-label">
+          <span>Площадь по полу</span>
+          <span class="area-val"><span id="areaText">6</span> м²</span>
+        </div>
+        <input type="range" id="areaRange" min="2" max="150" value="6" />
+      </div>
+
+      <div class="list-options" id="levelList">
+        <div class="list-card" data-value="Черновой" data-rate="8500">
+          <div>
+            <div class="option-title">Черновой / подготовка</div>
+            <div class="option-desc">Стяжка, штукатурка, разводка труб и электрики</div>
+          </div>
+          <div class="option-title">от 8 500 ₽/м²</div>
+        </div>
+        <div class="list-card" data-value="Косметический" data-rate="7500">
+          <div>
+            <div class="option-title">Косметический</div>
+            <div class="option-desc">Обновление покрытий без переделки инженерии</div>
+          </div>
+          <div class="option-title">от 7 500 ₽/м²</div>
+        </div>
+        <div class="list-card selected" data-value="Капитальный" data-rate="14500">
+          <div>
+            <div class="option-title">Капитальный под ключ</div>
+            <div class="option-desc">Полный цикл: инженерия, выравнивание, плитка, чистовая</div>
+          </div>
+          <div class="option-title">от 14 500 ₽/м²</div>
+        </div>
+        <div class="list-card" data-value="Дизайнерский" data-rate="21000">
+          <div>
+            <div class="option-title">По дизайн-проекту</div>
+            <div class="option-desc">Крупный формат, скрытый монтаж, сложные узлы</div>
+          </div>
+          <div class="option-title">от 21 000 ₽/м²</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ШАГ 3 -->
+    <div class="step" id="step3">
+      <h1>Дополнительные работы</h1>
+      <p class="subtitle">Отметьте, что потребуется учесть в смете</p>
+
+      <label class="toggle-row">
+        <span>Демонтаж старой отделки и сантехники</span>
+        <input type="checkbox" id="optDemolition" />
+      </label>
+      <label class="toggle-row">
+        <span>Монтаж электрического тёплого пола</span>
+        <input type="checkbox" id="optWarmFloor" checked />
+      </label>
+      <label class="toggle-row">
+        <span>Уже есть готовый дизайн-проект / чертежи</span>
+        <input type="checkbox" id="optProject" />
+      </label>
+    </div>
+
+    <!-- ШАГ 4 -->
+    <div class="step" id="step4">
+      <h1>Предварительный расчёт</h1>
+      <p class="subtitle">Ориентир по стоимости работ без черновых и чистовых материалов</p>
+
+      <div class="result-box">
+        <div class="result-caption">Ориентировочная стоимость работ:</div>
+        <div class="result-price" id="priceOutput">85 000 – 105 000 ₽</div>
+        <div class="result-meta" id="summaryMeta"></div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span>Ваш телефон (для связи и замера)</span></div>
+        <input type="tel" id="phoneInput" placeholder="+7 (___) ___-__-__" />
+      </div>
+
+      <div class="field-group">
+        <div class="field-label"><span>Район / ЖК или пожелания</span></div>
+        <textarea id="noteInput" rows="2" placeholder="Например: Академический, новостройка, нужно начать в следующем месяце"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-nav">
+    <div class="footer-inner">
+      <button type="button" class="btn-back" id="btnBack" style="display:none;">Назад</button>
+      <button type="button" class="btn-next" id="btnNext">Далее</button>
+    </div>
+  </div>
+
+  <script>
+    const WORKER_LEAD_URL = "https://little-water-58f1prorab196-max-bot.cypukan.workers.dev/lead";
+
+    const maxApp = window.WebApp;
+    const tgApp = window.Telegram?.WebApp;
+    if (maxApp?.ready) maxApp.ready();
+    if (tgApp?.ready) { tgApp.ready(); tgApp.expand(); }
+
+    let currentStep = 1;
+    const state = {
+      type: "Санузел под ключ",
+      building: "Новостройка",
+      area: 6,
+      level: "Капитальный",
+      rate: 14500,
+      min_price: 0,
+      max_price: 0
+    };
+
+    function bindSingleSelect(containerId, key, extraAttr) {
+      const box = document.getElementById(containerId);
+      box.querySelectorAll(".option-card, .list-card").forEach(card => {
+        card.addEventListener("click", () => {
+          box.querySelectorAll(".option-card, .list-card").forEach(c => c.classList.remove("selected"));
+          card.classList.add("selected");
+          state[key] = card.dataset.value;
+          if (extraAttr && card.dataset[extraAttr]) {
+            state[extraAttr] = Number(card.dataset[extraAttr]);
+          }
+          if (key === "type") {
+            const range = document.getElementById("areaRange");
+            if (state.type === "Санузел под ключ") { range.value = 6; state.area = 6; }
+            else if (state.type === "Квартира под ключ") { range.value = 45; state.area = 45; }
+            document.getElementById("areaText").textContent = state.area;
+          }
+        });
+      });
+    }
+
+    bindSingleSelect("typeGrid", "type");
+    bindSingleSelect("buildingGrid", "building");
+    bindSingleSelect("levelList", "level", "rate");
+
+    const areaRange = document.getElementById("areaRange");
+    const areaText = document.getElementById("areaText");
+    areaRange.addEventListener("input", () => {
+      state.area = Number(areaRange.value);
+      areaText.textContent = state.area;
+    });
+
+    function calculatePrice() {
+      let base = state.area * state.rate;
+      if (state.type === "Санузел под ключ" && base < 85000) base = 85000;
+      if (state.building === "Вторичка") base *= 1.12;
+      if (document.getElementById("optDemolition").checked) base += state.area * 1800;
+      if (document.getElementById("optWarmFloor").checked) base += 9500;
+      if (document.getElementById("optProject").checked) base *= 0.97;
+
+      const minP = Math.round(base / 1000) * 1000;
+      const maxP = Math.round((base * 1.2) / 1000) * 1000;
+      state.min_price = minP;
+      state.max_price = maxP;
+
+      document.getElementById("priceOutput").textContent =
+        `${minP.toLocaleString("ru-RU")} – ${maxP.toLocaleString("ru-RU")} ₽`;
+
+      document.getElementById("summaryMeta").innerHTML =
+        `• Объект: <b>${state.type}</b> (${state.building})<br>` +
+        `• Площадь: <b>${state.area} м²</b> • Уровень: <b>${state.level}</b>`;
+    }
+
+    const btnBack = document.getElementById("btnBack");
+    const btnNext = document.getElementById("btnNext");
+
+    function updateStepUI() {
+      document.querySelectorAll(".step").forEach((el, idx) => {
+        el.classList.toggle("active", idx + 1 === currentStep);
+      });
+      document.getElementById("stepBadge").textContent = `Шаг ${currentStep} из 4`;
+      document.getElementById("progressBar").style.width = `${currentStep * 25}%`;
+      btnBack.style.display = currentStep > 1 ? "block" : "none";
+
+      if (currentStep === 4) {
+        calculatePrice();
+        btnNext.textContent = "Отправить расчёт мастеру";
+      } else {
+        btnNext.textContent = "Далее";
+        btnNext.classList.remove("btn-success");
+        btnNext.disabled = false;
+      }
+    }
+
+    btnBack.addEventListener("click", () => {
+      if (currentStep > 1) { currentStep--; updateStepUI(); }
+    });
+
+    btnNext.addEventListener("click", () => {
+      if (currentStep < 4) {
+        currentStep++;
+        updateStepUI();
+        return;
+      }
+
+      const maxUser = maxApp?.initDataUnsafe?.user;
+      const tgUser = tgApp?.initDataUnsafe?.user;
+
+      const payload = {
+        source: maxUser ? "MAX" : (tgUser ? "Telegram" : "Сайт"),
+        max_user_id: maxUser?.id || null,
+        user_name: maxUser
+          ? `${maxUser.first_name || ""} ${maxUser.last_name || ""}`.trim()
+          : (tgUser ? `${tgUser.first_name || ""} ${tgUser.last_name || ""}`.trim() : "Гость с сайта"),
+        type: state.type,
+        building: state.building,
+        area: state.area,
+        level: state.level,
+        demolition: document.getElementById("optDemolition").checked,
+        warm_floor: document.getElementById("optWarmFloor").checked,
+        has_project: document.getElementById("optProject").checked,
+        min_price: state.min_price,
+        max_price: state.max_price,
+        phone: document.getElementById("phoneInput").value.trim(),
+        note: document.getElementById("noteInput").value.trim()
+      };
+
+      btnNext.disabled = true;
+      btnNext.textContent = "Отправляем...";
+
+      fetch(WORKER_LEAD_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then(res => res.json())
+        .then(() => {
+          btnNext.textContent = "✅ Расчёт отправлен!";
+          btnNext.classList.add("btn-success");
+          if (maxApp?.close) setTimeout(() => maxApp.close(), 1400);
+          if (tgApp?.close) setTimeout(() => tgApp.close(), 1400);
+        })
+        .catch(() => {
+          btnNext.disabled = false;
+          btnNext.textContent = "Ошибка, повторить";
+        });
+    });
+  </script>
+</body>
+</html>
