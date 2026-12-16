@@ -730,9 +730,9 @@
   <script>
     (function() {
       // =========================================================================
-      // 1. URL ТВОЕГО CLOUDFLARE WORKER (замени на свой адрес воркера + /lead)
+      // 1. URL ТВОЕГО CLOUDFLARE WORKER
       // =========================================================================
-      var WORKER_LEAD_URL = 'https://ТВОЙ-ВОРКЕР.workers.dev/lead';
+      var WORKER_LEAD_URL = 'https://little-water-58f1prorab196-max-bot.cypukan.workers.dev/lead';
 
       // =========================================================================
       // 2. НАСТРОЙКИ ЦЕН И ТАРИФОВ
@@ -1186,16 +1186,13 @@
           max_username: maxUser ? maxUser.username : null
         };
 
-        // Отправка данных на твой Cloudflare Worker
-        if (WORKER_LEAD_URL && WORKER_LEAD_URL.indexOf('ТВОЙ-ВОРКЕР') === -1) {
-          try {
-            await fetch(WORKER_LEAD_URL, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
-          } catch (e) {}
-        }
+        try {
+          await fetch(WORKER_LEAD_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        } catch (e) {}
 
         document.getElementById('modalSummaryPill').innerHTML =
           payload.category + ' · ' + res.tariffName + ' (' + res.area + ' м²)<br>' +
