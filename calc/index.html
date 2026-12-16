@@ -502,7 +502,7 @@
       transform: scale(0.97);
     }
 
-    /* Модальное окно успешной отправки (без ручного копирования) */
+    /* Модальное окно успешной отправки */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -730,12 +730,9 @@
   <script>
     (function() {
       // =========================================================================
-      // 1. НАСТРОЙКИ УВЕДОМЛЕНИЙ (дублирование заявки вам в Telegram)
-      // Вставьте токен бота и ваш chat_id, чтобы заявки приходили 100% всегда,
-      // даже если клиент открыл страницу в обычном браузере вне MAX.
+      // 1. URL ТВОЕГО CLOUDFLARE WORKER (замени на свой адрес воркера + /lead)
       // =========================================================================
-      var TG_BOT_TOKEN = ''; // Например: '123456789:AAH...' (оставьте пустым, если не нужно)
-      var TG_CHAT_ID = '1044366963';   // Ваш Telegram ID (узнать можно у @userinfobot)
+      var WORKER_LEAD_URL = 'https://ТВОЙ-ВОРКЕР.workers.dev/lead';
 
       // =========================================================================
       // 2. НАСТРОЙКИ ЦЕН И ТАРИФОВ
@@ -1141,7 +1138,7 @@
         if (e.target.value === '+7 (' || e.target.value === '+7') e.target.value = '';
       });
 
-      // Отправка заявки (MAX WebApp Bridge + фоновый дубль в Telegram)
+      // Отправка заявки напрямую в Cloudflare Worker
       var submitBtn = document.getElementById('submitCalcBtn');
       submitBtn.addEventListener('click', async function() {
         var name = nameInput.value.trim();
@@ -1189,42 +1186,17 @@
           max_username: maxUser ? maxUser.username : null
         };
 
-        var tgLines = [
-          '🔨 <b>Новая заявка с калькулятора ПРОРАБ.ЕКБ</b>',
-          '',
-          '👤 <b>Имя:</b> ' + name,
-          '📞 <b>Телефон:</b> <code>' + phone + '</code>',
-          '🏠 <b>Объект:</b> ' + payload.category + ' (' + state.subType + ', ' + res.area + ' м²)',
-          '🛠 <b>Тариф:</b> ' + res.tariffName + (isApt ? ' (' + payload.with_materials + ')' : ''),
-          extrasList.length ? ('➕ <b>Доп. работы:</b> ' + extrasList.join(', ')) : '',
-          '📍 <b>Район:</b> ' + state.district,
-          '💰 <b>Предварительный расчёт:</b> от <b>' + formatRub(res.total) + '</b>',
-          maxUser && maxUser.username ? ('💬 <b>MAX:</b> @' + maxUser.username) : ''
-        ].filter(Boolean).join('\n');
-
-        // 1. Фоновая отправка в Telegram (если заполнены TG_BOT_TOKEN и TG_CHAT_ID)
-        if (TG_BOT_TOKEN && TG_CHAT_ID) {
+        // Отправка данных на твой Cloudflare Worker
+        if (WORKER_LEAD_URL && WORKER_LEAD_URL.indexOf('ТВОЙ-ВОРКЕР') === -1) {
           try {
-            await fetch('https://api.telegram.org/bot' + TG_BOT_TOKEN + '/sendMessage', {
+            await fetch(WORKER_LEAD_URL, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                chat_id: TG_CHAT_ID,
-                text: tgLines,
-                parse_mode: 'HTML'
-              })
+              body: JSON.stringify(payload)
             });
           } catch (e) {}
         }
 
-        // 2. Отправка данных напрямую в бота MAX (если открыто внутри MAX)
-        if (maxApp && typeof maxApp.sendData === 'function') {
-          try {
-            maxApp.sendData(JSON.stringify(payload));
-          } catch (err) {}
-        }
-
-        // Показываем красивый экран подтверждения клиенту
         document.getElementById('modalSummaryPill').innerHTML =
           payload.category + ' · ' + res.tariffName + ' (' + res.area + ' м²)<br>' +
           'Ориентир: <b>от ' + formatRub(res.total) + '</b>';
