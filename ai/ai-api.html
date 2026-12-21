@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AI Chat</title>
+  <title>Workspace</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --panel: #171a21;
-      --border: #262b36;
-      --text: #e6e9ef;
-      --muted: #8a93a6;
-      --accent: #4f8cff;
-      --accent-hover: #3b78e7;
-      --user-msg: #233044;
-      --ai-msg: #1c2029;
-      --danger: #e05252;
+      --bg: #1f1e1d;
+      --surface: #282724;
+      --surface-hover: #32302c;
+      --border: #383632;
+      --text: #ecebe6;
+      --muted: #9a9890;
+      --accent: #d97757;
+      --accent-hover: #c56647;
+      --user-bubble: #302e2a;
+      --danger: #e06c65;
+      --warn: #e5b567;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,7 +27,9 @@
       color: var(--text);
       height: 100dvh;
       display: flex;
+      flex-direction: column;
       overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
     /* Экран входа */
@@ -41,20 +44,35 @@
       padding: 20px;
     }
     .lock-card {
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px 24px;
+      border-radius: 18px;
+      padding: 32px 26px;
       width: 100%;
       max-width: 340px;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .lock-logo {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 4px;
+      border-radius: 10px;
+      background: rgba(217, 119, 87, 0.14);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
     }
     .lock-card h2 {
       font-size: 18px;
       font-weight: 600;
       text-align: center;
+      letter-spacing: -0.01em;
     }
     .lock-card input {
       width: 100%;
@@ -65,6 +83,8 @@
       color: var(--text);
       font-size: 16px;
       outline: none;
+      text-align: center;
+      letter-spacing: 2px;
     }
     .lock-card input:focus { border-color: var(--accent); }
     .lock-error {
@@ -83,114 +103,233 @@
     }
 
     header {
-      background: var(--panel);
+      height: 58px;
+      background: var(--bg);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 0 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      flex-wrap: wrap;
+      flex-shrink: 0;
     }
     .header-left, .header-right {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 4px;
+      flex-shrink: 0;
     }
 
     select, .btn, .text-input {
-      background: var(--bg);
+      background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 14px;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 13.5px;
       outline: none;
+      transition: background 0.15s, border-color 0.15s;
     }
-    select { max-width: 240px; }
+    select {
+      max-width: 230px;
+      cursor: pointer;
+    }
     select:focus, .text-input:focus { border-color: var(--accent); }
 
     .btn {
       cursor: pointer;
-      transition: 0.15s;
       white-space: nowrap;
+      font-weight: 500;
     }
-    .btn:hover { border-color: var(--muted); }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: #4a4741;
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
     .btn-primary {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
-      font-weight: 500;
     }
-    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
     .btn-danger { color: var(--danger); }
 
-    /* Чат */
-    #messages {
+    /* Область сообщений */
+    #chat-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 16px;
+      padding: 24px 16px 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      align-items: center;
     }
+    #messages {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .empty-state {
+      margin-top: 14vh;
+      text-align: center;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+    .empty-state .spark {
+      font-size: 32px;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .empty-state h1 {
+      font-size: 24px;
+      font-weight: 500;
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
     .msg {
-      max-width: 85%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      line-height: 1.5;
+      line-height: 1.62;
       font-size: 15px;
       white-space: pre-wrap;
       word-break: break-word;
     }
     .msg.user {
       align-self: flex-end;
-      background: var(--user-msg);
+      max-width: 82%;
+      background: var(--user-bubble);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 16px;
       border-bottom-right-radius: 4px;
     }
     .msg.assistant {
       align-self: flex-start;
-      background: var(--ai-msg);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
+      width: 100%;
+      background: transparent;
+      padding: 4px 2px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: rgba(217, 119, 87, 0.14);
+      color: var(--accent);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .msg-body {
+      flex: 1;
+      min-width: 0;
     }
     .msg-meta {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--muted);
-      margin-top: 6px;
+      margin-top: 8px;
+    }
+    .msg-meta.warn {
+      color: var(--warn);
     }
 
-    /* Панель ввода */
+    /* Анимация ожидания */
+    .thinking-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 2px 0;
+    }
+    .dots span {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 3px;
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes pulse {
+      0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+      40% { opacity: 1; transform: scale(1.1); }
+    }
+
+    /* Нижняя панель ввода */
     footer {
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 12px 16px 20px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .composer {
+      width: 100%;
+      max-width: 780px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px 10px 16px;
       display: flex;
       gap: 10px;
       align-items: flex-end;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
+      transition: border-color 0.15s;
     }
+    .composer:focus-within { border-color: #56534c; }
+
     #prompt {
       flex: 1;
       resize: none;
-      max-height: 150px;
-      min-height: 42px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
+      max-height: 180px;
+      min-height: 26px;
+      padding: 6px 0;
+      border: none;
+      background: transparent;
       color: var(--text);
       font-size: 15px;
       font-family: inherit;
+      line-height: 1.5;
       outline: none;
     }
-    #prompt:focus { border-color: var(--accent); }
+    #prompt::placeholder { color: var(--muted); }
+
+    #send-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
 
     /* Модальное окно настроек */
     #settings-modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.65);
       display: none;
       align-items: center;
       justify-content: center;
@@ -198,15 +337,20 @@
       z-index: 900;
     }
     .modal-card {
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
+      border-radius: 16px;
+      padding: 24px;
       width: 100%;
       max-width: 440px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .modal-card h3 {
+      font-size: 17px;
+      font-weight: 600;
     }
     .modal-card label {
       font-size: 13px;
@@ -219,19 +363,30 @@
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 640px) {
+      header {
+        height: auto;
+        padding: 10px 12px;
+        flex-wrap: wrap;
+      }
+      select { max-width: 155px; }
+      .msg.user { max-width: 92%; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Экран блокировки -->
+  <!-- Экран входа -->
   <div id="lock-screen">
     <form class="lock-card" id="lock-form">
+      <div class="lock-logo">✦</div>
       <h2>Вход</h2>
       <input type="password" id="lock-input" autocomplete="off" autofocus />
       <div class="lock-error" id="lock-error"></div>
-      <button type="submit" class="btn btn-primary">Войти</button>
+      <button type="submit" class="btn btn-primary" style="padding:10px;">Войти</button>
     </form>
   </div>
 
@@ -239,11 +394,12 @@
   <div id="app">
     <header>
       <div class="header-left">
+        <span class="brand-dot"></span>
         <select id="model-select">
           <option value="custom">Своя модель...</option>
         </select>
         <button class="btn" id="load-models-btn" title="Загрузить список моделей">↻</button>
-        <input type="text" id="custom-model" class="text-input" placeholder="ID модели" style="display:none; width:160px;" />
+        <input type="text" id="custom-model" class="text-input" placeholder="ID модели" style="display:none; width:150px;" />
       </div>
       <div class="header-right">
         <button class="btn" id="new-chat-btn">Новый чат</button>
@@ -252,11 +408,15 @@
       </div>
     </header>
 
-    <div id="messages"></div>
+    <div id="chat-scroll">
+      <div id="messages"></div>
+    </div>
 
     <footer>
-      <textarea id="prompt" rows="1" placeholder="Введите сообщение..."></textarea>
-      <button class="btn btn-primary" id="send-btn">Отправить</button>
+      <div class="composer">
+        <textarea id="prompt" rows="1" placeholder="Чем помочь?"></textarea>
+        <button class="btn btn-primary" id="send-btn">Отправить</button>
+      </div>
     </footer>
   </div>
 
@@ -273,6 +433,10 @@
         <input type="password" id="api-key" class="text-input" placeholder="sk-..." />
       </label>
       <label>
+        Лимит ответа (max_tokens)
+        <input type="number" id="max-tokens" class="text-input" min="256" max="128000" step="256" placeholder="16384" />
+      </label>
+      <label>
         Системный промпт (по желанию)
         <textarea id="system-prompt" class="text-input" rows="3" placeholder="Отвечай кратко и по делу."></textarea>
       </label>
@@ -286,24 +450,90 @@
   <script>
     const PASS_HASH = "ab628dfe91bd9afd73bc53e5e105da9e3a97a04dd8dab1a3ddea1d921848d68e";
     const DEFAULT_URL = "https://crazyrouter.com/v1";
+    const DEFAULT_MAX_TOKENS = 16384;
+
+    // Чистый SHA-256 на JS — работает даже при открытии файла напрямую (file://)
+    function sha256(ascii) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+      const mathPow = Math.pow;
+      const maxWord = mathPow(2, 32);
+      let result = "";
+      const words = [];
+      const asciiBitLength = ascii.length * 8;
+      const hash = [];
+      const k = [];
+      let primeCounter = 0;
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      ascii += "\x80";
+      while ((ascii.length % 64) - 56) ascii += "\x00";
+      for (let i = 0; i < ascii.length; i++) {
+        const j = ascii.charCodeAt(i);
+        words[i >> 2] |= j << (((3 - i) % 4) * 8);
+      }
+      words[words.length] = (asciiBitLength / maxWord) | 0;
+      words[words.length] = asciiBitLength;
+      for (let j = 0; j < words.length; ) {
+        const w = words.slice(j, (j += 16));
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 =
+            hash[7] +
+            (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+            ((e & hash[5]) ^ (~e & hash[6])) +
+            k[i] +
+            (w[i] =
+              i < 16
+                ? w[i]
+                : (w[i - 16] +
+                    (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                    w[i - 7] +
+                    (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                  0);
+          const temp2 =
+            (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+            ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash.unshift((temp1 + temp2) | 0);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += (b < 16 ? "0" : "") + b.toString(16);
+        }
+      }
+      return result;
+    }
 
     let chatHistory = JSON.parse(localStorage.getItem("chat_history") || "[]");
     let cachedModels = JSON.parse(localStorage.getItem("cached_models") || "[]");
 
-    async function sha256(str) {
-      const buf = new TextEncoder().encode(str);
-      const hashBuf = await crypto.subtle.digest("SHA-256", buf);
-      return Array.from(new Uint8Array(hashBuf))
-        .map(b => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
+    const modelSelect = document.getElementById("model-select");
+    const customModel = document.getElementById("custom-model");
+    const chatScroll = document.getElementById("chat-scroll");
+    const messagesEl = document.getElementById("messages");
+    const promptEl = document.getElementById("prompt");
+    const sendBtn = document.getElementById("send-btn");
+    const modal = document.getElementById("settings-modal");
 
     function renderModelOptions(ids) {
-      const modelSelect = document.getElementById("model-select");
       const current = localStorage.getItem("selected_model") || "";
-      modelSelect.innerHTML = ids
-        .map(id => `<option value="${id}">${id}</option>`)
-        .join("") + `<option value="custom">Своя модель...</option>`;
+      modelSelect.innerHTML =
+        ids.map((id) => `<option value="${id}">${id}</option>`).join("") +
+        `<option value="custom">Своя модель...</option>`;
 
       if (current && (ids.includes(current) || current === "custom")) {
         modelSelect.value = current;
@@ -316,9 +546,19 @@
     }
 
     function toggleCustomInput() {
-      const modelSelect = document.getElementById("model-select");
-      const customModel = document.getElementById("custom-model");
       customModel.style.display = modelSelect.value === "custom" ? "inline-block" : "none";
+    }
+
+    function openSettings() { modal.style.display = "flex"; }
+    function closeSettings() { modal.style.display = "none"; }
+
+    function loadSettings() {
+      document.getElementById("api-url").value = localStorage.getItem("api_url") || DEFAULT_URL;
+      document.getElementById("api-key").value = localStorage.getItem("api_key") || "";
+      document.getElementById("max-tokens").value = localStorage.getItem("max_tokens") || DEFAULT_MAX_TOKENS;
+      document.getElementById("system-prompt").value = localStorage.getItem("system_prompt") || "";
+      customModel.value = localStorage.getItem("custom_model") || "";
+      renderModelOptions(cachedModels);
     }
 
     async function fetchModels(silent = false) {
@@ -331,24 +571,75 @@
 
       const btn = document.getElementById("load-models-btn");
       btn.disabled = true;
+      btn.textContent = "...";
       try {
         const res = await fetch(`${apiUrl}/models`, {
-          headers: { "Authorization": `Bearer ${apiKey}` }
+          headers: { Authorization: `Bearer ${apiKey}` },
         });
         const data = await res.json();
-        const ids = (data.data || []).map(m => m.id).sort();
+        const ids = (data.data || []).map((m) => m.id).sort();
         if (!ids.length) throw new Error("Список моделей пуст");
 
         cachedModels = ids;
         localStorage.setItem("cached_models", JSON.stringify(ids));
         renderModelOptions(ids);
-        localStorage.setItem("selected_model", document.getElementById("model-select").value);
+        localStorage.setItem("selected_model", modelSelect.value);
         if (!silent) alert(`Загружено моделей: ${ids.length}`);
       } catch (e) {
         if (!silent) alert(`Не удалось загрузить модели: ${e.message}`);
       } finally {
         btn.disabled = false;
+        btn.textContent = "↻";
       }
+    }
+
+    function renderMessages() {
+      messagesEl.innerHTML = "";
+      if (!chatHistory.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.innerHTML = `<div class="spark">✦</div><h1>Чем могу помочь сегодня?</h1>`;
+        messagesEl.appendChild(empty);
+        return;
+      }
+
+      for (const msg of chatHistory) {
+        const div = document.createElement("div");
+        div.className = `msg ${msg.role}`;
+
+        if (msg.role === "assistant") {
+          const av = document.createElement("div");
+          av.className = "avatar";
+          av.textContent = "✦";
+
+          const body = document.createElement("div");
+          body.className = "msg-body";
+          body.textContent = msg.content;
+
+          if (msg.meta) {
+            const meta = document.createElement("div");
+            meta.className = "msg-meta" + (msg.truncated ? " warn" : "");
+            meta.textContent = msg.meta;
+            body.appendChild(meta);
+          }
+
+          div.appendChild(av);
+          div.appendChild(body);
+        } else {
+          div.textContent = msg.content;
+        }
+        messagesEl.appendChild(div);
+      }
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+
+    function saveHistory() {
+      localStorage.setItem("chat_history", JSON.stringify(chatHistory));
+    }
+
+    function getActiveModel() {
+      if (modelSelect.value === "custom") return customModel.value.trim();
+      return modelSelect.value;
     }
 
     function unlockApp() {
@@ -363,16 +654,18 @@
       }
     }
 
-    if (sessionStorage.getItem("auth_ok") === "1") {
-      unlockApp();
-    }
+    // Автоматическое растягивание поля ввода
+    promptEl.addEventListener("input", () => {
+      promptEl.style.height = "auto";
+      promptEl.style.height = Math.min(promptEl.scrollHeight, 180) + "px";
+    });
 
-    document.getElementById("lock-form").addEventListener("submit", async (e) => {
+    // Вход и выход
+    document.getElementById("lock-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const val = document.getElementById("lock-input").value;
       const err = document.getElementById("lock-error");
-      const hash = await sha256(val);
-      if (hash === PASS_HASH) {
+      if (sha256(val) === PASS_HASH) {
         sessionStorage.setItem("auth_ok", "1");
         err.textContent = "";
         unlockApp();
@@ -387,83 +680,33 @@
       location.reload();
     });
 
-    // Модели
-    const modelSelect = document.getElementById("model-select");
-    const customModel = document.getElementById("custom-model");
-
+    // Кнопки управления
     modelSelect.addEventListener("change", () => {
       toggleCustomInput();
       localStorage.setItem("selected_model", modelSelect.value);
     });
-
     customModel.addEventListener("input", () => {
       localStorage.setItem("custom_model", customModel.value.trim());
     });
-
     document.getElementById("load-models-btn").addEventListener("click", () => fetchModels(false));
-
-    function getActiveModel() {
-      if (modelSelect.value === "custom") {
-        return customModel.value.trim();
-      }
-      return modelSelect.value;
-    }
-
-    // Настройки
-    const modal = document.getElementById("settings-modal");
-    function openSettings() { modal.style.display = "flex"; }
-    function closeSettings() { modal.style.display = "none"; }
-
-    function loadSettings() {
-      document.getElementById("api-url").value = localStorage.getItem("api_url") || DEFAULT_URL;
-      document.getElementById("api-key").value = localStorage.getItem("api_key") || "";
-      document.getElementById("system-prompt").value = localStorage.getItem("system_prompt") || "";
-      customModel.value = localStorage.getItem("custom_model") || "";
-      renderModelOptions(cachedModels);
-    }
-
-    document.getElementById("settings-btn").addEventListener("click", openSettings);
-    document.getElementById("close-settings-btn").addEventListener("click", closeSettings);
-    document.getElementById("save-settings-btn").addEventListener("click", () => {
-      localStorage.setItem("api_url", document.getElementById("api-url").value.trim() || DEFAULT_URL);
-      localStorage.setItem("api_key", document.getElementById("api-key").value.trim());
-      localStorage.setItem("system_prompt", document.getElementById("system-prompt").value.trim());
-      closeSettings();
-      fetchModels(true);
-    });
-
-    // Чат
-    const messagesEl = document.getElementById("messages");
-    const promptEl = document.getElementById("prompt");
-    const sendBtn = document.getElementById("send-btn");
-
-    function renderMessages() {
-      messagesEl.innerHTML = "";
-      for (const msg of chatHistory) {
-        const div = document.createElement("div");
-        div.className = `msg ${msg.role}`;
-        div.textContent = msg.content;
-        if (msg.meta) {
-          const meta = document.createElement("div");
-          meta.className = "msg-meta";
-          meta.textContent = msg.meta;
-          div.appendChild(meta);
-        }
-        messagesEl.appendChild(div);
-      }
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-    }
-
-    function saveHistory() {
-      localStorage.setItem("chat_history", JSON.stringify(chatHistory));
-    }
-
     document.getElementById("new-chat-btn").addEventListener("click", () => {
       chatHistory = [];
       saveHistory();
       renderMessages();
     });
+    document.getElementById("settings-btn").addEventListener("click", openSettings);
+    document.getElementById("close-settings-btn").addEventListener("click", closeSettings);
+    document.getElementById("save-settings-btn").addEventListener("click", () => {
+      localStorage.setItem("api_url", document.getElementById("api-url").value.trim() || DEFAULT_URL);
+      localStorage.setItem("api_key", document.getElementById("api-key").value.trim());
+      const mt = parseInt(document.getElementById("max-tokens").value, 10);
+      localStorage.setItem("max_tokens", !isNaN(mt) && mt >= 256 ? String(mt) : String(DEFAULT_MAX_TOKENS));
+      localStorage.setItem("system_prompt", document.getElementById("system-prompt").value.trim());
+      closeSettings();
+      fetchModels(true);
+    });
 
+    // Отправка сообщения с индикатором ожидания, таймером и max_tokens
     async function sendMessage() {
       const text = promptEl.value.trim();
       if (!text) return;
@@ -481,11 +724,36 @@
         return;
       }
 
+      const maxTokens = parseInt(localStorage.getItem("max_tokens") || DEFAULT_MAX_TOKENS, 10) || DEFAULT_MAX_TOKENS;
+
       chatHistory.push({ role: "user", content: text });
       saveHistory();
       renderMessages();
       promptEl.value = "";
+      promptEl.style.height = "auto";
       sendBtn.disabled = true;
+      sendBtn.textContent = "Думаю...";
+
+      const loadingDiv = document.createElement("div");
+      loadingDiv.className = "msg assistant";
+      loadingDiv.innerHTML = `
+        <div class="avatar">✦</div>
+        <div class="msg-body">
+          <div class="thinking-wrap">
+            <span class="dots"><span></span><span></span><span></span></span>
+            <span class="status-text">Генерирую ответ... 0 сек</span>
+          </div>
+        </div>
+      `;
+      messagesEl.appendChild(loadingDiv);
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+
+      const statusText = loadingDiv.querySelector(".status-text");
+      let seconds = 0;
+      const timer = setInterval(() => {
+        seconds++;
+        statusText.textContent = `Генерирую ответ... ${seconds} сек`;
+      }, 1000);
 
       const payloadMessages = [];
       const sysPrompt = localStorage.getItem("system_prompt");
@@ -499,12 +767,13 @@
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`
+            Authorization: `Bearer ${apiKey}`,
           },
           body: JSON.stringify({
             model,
-            messages: payloadMessages
-          })
+            messages: payloadMessages,
+            max_tokens: maxTokens,
+          }),
         });
 
         const data = await res.json();
@@ -512,18 +781,24 @@
           throw new Error(data?.error?.message || `HTTP ${res.status}`);
         }
 
-        const reply = data.choices?.[0]?.message?.content || "(пустой ответ)";
+        const choice = data.choices?.[0];
+        const reply = choice?.message?.content || "(пустой ответ)";
+        const isCut = choice?.finish_reason === "length";
+        const cutNote = isCut ? " · ⚠ обрезано по лимиту" : "";
         const usage = data.usage
-          ? `${model} · ${data.usage.total_tokens} токенов`
-          : model;
+          ? `${model} · ${data.usage.total_tokens} токенов · ${seconds} сек${cutNote}`
+          : `${model} · ${seconds} сек${cutNote}`;
 
-        chatHistory.push({ role: "assistant", content: reply, meta: usage });
+        chatHistory.push({ role: "assistant", content: reply, meta: usage, truncated: isCut });
       } catch (err) {
         chatHistory.push({ role: "assistant", content: `Ошибка: ${err.message}` });
       } finally {
+        clearInterval(timer);
+        loadingDiv.remove();
         saveHistory();
         renderMessages();
         sendBtn.disabled = false;
+        sendBtn.textContent = "Отправить";
         promptEl.focus();
       }
     }
@@ -535,6 +810,10 @@
         sendMessage();
       }
     });
+
+    if (sessionStorage.getItem("auth_ok") === "1") {
+      unlockApp();
+    }
   </script>
 </body>
 </html>
