@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оставить отзыв — Прораб196 | Ремонт под ключ в Екатеринбурге</title>
+    <meta name="description" content="Выберите удобную площадку, чтобы оставить отзыв о ремонте под ключ от Прораб196 в Екатеринбурге.">
+    <style>
+        :root {
+            --bg-color: #f4f5f7;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border-radius: 20px;
+            --shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.08), 0 4px 10px -4px rgba(0, 0, 0, 0.03);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 36px 24px 28px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        /* Блок с анимированной SVG-картинкой */
+        .hero-illustration {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: floatBounce 3.5s ease-in-out infinite;
+        }
+
+        @keyframes floatBounce {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-6px) rotate(-4deg); }
+            75% { transform: translateY(-3px) rotate(4deg); }
+        }
+
+        /* Анимация подмигивания правого глаза */
+        .eye-wink {
+            transform-origin: 64px 44px;
+            animation: wink 4.5s ease-in-out infinite;
+        }
+
+        @keyframes wink {
+            0%, 42%, 52%, 100% { transform: scaleY(1); }
+            46%, 48% { transform: scaleY(0.15); }
+        }
+
+        /* Анимация искорок вокруг */
+        .sparkle-1 {
+            transform-origin: 18px 22px;
+            animation: twinkle 2.4s ease-in-out infinite;
+        }
+        .sparkle-2 {
+            transform-origin: 84px 24px;
+            animation: twinkle 2.8s ease-in-out infinite 0.6s;
+        }
+        .sparkle-3 {
+            transform-origin: 80px 76px;
+            animation: twinkle 3.1s ease-in-out infinite 1.2s;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.7); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+
+        .stars {
+            color: #f59e0b;
+            font-size: 20px;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            padding: 0 8px;
+        }
+
+        .links-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .link-btn {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text-main);
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            font-weight: 600;
+            font-size: 15px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .link-btn:hover {
+            transform: translateY(-2px);
+            background-color: #ffffff;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+        }
+
+        .link-btn:active {
+            transform: translateY(0);
+        }
+
+        .icon-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 14px;
+            font-weight: 800;
+            font-size: 17px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .btn-text {
+            text-align: left;
+            flex-grow: 1;
+        }
+
+        .btn-text span {
+            display: block;
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .arrow {
+            color: #9ca3af;
+            font-size: 18px;
+            transition: transform 0.15s ease;
+        }
+
+        .link-btn:hover .arrow {
+            transform: translateX(3px);
+            color: var(--text-main);
+        }
+
+        /* Фирменные цвета площадок */
+        .ymaps .icon-badge { background-color: #ff4433; }
+        .ymaps:hover { border-color: #ff4433; }
+
+        .yuslugi .icon-badge { background-color: #ffcc00; color: #111827; }
+        .yuslugi:hover { border-color: #eab308; }
+
+        .avito .icon-badge { background-color: #00aaff; }
+        .avito:hover { border-color: #00aaff; }
+
+        .profi .icon-badge { background-color: #f33b2e; }
+        .profi:hover { border-color: #f33b2e; }
+
+        .footer {
+            border-top: 1px solid #f3f4f6;
+            padding-top: 16px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .footer a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Анимированная векторная иллюстрация -->
+        <div class="hero-illustration" aria-hidden="true">
+            <svg viewBox="0 0 100 100" width="96" height="96" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="faceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFE45E" />
+                        <stop offset="100%" stop-color="#FFB703" />
+                    </linearGradient>
+                    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+                        <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#F59E0B" flood-opacity="0.35" />
+                    </filter>
+                </defs>
+
+                <!-- Мерцающие искорки -->
+                <path class="sparkle-1" d="M18 14 L20 20 L26 22 L20 24 L18 30 L16 24 L10 22 L16 20 Z" fill="#F59E0B" />
+                <path class="sparkle-2" d="M84 18 L85.5 22.5 L90 24 L85.5 25.5 L84 30 L82.5 25.5 L78 24 L82.5 22.5 Z" fill="#3B82F6" />
+                <circle class="sparkle-3" cx="80" cy="76" r="4" fill="#FBBF24" />
+
+                <!-- Основной круг -->
+                <circle cx="50" cy="50" r="34" fill="url(#faceGrad)" filter="url(#softShadow)" />
+
+                <!-- Румянец -->
+                <ellipse cx="30" cy="55" rx="5.5" ry="3.5" fill="#FF7B54" opacity="0.45" />
+                <ellipse cx="70" cy="55" rx="5.5" ry="3.5" fill="#FF7B54" opacity="0.45" />
+
+                <!-- Левый глаз -->
+                <circle cx="36" cy="44" r="4.5" fill="#1F2937" />
+                <circle cx="34.5" cy="42.5" r="1.5" fill="#FFFFFF" />
+
+                <!-- Правый глаз (подмигивающий) -->
+                <g class="eye-wink">
+                    <circle cx="64" cy="44" r="4.5" fill="#1F2937" />
+                    <circle cx="62.5" cy="42.5" r="1.5" fill="#FFFFFF" />
+                </g>
+
+                <!-- Широкая добрая улыбка -->
+                <path d="M 35 58 Q 50 74 65 58" fill="none" stroke="#1F2937" stroke-width="4.5" stroke-linecap="round" />
+            </svg>
+        </div>
+
+        <div class="stars">★★★★★</div>
+        <h1>Спасибо за доверие!</h1>
+        <p class="subtitle">Буду очень благодарен за пару строк о моей работе. Выберите удобную площадку:</p>
+
+        <div class="links-list">
+            <!-- Яндекс Карты -->
+            <a href="ВАША_ССЫЛКА_НА_ЯНДЕКС_КАРТЫ" target="_blank" rel="noopener noreferrer" class="link-btn ymaps">
+                <div class="icon-badge">Я</div>
+                <div class="btn-text">
+                    Яндекс Карты
+                    <span>Оставить отзыв о компании</span>
+                </div>
+                <div class="arrow">→</div>
+            </a>
+
+            <!-- Яндекс Услуги (Яндекс Мастер) -->
+            <a href="ВАША_ССЫЛКА_НА_ЯНДЕКС_УСЛУГИ" target="_blank" rel="noopener noreferrer" class="link-btn yuslugi">
+                <div class="icon-badge">У</div>
+                <div class="btn-text">
+                    Яндекс Услуги (Мастер)
+                    <span>Оценить работу мастера</span>
+                </div>
+                <div class="arrow">→</div>
+            </a>
+
+            <!-- Авито -->
+            <a href="ВАША_ССЫЛКА_НА_АВИТО" target="_blank" rel="noopener noreferrer" class="link-btn avito">
+                <div class="icon-badge">А</div>
+                <div class="btn-text">
+                    Авито
+                    <span>Написать отзыв в профиле</span>
+                </div>
+                <div class="arrow">→</div>
+            </a>
+
+            <!-- Профи.ру -->
+            <a href="ВАША_ССЫЛКА_НА_ПРОФИ_РУ" target="_blank" rel="noopener noreferrer" class="link-btn profi">
+                <div class="icon-badge">П</div>
+                <div class="btn-text">
+                    Профи.ру
+                    <span>Поставить оценку на Профи</span>
+                </div>
+                <div class="arrow">→</div>
+            </a>
+        </div>
+
+        <div class="footer">
+            Вернуться на сайт <a href="https://prorab196.ru">prorab196.ru</a>
+        </div>
+    </div>
+
+</body>
+</html>
