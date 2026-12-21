@@ -108,6 +108,7 @@
       font-size: 14px;
       outline: none;
     }
+    select { max-width: 240px; }
     select:focus, .text-input:focus { border-color: var(--accent); }
 
     .btn {
@@ -239,14 +240,9 @@
     <header>
       <div class="header-left">
         <select id="model-select">
-          <button class="btn" id="load-models-btn" title="Обновить список моделей">↻</button>
-          <option value="anthropic/claude-sonnet-4-5">Claude Sonnet</option>
-          <option value="anthropic/claude-opus-4-5">Claude Opus</option>
-          <option value="openai/gpt-4o-mini">GPT-4o mini (дешёвый)</option>
-          <option value="deepseek/deepseek-chat">DeepSeek Chat (дешёвый)</option>
-          <option value="google/gemini-2.5-flash">Gemini Flash (дешёвый)</option>
           <option value="custom">Своя модель...</option>
         </select>
+        <button class="btn" id="load-models-btn" title="Загрузить список моделей">↻</button>
         <input type="text" id="custom-model" class="text-input" placeholder="ID модели" style="display:none; width:160px;" />
       </div>
       <div class="header-right">
@@ -274,7 +270,7 @@
       </label>
       <label>
         API Key (Crazyrouter)
-        <input type="password" id="api-key" class="text-input" placeholder="sk-awZ0zuU5beSyku1RUv9zSmK5BVymA1jhOxaPIEN5YsZFoxiN" />
+        <input type="password" id="api-key" class="text-input" placeholder="sk-..." />
       </label>
       <label>
         Системный промпт (по желанию)
@@ -288,11 +284,11 @@
   </div>
 
   <script>
-    // SHA-256 хэш заданного пароля (в открытом виде в коде не хранится)
     const PASS_HASH = "ab628dfe91bd9afd73bc53e5e105da9e3a97a04dd8dab1a3ddea1d921848d68e";
-
     const DEFAULT_URL = "https://crazyrouter.com/v1";
+
     let chatHistory = JSON.parse(localStorage.getItem("chat_history") || "[]");
+    let cachedModels = JSON.parse(localStorage.getItem("cached_models") || "[]");
 
     async function sha256(str) {
       const buf = new TextEncoder().encode(str);
@@ -302,6 +298,59 @@
         .join("");
     }
 
+    function renderModelOptions(ids) {
+      const modelSelect = document.getElementById("model-select");
+      const current = localStorage.getItem("selected_model") || "";
+      modelSelect.innerHTML = ids
+        .map(id => `<option value="${id}">${id}</option>`)
+        .join("") + `<option value="custom">Своя модель...</option>`;
+
+      if (current && (ids.includes(current) || current === "custom")) {
+        modelSelect.value = current;
+      } else if (ids.length > 0) {
+        modelSelect.value = ids[0];
+      } else {
+        modelSelect.value = "custom";
+      }
+      toggleCustomInput();
+    }
+
+    function toggleCustomInput() {
+      const modelSelect = document.getElementById("model-select");
+      const customModel = document.getElementById("custom-model");
+      customModel.style.display = modelSelect.value === "custom" ? "inline-block" : "none";
+    }
+
+    async function fetchModels(silent = false) {
+      const apiKey = localStorage.getItem("api_key");
+      const apiUrl = (localStorage.getItem("api_url") || DEFAULT_URL).replace(/\/+$/, "");
+      if (!apiKey) {
+        if (!silent) openSettings();
+        return;
+      }
+
+      const btn = document.getElementById("load-models-btn");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${apiUrl}/models`, {
+          headers: { "Authorization": `Bearer ${apiKey}` }
+        });
+        const data = await res.json();
+        const ids = (data.data || []).map(m => m.id).sort();
+        if (!ids.length) throw new Error("Список моделей пуст");
+
+        cachedModels = ids;
+        localStorage.setItem("cached_models", JSON.stringify(ids));
+        renderModelOptions(ids);
+        localStorage.setItem("selected_model", document.getElementById("model-select").value);
+        if (!silent) alert(`Загружено моделей: ${ids.length}`);
+      } catch (e) {
+        if (!silent) alert(`Не удалось загрузить модели: ${e.message}`);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     function unlockApp() {
       document.getElementById("lock-screen").style.display = "none";
       document.getElementById("app").style.display = "flex";
@@ -309,10 +358,11 @@
       renderMessages();
       if (!localStorage.getItem("api_key")) {
         openSettings();
+      } else if (!cachedModels.length) {
+        fetchModels(true);
       }
     }
 
-    // Проверка сохранённой сессии
     if (sessionStorage.getItem("auth_ok") === "1") {
       unlockApp();
     }
@@ -342,7 +392,7 @@
     const customModel = document.getElementById("custom-model");
 
     modelSelect.addEventListener("change", () => {
-      customModel.style.display = modelSelect.value === "custom" ? "inline-block" : "none";
+      toggleCustomInput();
       localStorage.setItem("selected_model", modelSelect.value);
     });
 
@@ -350,9 +400,11 @@
       localStorage.setItem("custom_model", customModel.value.trim());
     });
 
+    document.getElementById("load-models-btn").addEventListener("click", () => fetchModels(false));
+
     function getActiveModel() {
       if (modelSelect.value === "custom") {
-        return customModel.value.trim() || "openai/gpt-4o-mini";
+        return customModel.value.trim();
       }
       return modelSelect.value;
     }
@@ -366,11 +418,8 @@
       document.getElementById("api-url").value = localStorage.getItem("api_url") || DEFAULT_URL;
       document.getElementById("api-key").value = localStorage.getItem("api_key") || "";
       document.getElementById("system-prompt").value = localStorage.getItem("system_prompt") || "";
-
-      const savedModel = localStorage.getItem("selected_model");
-      if (savedModel) modelSelect.value = savedModel;
       customModel.value = localStorage.getItem("custom_model") || "";
-      customModel.style.display = modelSelect.value === "custom" ? "inline-block" : "none";
+      renderModelOptions(cachedModels);
     }
 
     document.getElementById("settings-btn").addEventListener("click", openSettings);
@@ -380,6 +429,7 @@
       localStorage.setItem("api_key", document.getElementById("api-key").value.trim());
       localStorage.setItem("system_prompt", document.getElementById("system-prompt").value.trim());
       closeSettings();
+      fetchModels(true);
     });
 
     // Чат
@@ -426,6 +476,11 @@
       }
 
       const model = getActiveModel();
+      if (!model) {
+        alert("Выбери модель или нажми ↻ для загрузки списка.");
+        return;
+      }
+
       chatHistory.push({ role: "user", content: text });
       saveHistory();
       renderMessages();
@@ -480,32 +535,6 @@
         sendMessage();
       }
     });
-
-    document.getElementById("load-models-btn").addEventListener("click", async () => {
-  const apiKey = localStorage.getItem("api_key");
-  const apiUrl = (localStorage.getItem("api_url") || DEFAULT_URL).replace(/\/+$/, "");
-  if (!apiKey) return openSettings();
-
-  try {
-    const res = await fetch(`${apiUrl}/models`, {
-      headers: { "Authorization": `Bearer ${apiKey}` }
-    });
-    const data = await res.json();
-    const ids = (data.data || []).map(m => m.id).sort();
-    if (!ids.length) return alert("Список моделей пуст");
-
-    const current = modelSelect.value;
-    modelSelect.innerHTML = ids
-      .map(id => `<option value="${id}">${id}</option>`)
-      .join("") + `<option value="custom">Своя модель...</option>`;
-
-    if (ids.includes(current)) modelSelect.value = current;
-    localStorage.setItem("selected_model", modelSelect.value);
-    alert(`Загружено моделей: ${ids.length}`);
-  } catch (e) {
-    alert(`Не удалось загрузить модели: ${e.message}`);
-  }
-});
   </script>
 </body>
 </html>
