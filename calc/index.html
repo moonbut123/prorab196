@@ -1,1493 +1,1073 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Калькулятор ремонта — ПРОРАБ.ЕКБ</title>
-  <meta name="theme-color" content="#151b26" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Прораб 196 — смета ремонта</title>
+<script src="https://st.max.ru/js/max-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3EFE6; --card:#FFFDF8; --ink:#1B1A17;
+  --muted:#7A7466; --line:#E2DBCC; --accent:#FFC21A; --accent2:#FF6B2C;
+  --ok:#2E9E5B; --r:20px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:Manrope,system-ui,sans-serif;color:var(--ink);background:var(--paper);
+  background-image:
+    linear-gradient(rgba(27,26,23,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(27,26,23,.045) 1px,transparent 1px);
+  background-size:22px 22px;
+  min-height:100vh;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.app{max-width:560px;margin:0 auto;padding:14px 16px calc(130px + var(--safe-b))}
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.brand{display:flex;gap:10px;align-items:center}
+.brand__mark{width:40px;height:40px;border-radius:12px;background:var(--ink);color:var(--accent);
+  display:grid;place-items:center;font-family:Unbounded;font-weight:800;font-size:18px;
+  box-shadow:3px 3px 0 var(--accent)}
+.brand b{display:block;font-family:Unbounded;font-size:14px;letter-spacing:.3px}
+.brand small{color:var(--muted);font-size:12px}
+.top__call{display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:999px;
+  border:1.5px solid var(--ink);font-weight:700;font-size:13px;text-decoration:none;color:var(--ink);background:var(--card)}
+.top__call svg{width:15px;height:15px}
 
-  <!-- SDK мини-приложений мессенджера MAX -->
-  <script src="https://st.max.ru/js/max-web-app.js"></script>
+/* hero */
+.hero h1{font-family:Unbounded;font-weight:800;font-size:28px;line-height:1.12;margin:0 0 8px;letter-spacing:-.5px}
+.hero mark{background:linear-gradient(transparent 55%,var(--accent) 55% 92%,transparent 92%);color:inherit;padding:0 2px}
+.hero p{margin:0 0 18px;color:var(--muted);font-size:14.5px}
 
-  <style>
-    :root {
-      --dark: #151b26;
-      --dark-elevated: #1e2736;
-      --accent: #f5a623;
-      --accent-hover: #ffba42;
-      --accent-soft: #fff6e5;
-      --accent-dark: #c97f08;
-      --bg: #eef2f7;
-      --surface: #ffffff;
-      --surface-muted: #f4f6fa;
-      --text: #151b26;
-      --muted: #647084;
-      --border: #dfe5ef;
-      --success: #16a34a;
-      --danger: #dc2626;
-      --radius-lg: 18px;
-      --radius-md: 13px;
-      --radius-sm: 10px;
-      --shadow-sm: 0 2px 10px rgba(21, 27, 38, 0.04);
-      --shadow-md: 0 10px 28px rgba(21, 27, 38, 0.08);
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 14px);
-    }
+/* switch */
+.switch{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--ink);
+  border-radius:18px;padding:5px;margin-bottom:20px}
+.switch button{position:relative;z-index:1;padding:13px 8px;border-radius:14px;color:#BDB6A6;
+  font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;transition:color .3s}
+.switch button svg{width:18px;height:18px}
+.switch button.is-active{color:var(--ink)}
+.switch__thumb{position:absolute;top:5px;left:5px;width:calc(50% - 5px);height:calc(100% - 10px);
+  background:var(--accent);border-radius:14px;transition:transform .45s cubic-bezier(.7,-0.2,.25,1.3)}
+.switch[data-mode="bath"] .switch__thumb{transform:translateX(100%)}
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+/* calc sections */
+.calc{display:none;animation:fadeUp .45s ease both}
+.calc.is-active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
-    html {
-      scroll-behavior: smooth;
-    }
+.step{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);
+  padding:16px 16px 18px;margin-bottom:12px;position:relative;overflow:hidden}
+.step__head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.step__num{font-family:Unbounded;font-weight:800;font-size:22px;color:transparent;
+  -webkit-text-stroke:1.3px var(--ink);line-height:1}
+.step__title{font-weight:800;font-size:16px}
+.step__hint{margin-left:auto;font-size:12px;color:var(--muted)}
 
-    body {
-      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
-      background:
-        radial-gradient(circle at 15% 0%, rgba(245, 166, 35, 0.12) 0%, transparent 45%),
-        radial-gradient(circle at 85% 15%, rgba(21, 27, 38, 0.06) 0%, transparent 45%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.42;
-      -webkit-font-smoothing: antialiased;
-      padding-bottom: calc(104px + var(--safe-bottom));
-      min-height: 100vh;
-    }
+/* tiles */
+.tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+.tiles--2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{position:relative;text-align:left;padding:12px;border-radius:14px;border:1.5px solid var(--line);
+  background:#FBF8F1;transition:all .2s;min-height:70px;min-width:0;overflow:hidden}
+.tile b{display:block;font-size:13.5px;font-weight:800;margin-bottom:3px;padding-right:16px;
+  line-height:1.25;overflow-wrap:break-word;word-break:break-word}
+.tile span{display:block;font-size:11.5px;color:var(--muted);line-height:1.3;overflow-wrap:break-word}
+.tile i{display:block;font-style:normal;font-size:12px;font-weight:700;margin-top:6px;color:var(--accent2)}
+.tile.is-on{background:var(--ink);border-color:var(--ink);color:#fff;transform:translateY(-1px);
+  box-shadow:0 6px 0 -2px var(--accent)}
+.tile.is-on span{color:#C9C2B2}
+.tile.is-on i{color:var(--accent)}
+.tile.is-on::after{content:"";position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 0 3px rgba(255,194,26,.25)}
+.included{margin-top:12px;padding:10px 12px;border-radius:12px;background:#FFF6D6;font-size:12.5px;line-height:1.45;
+  border:1px dashed #E8C55A}
+.included b{font-weight:800}
 
-    /* HEADER */
-    .app-header {
-      background: linear-gradient(135deg, #151b26 0%, #202a3c 100%);
-      color: #fff;
-      padding: calc(12px + var(--safe-top)) 16px 15px;
-      border-radius: 0 0 22px 22px;
-      box-shadow: 0 10px 28px rgba(21, 27, 38, 0.18);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-    .app-header-inner {
-      max-width: 560px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-    .brand-logo {
-      width: 38px;
-      height: 38px;
-      background: linear-gradient(135deg, #ffba42 0%, #f5a623 100%);
-      color: var(--dark);
-      border-radius: 11px;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 19px;
-      flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(245, 166, 35, 0.35);
-    }
-    .brand-title {
-      font-weight: 800;
-      font-size: 15.5px;
-      letter-spacing: 0.3px;
-      line-height: 1.15;
-    }
-    .brand-title span {
-      color: var(--accent);
-    }
-    .brand-sub {
-      font-size: 11.5px;
-      color: #aeb8c9;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .dot-online {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #4ade80;
-      box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.65);
-      animation: pulseOnline 2s infinite;
-      flex-shrink: 0;
-    }
-    @keyframes pulseOnline {
-      0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.65); }
-      70% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
-    }
-    .app-badge {
-      background: rgba(245, 166, 35, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(245, 166, 35, 0.38);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 6px 10px;
-      border-radius: 99px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
+@media (max-width:360px){
+  .tile b{font-size:12.5px}
+  .tile{padding:10px}
+}
 
-    /* LAYOUT */
-    .app-wrap {
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 14px 14px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+/* area tape */
+.area{display:flex;align-items:flex-end;gap:6px;margin-bottom:10px}
+.area input{width:120px;border:0;background:none;font-family:Unbounded;font-weight:800;font-size:40px;
+  padding:0;outline:none;-moz-appearance:textfield}
+.area input::-webkit-outer-spin-button,.area input::-webkit-inner-spin-button{-webkit-appearance:none}
+.area em{font-style:normal;font-family:Unbounded;font-weight:700;font-size:18px;margin-bottom:8px}
+.tape{-webkit-appearance:none;appearance:none;width:100%;height:58px;background:transparent;margin:0;--p:30%}
+.tape::-webkit-slider-runnable-track{height:58px;border-radius:14px;
+  background:
+    repeating-linear-gradient(90deg,rgba(27,26,23,.85) 0 2px,transparent 2px 48px) left bottom/100% 24px no-repeat,
+    repeating-linear-gradient(90deg,rgba(27,26,23,.45) 0 1px,transparent 1px 9.6px) left bottom/100% 12px no-repeat,
+    linear-gradient(90deg,var(--accent) var(--p),#EAE4D6 var(--p));
+  border:1.5px solid var(--ink)}
+.tape::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:58px;margin-top:-1.5px;border-radius:4px;
+  background:var(--accent2);box-shadow:0 0 0 5px rgba(255,107,44,.22)}
+.tape::-moz-range-track{height:58px;border-radius:14px;border:1.5px solid var(--ink);
+  background:
+    repeating-linear-gradient(90deg,rgba(27,26,23,.85) 0 2px,transparent 2px 48px) left bottom/100% 24px no-repeat,
+    repeating-linear-gradient(90deg,rgba(27,26,23,.45) 0 1px,transparent 1px 9.6px) left bottom/100% 12px no-repeat,
+    linear-gradient(90deg,var(--accent) var(--p),#EAE4D6 var(--p))}
+.tape::-moz-range-thumb{width:8px;height:58px;border:0;border-radius:4px;background:var(--accent2)}
+.tape__scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px;font-weight:600}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.quick button{padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);font-size:12.5px;font-weight:700;background:#FBF8F1}
+.quick button.is-on{border-color:var(--ink);background:var(--ink);color:var(--accent)}
 
-    /* MODE SWITCHER */
-    .mode-switcher {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--dark);
-      padding: 5px;
-      border-radius: 16px;
-      box-shadow: var(--shadow-md);
-    }
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: #b7c1d1;
-      padding: 12px 10px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      font-weight: 800;
-      font-family: inherit;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .mode-btn.active {
-      background: linear-gradient(135deg, #ffba42 0%, #f5a623 100%);
-      color: var(--dark);
-      box-shadow: 0 4px 14px rgba(245, 166, 35, 0.32);
-    }
+/* stepper */
+.stepper{display:flex;align-items:center;gap:0;border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
+.stepper button{width:44px;height:44px;font-size:22px;font-weight:700;display:grid;place-items:center}
+.stepper button:active{background:var(--accent)}
+.stepper input{width:64px;text-align:center;border:0;outline:none;font-weight:800;font-size:17px;background:none;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.row__text b{display:block;font-size:14.5px}
+.row__text span{font-size:12px;color:var(--muted)}
 
-    /* CARDS */
-    .card {
-      background: var(--surface);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      border: 1px solid rgba(21, 27, 38, 0.06);
-      box-shadow: var(--shadow-sm);
-    }
-    .sec-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .sec-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .step-num {
-      width: 22px;
-      height: 22px;
-      border-radius: 7px;
-      background: var(--dark);
-      color: var(--accent);
-      font-size: 11.5px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .sec-title {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      color: var(--dark);
-    }
-    .sec-hint {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      background: var(--surface-muted);
-      padding: 3px 8px;
-      border-radius: 99px;
-      white-space: nowrap;
-    }
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:9px 12px 9px 9px;border-radius:999px;
+  border:1.5px solid var(--line);background:#FBF8F1;font-size:13px;font-weight:700;transition:all .2s;text-align:left}
+.chip__ico{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;
+  font-size:14px;line-height:1;transition:all .2s;flex:none}
+.chip small{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
+.chip.is-on{border-color:var(--ink);background:var(--accent)}
+.chip.is-on .chip__ico{background:var(--ink);color:var(--accent);transform:rotate(360deg)}
+.chip.is-on small{color:#5b4a10}
 
-    /* TARIFFS GRID */
-    .tariffs-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
-    }
-    .tariff-btn {
-      position: relative;
-      text-align: left;
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.18s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 98px;
-    }
-    .tariff-btn:active {
-      transform: scale(0.985);
-    }
-    .tariff-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      box-shadow: 0 6px 16px rgba(245, 166, 35, 0.18);
-    }
-    .tariff-check {
-      position: absolute;
-      top: 9px;
-      right: 9px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 1.5px solid #cbd5e1;
-      display: grid;
-      place-items: center;
-      font-size: 10px;
-      font-weight: 800;
-      color: transparent;
-      background: #fff;
-      transition: all 0.16s ease;
-    }
-    .tariff-btn.active .tariff-check {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--dark);
-    }
-    .tariff-name {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--dark);
-      margin-bottom: 6px;
-      padding-right: 22px;
-      line-height: 1.2;
-    }
-    .tariff-price {
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--accent-dark);
-      background: #fff;
-      border: 1px solid rgba(245, 166, 35, 0.35);
-      padding: 3px 7px;
-      border-radius: 7px;
-      width: fit-content;
-      margin-bottom: 6px;
-    }
-    .tariff-sub {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.28;
-    }
+/* checklist */
+.checks{display:grid;gap:6px}
+.check{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;border:1.5px solid var(--line);
+  background:#FBF8F1;text-align:left;transition:all .2s}
+.check__box{width:24px;height:24px;border-radius:7px;border:1.8px solid var(--ink);display:grid;place-items:center;flex:none;transition:all .2s}
+.check__box svg{width:14px;height:14px;opacity:0;transform:scale(.4);transition:all .2s}
+.check b{display:block;font-size:13.5px}
+.check span{font-size:11.5px;color:var(--muted)}
+.check i{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:800;white-space:nowrap}
+.check.is-on{border-color:var(--ink);background:#fff}
+.check.is-on .check__box{background:var(--accent)}
+.check.is-on .check__box svg{opacity:1;transform:none}
 
-    /* AREA SLIDER */
-    .area-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .preset-btn {
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--dark);
-      cursor: pointer;
-      font-family: inherit;
-      transition: 0.16s;
-    }
-    .preset-btn.active {
-      background: var(--dark);
-      color: var(--accent);
-      border-color: var(--dark);
-      box-shadow: 0 3px 8px rgba(21, 27, 38, 0.18);
-    }
-    .area-input-box {
-      display: inline-flex;
-      align-items: center;
-      background: var(--accent-soft);
-      border: 2px solid var(--accent);
-      border-radius: 11px;
-      padding: 4px 10px;
-      flex-shrink: 0;
-    }
-    .area-input-box input {
-      width: 54px;
-      border: none;
-      background: transparent;
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--dark);
-      text-align: right;
-      font-family: inherit;
-      outline: none;
-    }
-    .area-input-box span {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-left: 4px;
-    }
+/* toggle */
+.toggle{width:54px;height:32px;border-radius:999px;background:#DDD6C7;position:relative;transition:background .25s;flex:none;border:1.5px solid var(--ink)}
+.toggle::after{content:"";position:absolute;top:2.5px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;
+  border:1.5px solid var(--ink);transition:transform .3s cubic-bezier(.6,-0.3,.3,1.4)}
+.toggle.is-on{background:var(--accent)}
+.toggle.is-on::after{transform:translateX(20px)}
 
-    .range-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 8px;
-      border-radius: 99px;
-      background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill, 25%), #dde3ee var(--fill, 25%), #dde3ee 100%);
-      outline: none;
-      cursor: pointer;
-    }
-    .range-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: #fff;
-      border: 4px solid var(--accent);
-      box-shadow: 0 3px 10px rgba(21, 27, 38, 0.28);
-      cursor: pointer;
-      transition: transform 0.12s;
-    }
-    .range-slider::-webkit-slider-thumb:active {
-      transform: scale(1.12);
-    }
-    .range-marks {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10.5px;
-      color: var(--muted);
-      font-weight: 700;
-      margin-top: 7px;
-    }
+/* plan */
+.plan{background:#22364F;border-radius:16px;padding:6px;margin-bottom:14px;position:relative;
+  background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);
+  background-size:14px 14px}
+.plan svg{width:100%;height:auto;display:block}
+.plan__stats{position:absolute;right:12px;top:10px;text-align:right;color:#CFE0F5;font-size:11px;line-height:1.5;font-weight:600}
+.plan__stats b{color:#fff;font-size:13px}
+.dims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dim label{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:5px}
+.dim .stepper button{width:32px;height:40px;font-size:18px}
+.dim .stepper input{width:100%;font-size:15px;min-width:0}
 
-    /* SEGMENTED CONTROLS */
-    .seg-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--surface-muted);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      gap: 4px;
-    }
-    .seg-grid-3 {
-      grid-template-columns: repeat(3, 1fr);
-    }
-    .seg-btn {
-      border: none;
-      background: transparent;
-      padding: 9px 6px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.16s ease;
-    }
-    .seg-btn.active {
-      background: #fff;
-      color: var(--dark);
-      box-shadow: 0 2px 8px rgba(21, 27, 38, 0.08);
-    }
+.disclaimer{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.5;margin:18px 8px 0}
 
-    /* BATH EXTRAS */
-    .extras-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--muted);
-      margin: 12px 0 7px;
-    }
-    .bath-extras {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .extra-chip {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 3px;
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-radius: 11px;
-      padding: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--dark);
-      cursor: pointer;
-      text-align: left;
-      font-family: inherit;
-      transition: all 0.16s ease;
-    }
-    .extra-chip.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      box-shadow: 0 3px 10px rgba(245, 166, 35, 0.16);
-    }
-    .extra-chip span.plus {
-      font-size: 11px;
-      color: var(--accent-dark);
-      font-weight: 800;
-    }
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 12px calc(12px + var(--safe-b))}
+.bar__in{max-width:536px;margin:0 auto;background:var(--ink);color:#fff;border-radius:22px;padding:12px 12px 12px 18px;
+  display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.bar__sum small{display:block;font-size:11px;color:#A9A293;font-weight:600}
+.bar__sum b{font-family:Unbounded;font-size:21px;color:var(--accent);font-weight:700;white-space:nowrap}
+.bar__btn{margin-left:auto;background:var(--accent);color:var(--ink);font-weight:800;font-size:14.5px;
+  padding:14px 18px;border-radius:16px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.bar__btn svg{width:18px;height:18px}
+.bump{animation:bump .35s ease}
+@keyframes bump{40%{transform:scale(1.06)}}
 
-    /* SELECT */
-    .select-box {
-      width: 100%;
-      padding: 12px 13px;
-      border: 1.5px solid var(--border);
-      border-radius: 11px;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--dark);
-      background: #f8fafc;
-      font-family: inherit;
-      outline: none;
-      margin-top: 12px;
-      transition: 0.16s;
-    }
-    .select-box:focus {
-      border-color: var(--accent);
-      background: #fff;
-    }
+/* sheet */
+.overlay{position:fixed;inset:0;background:rgba(20,19,17,.55);backdrop-filter:blur(3px);z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+.overlay.is-open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.9,.25,1);
+  max-height:92vh;overflow-y:auto;padding:0 12px calc(14px + var(--safe-b))}
+.sheet.is-open{transform:none}
+.sheet__grip{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.7);margin:10px auto}
+.receipt{max-width:536px;margin:0 auto;background:var(--card);padding:22px 18px 18px;position:relative;
+  border-radius:4px 4px 18px 18px;font-size:13.5px}
+.receipt::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px;
+  background:radial-gradient(circle at 10px 0,transparent 7px,var(--card) 7.5px) 0 0/20px 10px repeat-x}
+.receipt__head{text-align:center;border-bottom:2px dashed var(--line);padding-bottom:14px;margin-bottom:12px}
+.receipt__head b{font-family:Unbounded;font-size:16px;display:block}
+.receipt__head span{font-size:12px;color:var(--muted)}
+.line{display:flex;align-items:flex-end;gap:6px;padding:6px 0}
+.line__name{max-width:65%}
+.line__name small{display:block;color:var(--muted);font-size:11px}
+.line__dots{flex:1;border-bottom:1.5px dotted #BFB7A6;margin-bottom:4px}
+.line__sum{font-weight:800;white-space:nowrap}
+.total{border-top:2px dashed var(--line);margin-top:10px;padding-top:12px;display:flex;justify-content:space-between;align-items:center}
+.total span{font-weight:700}
+.total b{font-family:Unbounded;font-size:24px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.meta div{background:#F4EFE2;border-radius:12px;padding:10px}
+.meta small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.meta b{font-size:14px}
+.stamp{position:absolute;right:16px;top:58px;transform:rotate(-12deg);border:2.5px solid var(--accent2);color:var(--accent2);
+  font-family:Unbounded;font-size:10px;font-weight:800;padding:5px 8px;border-radius:8px;opacity:.8;letter-spacing:.5px}
 
-    /* SUMMARY DARK CARD */
-    .scope-box {
-      background: linear-gradient(145deg, #151b26 0%, #232e42 100%);
-      color: #fff;
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      box-shadow: var(--shadow-md);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .scope-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .scope-top span {
-      font-size: 12px;
-      color: #bcc6d6;
-      font-weight: 600;
-    }
-    .scope-top b {
-      font-size: 12.5px;
-      color: var(--accent);
-      white-space: nowrap;
-    }
-    .scope-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .scope-tag {
-      font-size: 11px;
-      font-weight: 700;
-      color: #e2e8f0;
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 3px 8px;
-      border-radius: 7px;
-    }
-    .scope-desc {
-      font-size: 12.5px;
-      color: #d3dbe8;
-      line-height: 1.48;
-    }
-
-    /* INPUTS */
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-    .app-input {
-      width: 100%;
-      padding: 13px 14px;
-      border-radius: 11px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--dark);
-      font-family: inherit;
-      outline: none;
-      transition: all 0.16s ease;
-    }
-    .app-input:focus {
-      border-color: var(--accent);
-      background: #fff;
-      box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.18);
-    }
-    .app-input.error {
-      border-color: var(--danger);
-      background: #fef2f2;
-    }
-    .form-error-msg {
-      display: none;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--danger);
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      padding: 8px 11px;
-      border-radius: 9px;
-    }
-    .form-error-msg.show {
-      display: block;
-    }
-
-    /* BOTTOM DOCK */
-    .bottom-dock {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 60;
-      background: rgba(21, 27, 38, 0.96);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #fff;
-      padding: 11px 14px calc(11px + var(--safe-bottom));
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.22);
-    }
-    .dock-inner {
-      max-width: 560px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .dock-price-info {
-      min-width: 0;
-    }
-    .dock-price-info span {
-      display: block;
-      font-size: 11px;
-      color: #aeb8c9;
-      font-weight: 600;
-    }
-    .dock-price-info b {
-      display: inline-block;
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--accent);
-      letter-spacing: -0.3px;
-      white-space: nowrap;
-      transition: transform 0.18s ease, color 0.18s ease;
-    }
-    .dock-price-info b.bump {
-      transform: scale(1.06);
-      color: #ffd073;
-    }
-    .btn-submit-max {
-      background: linear-gradient(135deg, #ffba42 0%, #f5a623 100%);
-      color: var(--dark);
-      border: none;
-      border-radius: 13px;
-      padding: 13px 20px;
-      font-size: 14px;
-      font-weight: 800;
-      font-family: inherit;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 5px 16px rgba(245, 166, 35, 0.36);
-      transition: transform 0.14s ease, opacity 0.14s ease;
-      flex-shrink: 0;
-    }
-    .btn-submit-max:disabled {
-      opacity: 0.7;
-      cursor: wait;
-    }
-    .btn-submit-max:active {
-      transform: scale(0.96);
-    }
-
-    /* MODAL */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 20, 30, 0.78);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-      z-index: 100;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-overlay.show {
-      display: flex;
-    }
-    .modal-card {
-      background: #fff;
-      color: var(--text);
-      width: 100%;
-      max-width: 390px;
-      border-radius: 22px;
-      padding: 26px 22px 22px;
-      text-align: center;
-      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.42);
-      animation: popUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    @keyframes popUp {
-      from { opacity: 0; transform: scale(0.92) translateY(10px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .modal-icon {
-      width: 62px;
-      height: 62px;
-      border-radius: 50%;
-      background: #ecfdf5;
-      color: var(--success);
-      font-size: 30px;
-      display: grid;
-      place-items: center;
-      margin: 0 auto 14px;
-      font-weight: 800;
-    }
-    .modal-card h3 {
-      font-size: 20px;
-      font-weight: 800;
-      margin-bottom: 8px;
-      color: var(--dark);
-    }
-    .modal-card p {
-      font-size: 13.5px;
-      color: var(--muted);
-      line-height: 1.48;
-      margin-bottom: 16px;
-    }
-    .modal-summary-pill {
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 12px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--dark);
-      margin-bottom: 18px;
-      line-height: 1.55;
-    }
-    .btn-modal-action {
-      width: 100%;
-      background: linear-gradient(135deg, #ffba42 0%, #f5a623 100%);
-      color: var(--dark);
-      border: none;
-      border-radius: 13px;
-      padding: 14px;
-      font-size: 14.5px;
-      font-weight: 800;
-      font-family: inherit;
-      cursor: pointer;
-    }
-
-    /* RESPONSIVE */
-    @media (max-width: 390px) {
-      .tariffs-grid,
-      .bath-extras {
-        grid-template-columns: 1fr;
-      }
-      .tariff-btn {
-        min-height: auto;
-      }
-      .mode-btn {
-        font-size: 12.5px;
-        padding: 11px 6px;
-      }
-      .dock-price-info b {
-        font-size: 17.5px;
-      }
-      .btn-submit-max {
-        padding: 12px 14px;
-        font-size: 13px;
-      }
-      .area-top {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .area-input-box {
-        align-self: flex-start;
-      }
-    }
-
-    @media (min-width: 600px) {
-      .app-wrap {
-        padding: 18px 16px 0;
-        gap: 14px;
-      }
-      .card, .scope-box {
-        padding: 18px;
-      }
-    }
-  </style>
+.lead{margin-top:16px;display:grid;gap:8px}
+.lead input{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;outline:none;font-size:15px}
+.lead input:focus{border-color:var(--ink)}
+.btn{width:100%;padding:15px;border-radius:16px;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn--main{background:var(--ink);color:var(--accent)}
+.btn--ghost{border:1.5px solid var(--ink);background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.5}
+.done{display:none;text-align:center;padding:16px 8px 4px}
+.done.is-show{display:block;animation:fadeUp .4s}
+.done__ico{width:56px;height:56px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;margin:0 auto 10px;font-size:28px}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-150%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;
+  font-size:13px;font-weight:700;z-index:50;transition:transform .35s}
+.toast.is-show{transform:translate(-50%,0)}
+</style>
 </head>
 <body>
+<div class="app">
 
-  <header class="app-header">
-    <div class="app-header-inner">
-      <div class="brand">
-        <div class="brand-logo">П</div>
-        <div>
-          <div class="brand-title">ПРОРАБ<span>.ЕКБ</span></div>
-          <div class="brand-sub"><span class="dot-online"></span> Александр · Смета онлайн</div>
-        </div>
-      </div>
-      <div class="app-badge">Замер 0 ₽</div>
+  <header class="top">
+    <div class="brand">
+      <div class="brand__mark">П</div>
+      <div><b>ПРОРАБ 196</b><small>онлайн-смета ремонта</small></div>
     </div>
+    <a class="top__call" id="callBtn" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+      Звонок
+    </a>
   </header>
 
-  <main class="app-wrap">
+  <section class="hero">
+    <h1>Сколько стоит <mark>ремонт</mark> под ключ?</h1>
+    <p>Отмечайте параметры — смета соберётся сама, как у прораба в блокноте.</p>
+  </section>
 
-    <div class="mode-switcher" id="categorySwitcher">
-      <button type="button" class="mode-btn active" data-cat="apartment">🏠 Квартира</button>
-      <button type="button" class="mode-btn" data-cat="bathroom">🚿 Санузел / Ванная</button>
-    </div>
+  <div class="switch" id="modeSwitch" data-mode="flat">
+    <div class="switch__thumb"></div>
+    <button data-mode="flat" class="is-active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>Квартира
+    </button>
+    <button data-mode="bath">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12h18v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V5a2 2 0 0 1 4 0"/><path d="M7 20l-1 2M17 20l1 2"/></svg>Санузел
+    </button>
+  </div>
 
-    <section class="card">
-      <div class="sec-head">
-        <div class="sec-title-wrap">
-          <span class="step-num">1</span>
-          <span class="sec-title" id="step1Title">Вид ремонта квартиры</span>
-        </div>
-        <span class="sec-hint">Прайс Екб</span>
+  <main>
+    <!-- ================= КВАРТИРА ================= -->
+    <section class="calc is-active" id="calc-flat">
+      <div class="step">
+        <div class="step__head"><span class="step__num">01</span><span class="step__title">Что ремонтируем</span></div>
+        <div class="tiles" id="flatObject"></div>
       </div>
-      <div class="tariffs-grid" id="tariffGrid"></div>
-    </section>
 
-    <section class="card">
-      <div class="sec-head">
-        <div class="sec-title-wrap">
-          <span class="step-num">2</span>
-          <span class="sec-title" id="step2Title">Площадь квартиры</span>
-        </div>
-        <span class="sec-hint">по полу</span>
+      <div class="step">
+        <div class="step__head"><span class="step__num">02</span><span class="step__title">Площадь квартиры</span><span class="step__hint">по полу</span></div>
+        <div class="area"><input type="number" id="flatAreaInput" inputmode="numeric" value="55"><em>м²</em></div>
+        <input type="range" class="tape" id="flatArea" min="15" max="200" step="1" value="55">
+        <div class="tape__scale"><span>15</span><span>60</span><span>105</span><span>150</span><span>200</span></div>
+        <div class="quick" id="flatQuick"></div>
       </div>
-      <div class="area-top">
-        <div class="presets" id="areaPresets"></div>
-        <div class="area-input-box">
-          <input type="number" id="areaInput" step="0.5" min="1.5" max="300" value="42" inputmode="decimal" />
-          <span>м²</span>
-        </div>
-      </div>
-      <input type="range" class="range-slider" id="areaRange" min="15" max="150" step="1" value="42" />
-      <div class="range-marks" id="rangeMarks">
-        <span>15 м²</span>
-        <span>50 м²</span>
-        <span>100 м²</span>
-        <span>150 м²</span>
-      </div>
-    </section>
 
-    <section class="card">
-      <div class="sec-head">
-        <div class="sec-title-wrap">
-          <span class="step-num">3</span>
-          <span class="sec-title">Параметры объекта</span>
+      <div class="step">
+        <div class="step__head"><span class="step__num">03</span><span class="step__title">Тип ремонта</span></div>
+        <div class="tiles tiles--2" id="flatLevel"></div>
+        <div class="included" id="flatLevelInc"></div>
+      </div>
+
+      <div class="step">
+        <div class="step__head"><span class="step__num">04</span><span class="step__title">Санузлы</span></div>
+        <div class="row">
+          <div class="row__text"><b>Количество санузлов</b><span id="bathsHint">плитка, сантехника, под ключ</span></div>
+          <div class="stepper">
+            <button data-act="baths-">−</button><input id="flatBaths" type="number" value="1" readonly><button data-act="baths+">+</button>
+          </div>
         </div>
       </div>
 
-      <div class="seg-grid" id="subTypeSwitch" style="margin-bottom: 10px;"></div>
-
-      <div class="seg-grid" id="matSwitch">
-        <button type="button" class="seg-btn active" data-mat="no">Только работы</button>
-        <button type="button" class="seg-btn" data-mat="yes">С черновыми материалами</button>
+      <div class="step">
+        <div class="step__head"><span class="step__num">05</span><span class="step__title">Дополнительно</span><span class="step__hint">по желанию</span></div>
+        <div class="chips" id="flatExtras"></div>
       </div>
 
-      <div id="bathExtrasWrap" style="display: none;">
-        <div class="extras-label">Дополнительные работы (по желанию):</div>
-        <div class="bath-extras" id="bathExtrasBox">
-          <button type="button" class="extra-chip" data-extra="installation" data-price="11000">
-            <span>Инсталляция</span>
-            <span class="plus">+11 000 ₽</span>
-          </button>
-          <button type="button" class="extra-chip" data-extra="shower" data-price="28000">
-            <span>Душ в стройисп.</span>
-            <span class="plus">+28 000 ₽</span>
-          </button>
-          <button type="button" class="extra-chip" data-extra="miter45" data-price="18000">
-            <span>Запил углов 45°</span>
-            <span class="plus">+18 000 ₽</span>
-          </button>
-          <button type="button" class="extra-chip" data-extra="warmfloor" data-price="10000">
-            <span>Тёплый пол</span>
-            <span class="plus">+10 000 ₽</span>
-          </button>
+      <div class="step">
+        <div class="step__head"><span class="step__num">06</span><span class="step__title">Материалы</span></div>
+        <div class="row">
+          <div class="row__text"><b>Черновые материалы</b><span>смеси, грунт, кабель, трубы, профиль — закупим сами</span></div>
+          <button class="toggle is-on" id="flatMat"></button>
         </div>
-      </div>
-
-      <select class="select-box" id="districtSelect">
-        <option value="Не указан">Район Екатеринбурга (необязательно)</option>
-        <option value="Академический">Академический</option>
-        <option value="ВИЗ">ВИЗ</option>
-        <option value="Уралмаш">Уралмаш</option>
-        <option value="Ботанический">Ботанический</option>
-        <option value="Центр / Ленинский">Центр / Ленинский</option>
-        <option value="Пионерский">Пионерский</option>
-        <option value="Широкая Речка">Широкая Речка</option>
-        <option value="ЖБИ / Кировский">ЖБИ / Кировский</option>
-        <option value="Октябрьский">Октябрьский</option>
-        <option value="Чкаловский">Чкаловский</option>
-        <option value="Верхняя Пышма / Пригород">Верхняя Пышма / Пригород</option>
-      </select>
-    </section>
-
-    <section class="scope-box">
-      <div class="scope-top">
-        <span id="rateSummaryLabel">Тариф: от 8 900 ₽/м²</span>
-        <b id="daysSummaryLabel">Срок: от 25 дней</b>
-      </div>
-      <div class="scope-tags" id="scopeTags"></div>
-      <div class="scope-desc" id="scopeDesc"></div>
-    </section>
-
-    <section class="card">
-      <div class="sec-head">
-        <div class="sec-title-wrap">
-          <span class="step-num">4</span>
-          <span class="sec-title">Куда отправить смету</span>
-        </div>
-        <span class="sec-hint">Бесплатный замер</span>
-      </div>
-      <div class="input-group">
-        <input type="text" class="app-input" id="clientName" placeholder="Ваше имя" autocomplete="name" />
-        <input type="tel" class="app-input" id="clientPhone" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" />
-        <div class="form-error-msg" id="formErrorMsg"></div>
       </div>
     </section>
 
+    <!-- ================= САНУЗЕЛ ================= -->
+    <section class="calc" id="calc-bath">
+      <div class="step">
+        <div class="step__head"><span class="step__num">01</span><span class="step__title">Тип помещения</span></div>
+        <div class="tiles" id="bathType"></div>
+      </div>
+
+      <div class="step">
+        <div class="step__head"><span class="step__num">02</span><span class="step__title">Размеры помещения</span><span class="step__hint">в метрах</span></div>
+        <div class="plan">
+          <svg id="planSvg" viewBox="0 0 320 210"></svg>
+          <div class="plan__stats" id="planStats"></div>
+        </div>
+        <div class="dims">
+          <div class="dim"><label>Длина</label>
+            <div class="stepper"><button data-dim="len" data-d="-1">−</button><input id="bathLen" type="number" step="0.1" inputmode="decimal" value="2.2"><button data-dim="len" data-d="1">+</button></div>
+          </div>
+          <div class="dim"><label>Ширина</label>
+            <div class="stepper"><button data-dim="wid" data-d="-1">−</button><input id="bathWid" type="number" step="0.1" inputmode="decimal" value="1.7"><button data-dim="wid" data-d="1">+</button></div>
+          </div>
+          <div class="dim"><label>Высота</label>
+            <div class="stepper"><button data-dim="hei" data-d="-1">−</button><input id="bathHei" type="number" step="0.1" inputmode="decimal" value="2.6"><button data-dim="hei" data-d="1">+</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step__head"><span class="step__num">03</span><span class="step__title">Уровень отделки</span></div>
+        <div class="tiles tiles--2" id="bathLevel"></div>
+        <div class="included" id="bathLevelInc"></div>
+      </div>
+
+      <div class="step">
+        <div class="step__head"><span class="step__num">04</span><span class="step__title">Формат плитки</span><span class="step__hint">влияет на укладку</span></div>
+        <div class="tiles" id="bathTile"></div>
+      </div>
+
+      <div class="step">
+        <div class="step__head"><span class="step__num">05</span><span class="step__title">Работы</span><span class="step__hint">отметьте нужное</span></div>
+        <div class="checks" id="bathWorks"></div>
+      </div>
+
+      <div class="step">
+        <div class="step__head"><span class="step__num">06</span><span class="step__title">Материалы</span></div>
+        <div class="row">
+          <div class="row__text"><b>Черновые материалы</b><span>клей, гидроизоляция, ГВЛ, трубы, фитинги — закупим сами</span></div>
+          <button class="toggle is-on" id="bathMat"></button>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <div class="bottom-dock">
-    <div class="dock-inner">
-      <div class="dock-price-info">
-        <span>Предварительно:</span>
-        <b id="totalPriceOut">от 373 800 ₽</b>
-      </div>
-      <button type="button" class="btn-submit-max" id="submitCalcBtn">Отправить расчёт</button>
+  <p class="disclaimer">Расчёт предварительный и не является офертой. Чистовые материалы и сантехника считаются отдельно. Точную смету прораб составит после бесплатного замера.</p>
+</div>
+
+<!-- ============ НИЖНЯЯ ПАНЕЛЬ ============ -->
+<div class="bar">
+  <div class="bar__in">
+    <div class="bar__sum"><small id="barLabel">Квартира ≈</small><b id="barSum">0 ₽</b></div>
+    <button class="bar__btn" id="openSheet">
+      Смета
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ============ ЧЕК-СМЕТА ============ -->
+<div class="overlay" id="overlay"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet__grip"></div>
+  <div class="receipt">
+    <div class="receipt__head"><b id="rTitle">СМЕТА</b><span id="rMeta"></span></div>
+    <div class="stamp">ПРЕДВАРИТЕЛЬНО</div>
+    <div id="rLines"></div>
+    <div class="total"><span>Итого ≈</span><b id="rTotal"></b></div>
+    <div style="text-align:right;font-size:12px;color:var(--muted);margin-top:4px" id="rRange"></div>
+    <div class="meta">
+      <div><small>Срок работ</small><b id="rDays"></b></div>
+      <div><small id="rUnitLabel">Цена за м²</small><b id="rUnit"></b></div>
+    </div>
+
+    <form class="lead" id="leadForm" novalidate>
+      <input id="leadName" placeholder="Как к вам обращаться" autocomplete="name">
+      <input id="leadPhone" type="tel" inputmode="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel">
+      <button class="btn btn--main" type="submit" id="leadBtn">Отправить расчёт — бесплатно</button>
+      <button class="btn btn--ghost" type="button" id="shareBtn">Скопировать / отправить смету</button>
+    </form>
+
+    <div class="done" id="done">
+      <div class="done__ico">✓</div>
+      <b style="font-size:17px">Заявка отправлена!</b>
+      <p style="color:var(--muted);font-size:13px;margin:6px 0 14px">Расчёт передан прорабу Александру. Мы скоро свяжемся с вами и согласуем удобное время замера.</p>
+      <button class="btn btn--ghost" id="doneClose" type="button">Вернуться к расчёту</button>
     </div>
   </div>
+</div>
+<div class="toast" id="toast"></div>
 
-  <div class="modal-overlay" id="resultModal">
-    <div class="modal-card">
-      <div class="modal-icon">✓</div>
-      <h3>Заявка отправлена!</h3>
-      <p>Расчёт передан прорабу Александру. Я свяжусь с вами в ближайшее время, чтобы обсудить детали и удобное время замера.</p>
-      <div class="modal-summary-pill" id="modalSummaryPill"></div>
-      <button type="button" class="btn-modal-action" id="closeAppBtn">Вернуться в чат</button>
-    </div>
-  </div>
+<script>
+/* =========================================================
+   CONFIG — ОСНОВНЫЕ НАСТРОЙКИ
+   ========================================================= */
+const CONFIG = {
+  phone: '+79221230234',
+  leadEndpoint: 'https://little-water-58f1prorab196-max-bot.cypukan.workers.dev/lead',
+  city: 'Екатеринбург',
 
-  <script>
-    (function() {
-      var WORKER_LEAD_URL = 'https://little-water-58f1prorab196-max-bot.cypukan.workers.dev/lead';
+  flat: {
+    objects: [
+      { id:'new',   name:'Новостройка', desc:'бетон, без отделки',       k:1,    demo:0 },
+      { id:'white', name:'White box',   desc:'предчистовая отделка',     k:0.82, demo:0 },
+      { id:'old',   name:'Вторичка',    desc:'с демонтажем старого',     k:1.1,  demo:650 }
+    ],
+    levels: [
+      { id:'cosm',   name:'Косметический', desc:'освежить интерьер',        price:4500,  mat:1500, bath:95000,  days:0.9,
+        inc:'<b>Входит:</b> шпаклёвка, покраска или обои, ламинат, плинтус, замена розеток и выключателей.' },
+      { id:'cap',    name:'Капитальный',   desc:'с заменой коммуникаций',   price:8500,  mat:3200, bath:165000, days:1.5,
+        inc:'<b>Входит:</b> новая электрика и разводка труб, стяжка пола, штукатурка по маякам, перегородки, финишная отделка.' },
+      { id:'euro',   name:'Евроремонт',    desc:'геометрия по лазеру',      price:12000, mat:4200, bath:230000, days:1.9,
+        inc:'<b>Входит:</b> всё из капитального + выравнивание стен и пола до 1 мм/м, скрытые двери, теневой профиль, многоуровневые потолки.' },
+      { id:'design', name:'Дизайнерский',  desc:'по дизайн-проекту',        price:16500, mat:5500, bath:320000, days:2.4,
+        inc:'<b>Входит:</b> реализация дизайн-проекта, сложная геометрия, декоративные покрытия, авторский надзор.' }
+    ],
+    extras: [
+      { id:'elec',   name:'Электрика с нуля',      type:'m2',    price:1300 },
+      { id:'stretch',name:'Натяжные потолки',      type:'m2',    price:700 },
+      { id:'noise',  name:'Шумоизоляция стен',     type:'m2',    price:1500, share:0.4 },
+      { id:'warm',   name:'Тёплый пол',            type:'fix',   price:18000 },
+      { id:'ac',     name:'Трасса кондиционера',   type:'fix',   price:15000 },
+      { id:'doors',  name:'Установка дверей',      type:'doors', price:5500 },
+      { id:'clean',  name:'Вывоз мусора + клининг',type:'m2',    price:250 },
+      { id:'design', name:'Дизайн-проект',         type:'m2',    price:1500 }
+    ],
+    quick: [30, 45, 60, 80, 100]
+  },
 
-      var CONFIG = {
-        apartment: {
-          step1Title: 'Вид ремонта квартиры',
-          step2Title: 'Площадь квартиры',
-          defaultTariff: 'turnkey',
-          defaultArea: 42,
-          range: { min: 15, max: 150, step: 1, marks: ['15 м²', '50 м²', '100 м²', '150 м²'] },
-          presets: [
-            { label: '28 м²', area: 28 },
-            { label: '42 м²', area: 42 },
-            { label: '62 м²', area: 62 },
-            { label: '85 м²', area: 85 }
-          ],
-          subTypes: ['Новостройка', 'Вторичка'],
-          tariffs: {
-            rough: {
-              name: 'Черновой',
-              rateNoMat: 2750,
-              rateWithMat: 3350,
-              badgeNoMat: 'от 2 750 ₽/м²',
-              badgeWithMat: 'от 3 350 ₽/м²',
-              sub: 'Стяжка, штукатурка, электрика, сантехника',
-              days: 'от 3–14 дней',
-              desc: 'Грунтовка, стяжка / наливной пол, штукатурка и шпатлёвка стен, перегородки, разводка электрики и сантехники, уборка.'
-            },
-            cosmetic: {
-              name: 'Косметический',
-              rateNoMat: 4500,
-              rateWithMat: 4500,
-              badgeNoMat: 'от 4 500 ₽/м²',
-              badgeWithMat: 'от 4 500 ₽/м²',
-              sub: 'Обои, покраска, полы, потолки, электрика',
-              days: 'от 14 дней',
-              desc: 'Демонтаж старых покрытий, шпатлёвка, поклейка обоев или покраска, укладка напольного покрытия, потолки, замена розеток.'
-            },
-            turnkey: {
-              name: 'Под ключ',
-              rateNoMat: 8900,
-              rateWithMat: 8900,
-              badgeNoMat: 'от 8 900 ₽/м²',
-              badgeWithMat: 'от 8 900 ₽/м²',
-              sub: 'Полный цикл работ во всех помещениях',
-              days: 'от 25 дней',
-              desc: 'Полный цикл черновых и чистовых работ, электрика под ключ, плитка в санузле, чистовая отделка стен, полов и потолков.'
-            },
-            designer: {
-              name: 'Дизайнерский',
-              rateNoMat: 14300,
-              rateWithMat: 14300,
-              badgeNoMat: 'от 14 300 ₽/м²',
-              badgeWithMat: 'от 14 300 ₽/м²',
-              sub: 'По проекту, керамогранит, сложный свет',
-              days: 'от 30 дней',
-              desc: 'Реализация строго по дизайн-проекту, крупноформатный керамогранит, скрытые двери, теневые профили, сложный свет и технадзор.'
-            }
-          }
-        },
+  bath: {
+    types: [
+      { id:'wc',       name:'Туалет',      desc:'только унитаз',         base:22000, days:10, fx:['toilet'] },
+      { id:'bath',     name:'Ванная',      desc:'ванна/душ + раковина',  base:38000, days:14, fx:['tub','sink'] },
+      { id:'combined', name:'Совмещённый', desc:'всё в одном помещении', base:52000, days:18, fx:['tub','toilet','sink'] }
+    ],
+    levels: [
+      { id:'eco',  name:'Эконом',   desc:'практично',        tile:1700, k:1,    mat:900,  days:0,
+        inc:'<b>Входит:</b> подготовка стен и пола, гидроизоляция мокрых зон, укладка плитки, установка сантехники.' },
+      { id:'std',  name:'Стандарт', desc:'оптимум',          tile:2100, k:1.2,  mat:1100, days:3,
+        inc:'<b>Входит:</b> всё из эконома + выравнивание по маякам, короба из ГВЛ, затирка эпоксидной фугой в мокрой зоне.' },
+      { id:'com',  name:'Комфорт',  desc:'запил 45°',        tile:2600, k:1.45, mat:1300, days:6,
+        inc:'<b>Входит:</b> всё из стандарта + запил углов под 45°, раскладка по швам, скрытые люки, ниши в стенах.' },
+      { id:'prem', name:'Премиум',  desc:'без компромиссов', tile:3300, k:1.8,  mat:1600, days:10,
+        inc:'<b>Входит:</b> всё из комфорта + крупный формат, сложная раскладка, подсветка ниш, полностью скрытые коммуникации.' }
+    ],
+    tiles: [
+      { id:'std',    name:'Стандарт',  desc:'20×30 – 60×60',     k:1 },
+      { id:'big',    name:'Крупный',   desc:'60×120 и больше',   k:1.4 },
+      { id:'mosaic', name:'Мозаика',   desc:'мелкий формат',     k:1.65 }
+    ],
+    works: [
+      { id:'demo',   name:'Демонтаж старой отделки', desc:'плитка, сантехника, вывоз', unit:'surf',  price:350 },
+      { id:'hydro',  name:'Гидроизоляция',           desc:'пол + 30 см на стены',      unit:'floor', price:900 },
+      { id:'walls',  name:'Штукатурка стен',         desc:'по маякам',                 unit:'wall',  price:750 },
+      { id:'screed', name:'Стяжка пола',             desc:'с уклоном к трапу',         unit:'floor', price:1100 },
+      { id:'pipes',  name:'Новая разводка труб',     desc:'водоснабжение и канализация', unit:'fix', price:18000 },
+      { id:'risers', name:'Замена стояков',          desc:'по согласованию с УК',      unit:'fix',   price:14000 },
+      { id:'inst',   name:'Инсталляция унитаза',     desc:'монтаж рамы и зашивка',     unit:'fix',   price:9000 },
+      { id:'shower', name:'Душ с трапом в полу',     desc:'вместо ванны',              unit:'fix',   price:25000 },
+      { id:'box',    name:'Короб из ГВЛ',            desc:'под плитку',                unit:'fix',   price:7500 },
+      { id:'hatch',  name:'Скрытый люк-невидимка',   desc:'под плитку',                unit:'fix',   price:6500 },
+      { id:'warm',   name:'Тёплый пол',              desc:'электрический',             unit:'fix',   price:9000 },
+      { id:'ceil',   name:'Потолок',                 desc:'натяжной или реечный',      unit:'floor', price:1200 },
+      { id:'elec',   name:'Электрика',               desc:'точки, вытяжка, подсветка', unit:'fix',   price:9000 }
+    ]
+  }
+};
 
-        bathroom: {
-          step1Title: 'Вариант ремонта санузла',
-          step2Title: 'Площадь санузла (по полу)',
-          defaultTariff: 'combined_key',
-          defaultArea: 4.5,
-          range: { min: 2, max: 14, step: 0.5, marks: ['2 м²', '5 м²', '9 м²', '14 м²'] },
-          presets: [
-            { label: '3 м²', area: 3 },
-            { label: '4.5 м²', area: 4.5 },
-            { label: '6 м²', area: 6 },
-            { label: '8 м²', area: 8 }
-          ],
-          subTypes: ['Совмещённый', 'Раздельный', 'Только ванная'],
-          tariffs: {
-            bath_econ: {
-              name: 'Обновление санузла',
-              basePriceNoMat: 85000,
-              basePriceWithMat: 115000,
-              baseArea: 3.5,
-              extraPerM2: 12000,
-              badgeNoMat: 'от 85 000 ₽',
-              badgeWithMat: 'от 115 000 ₽',
-              sub: 'Панели ПВХ / покраска, замена сантехники',
-              days: '4–6 дней',
-              desc: 'Демонтаж старой отделки, частичная замена труб, монтаж влагостойких ПВХ-панелей или покраска, укладка покрытия на пол, установка ванны и смесителей.'
-            },
-            bath_only: {
-              name: 'Ванная под ключ',
-              basePriceNoMat: 85000,
-              basePriceWithMat: 115000,
-              baseArea: 3.5,
-              extraPerM2: 12000,
-              badgeNoMat: 'от 85 000 ₽',
-              badgeWithMat: 'от 115 000 ₽',
-              sub: 'Плитка, разводка труб, ванна, потолок',
-              days: '10–14 дней',
-              desc: 'Полный демонтаж, разводка труб и канализации, выравнивание стен, гидроизоляция, укладка плитки, натяжной потолок и установка сантехники.'
-            },
-            combined_key: {
-              name: 'Санузел под ключ',
-              basePriceNoMat: 155000,
-              basePriceWithMat: 200000,
-              baseArea: 4.5,
-              extraPerM2: 12000,
-              badgeNoMat: 'от 155 000 ₽',
-              badgeWithMat: 'от 200 000 ₽',
-              sub: 'Ванная + туалет, коллектор, короб, люк',
-              days: '10–14 дней',
-              desc: 'Демонтаж до бетона, коллекторный узел с фильтрами, штукатурка по маякам 90°, гидроизоляция, укладка плитки, короб со скрытым люком, монтаж сантехники и электрики.'
-            },
-            bath_design: {
-              name: 'Керамогранит / Дизайн',
-              basePriceNoMat: 255000,
-              basePriceWithMat: 330000,
-              baseArea: 5.0,
-              extraPerM2: 12000,
-              badgeNoMat: 'от 255 000 ₽',
-              badgeWithMat: 'от 330 000 ₽',
-              sub: 'Крупный формат, эпоксидная затирка, свет',
-              days: '18–24 дня',
-              desc: 'Крупноформатный керамогранит, эпоксидная затирка, встроенные смесители, ниши с LED-подсветкой, теневой потолок, премиальная сантехника и инженерная обвязка.'
-            }
-          }
-        }
-      };
+/* ================= СОСТОЯНИЕ ================= */
+const S = {
+  mode: 'flat',
+  flat: { obj:'new', area:55, level:'cap', baths:1, extras:new Set(['elec']), mat:true },
+  bath: { type:'combined', len:2.2, wid:1.7, hei:2.6, level:'std', tile:'std', works:new Set(['demo','hydro']), mat:true }
+};
 
-      var maxApp = window.WebApp || null;
-      if (maxApp) {
-        try {
-          maxApp.ready();
-          maxApp.expand();
-        } catch (e) {}
+/* ================= MAX BRIDGE ================= */
+const WA = window.WebApp || null;
+const hap = (t = 'select') => {
+  try {
+    const h = WA && WA.HapticFeedback; if (!h) return;
+    if (t === 'select') h.selectionChanged();
+    else if (t === 'ok') h.notificationOccurred('success');
+    else if (t === 'err') h.notificationOccurred('error');
+    else h.impactOccurred(t);
+  } catch (e) {}
+};
+
+function getMaxUser() {
+  try {
+    if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.user) {
+      return window.WebApp.initDataUnsafe.user;
+    }
+  } catch (e) {}
+  return null;
+}
+
+/* ================= УТИЛИТЫ ================= */
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+const r100 = n => Math.round(n / 100) * 100;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const num1 = n => n.toFixed(1).replace('.', ',');
+const findById = (arr, id) => arr.find(x => x.id === id);
+
+function toast(text) {
+  const t = $('toast'); t.textContent = text; t.classList.add('is-show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('is-show'), 2200);
+}
+
+function renderTiles(el, items, cur, onPick, extra) {
+  el.innerHTML = items.map(it => `
+    <button class="tile ${it.id === cur ? 'is-on' : ''}" data-id="${it.id}">
+      <b>${it.name}</b><span>${it.desc}</span>${extra ? `<i>${extra(it)}</i>` : ''}
+    </button>`).join('');
+  el.onclick = e => {
+    const b = e.target.closest('.tile'); if (!b) return;
+    hap(); onPick(b.dataset.id);
+  };
+}
+
+/* ================= КВАРТИРА: РАСЧЁТ ================= */
+function doorsCount(area) { return Math.max(2, Math.round(area / 14)); }
+
+function extraSum(x, area) {
+  if (x.type === 'm2') return x.price * area * (x.share || 1);
+  if (x.type === 'doors') return x.price * doorsCount(area);
+  return x.price;
+}
+function extraNote(x, area) {
+  if (x.type === 'm2') return x.price.toLocaleString('ru-RU') + ' ₽/м²';
+  if (x.type === 'doors') return `≈${doorsCount(area)} шт × ${x.price.toLocaleString('ru-RU')} ₽`;
+  return x.price.toLocaleString('ru-RU') + ' ₽';
+}
+
+function calcFlat() {
+  const f = S.flat, C = CONFIG.flat;
+  const obj = findById(C.objects, f.obj), lv = findById(C.levels, f.level);
+  const lines = [];
+
+  lines.push(['Ремонт «под ключ»', `${lv.name.toLowerCase()} · ${f.area} м² × ${Math.round(lv.price * obj.k).toLocaleString('ru-RU')} ₽`, f.area * lv.price * obj.k]);
+  if (obj.demo) lines.push(['Демонтаж', `${f.area} м² × ${obj.demo} ₽`, f.area * obj.demo]);
+  if (f.baths) lines.push([`Санузел под ключ × ${f.baths}`, 'плитка, сантехработы', f.baths * lv.bath]);
+  C.extras.forEach(x => { if (f.extras.has(x.id)) lines.push([x.name, extraNote(x, f.area), extraSum(x, f.area)]); });
+  if (f.mat) lines.push(['Черновые материалы', `${f.area} м² × ${lv.mat.toLocaleString('ru-RU')} ₽`, f.area * lv.mat]);
+
+  const total = r100(lines.reduce((s, l) => s + l[2], 0));
+  const days = Math.round(f.area * lv.days * 0.7 + 15 + f.baths * 7);
+  return { lines, total, days, unit: total / f.area, unitLabel: 'Цена за м² пола',
+           title: 'СМЕТА · КВАРТИРА', label: `Квартира · ${f.area} м² ≈` };
+}
+
+/* ================= САНУЗЕЛ: РАСЧЁТ ================= */
+function bathGeom() {
+  const b = S.bath;
+  const floor = b.len * b.wid;
+  const walls = Math.max(0, 2 * (b.len + b.wid) * b.hei - 1.6);
+  return { floor, walls, surf: floor + walls };
+}
+function workSum(w, g) {
+  if (w.unit === 'floor') return w.price * g.floor;
+  if (w.unit === 'wall')  return w.price * g.walls;
+  if (w.unit === 'surf')  return w.price * g.surf;
+  return w.price;
+}
+
+function calcBath() {
+  const b = S.bath, C = CONFIG.bath, g = bathGeom();
+  const tp = findById(C.types, b.type), lv = findById(C.levels, b.level), tl = findById(C.tiles, b.tile);
+  const lines = [];
+
+  lines.push(['Сантехнические работы', `${tp.name.toLowerCase()} · монтаж и подключение`, tp.base * lv.k]);
+  lines.push(['Укладка плитки', `${num1(g.surf)} м² · ${tl.name.toLowerCase()}`, g.surf * lv.tile * tl.k]);
+  C.works.forEach(w => { if (b.works.has(w.id)) lines.push([w.name, w.desc, workSum(w, g)]); });
+  if (b.mat) lines.push(['Черновые материалы', `${num1(g.surf)} м² × ${lv.mat} ₽ + расходники`, g.surf * lv.mat + 12000]);
+
+  const total = r100(lines.reduce((s, l) => s + l[2], 0));
+  const days = tp.days + lv.days + Math.round(b.works.size * 0.8);
+  return { lines, total, days, unit: total / g.floor, unitLabel: 'За м² пола',
+           title: 'СМЕТА · САНУЗЕЛ', label: `${tp.name} · ${num1(g.floor)} м² ≈` };
+}
+
+/* ================= ПЛАН САНУЗЛА (SVG) ================= */
+function drawPlan() {
+  const b = S.bath, g = bathGeom();
+  const tp = findById(CONFIG.bath.types, b.type);
+  const maxW = 200, maxH = 150;
+  const sc = Math.min(maxW / b.len, maxH / b.wid);
+  const w = b.len * sc, h = b.wid * sc;
+  const x0 = 22 + (maxW - w) / 2, y0 = 34 + (maxH - h) / 2;
+  const S_ = 'stroke="#fff" fill="none" stroke-width="1.6"';
+  let fx = '';
+
+  if (tp.fx.includes('tub')) {
+    const tl = clamp(tp.fx.includes('toilet') ? b.len - 0.8 : b.len - 0.1, 1.0, 1.7) * sc, td = 0.7 * sc;
+    fx += `<rect x="${x0 + 4}" y="${y0 + 4}" width="${tl - 6}" height="${td - 6}" rx="6" ${S_}/>
+           <rect x="${x0 + 10}" y="${y0 + 10}" width="${tl - 18}" height="${td - 18}" rx="12" ${S_} opacity=".6"/>`;
+  }
+  if (tp.fx.includes('toilet')) {
+    const tw = 0.4 * sc, tlen = 0.65 * sc;
+    const tx = x0 + w - tlen - 4, ty = tp.id === 'wc' ? y0 + 4 : y0 + h * 0.55 - tw / 2;
+    if (tp.id === 'wc') {
+      const cx = x0 + w / 2;
+      fx += `<rect x="${cx - tw / 2}" y="${y0 + 4}" width="${tw}" height="${0.18 * sc}" rx="3" ${S_}/>
+             <ellipse cx="${cx}" cy="${y0 + 4 + 0.18 * sc + 0.24 * sc}" rx="${tw * 0.42}" ry="${0.24 * sc}" ${S_}/>`;
+    } else {
+      fx += `<rect x="${x0 + w - 0.18 * sc - 4}" y="${ty}" width="${0.18 * sc}" height="${tw}" rx="3" ${S_}/>
+             <ellipse cx="${tx + 0.26 * sc}" cy="${ty + tw / 2}" rx="${0.25 * sc}" ry="${tw * 0.42}" ${S_}/>`;
+    }
+  }
+  if (tp.fx.includes('sink')) {
+    const sw = 0.5 * sc, sd = 0.4 * sc;
+    const sx = x0 + w - sw - 6, sy = y0 + h - sd - 4;
+    fx += `<rect x="${sx}" y="${sy}" width="${sw}" height="${sd}" rx="5" ${S_}/>
+           <ellipse cx="${sx + sw / 2}" cy="${sy + sd / 2 + 2}" rx="${sw * 0.32}" ry="${sd * 0.3}" ${S_} opacity=".7"/>`;
+  }
+
+  const d = Math.min(0.7, b.len * 0.35) * sc, dx = x0 + 0.12 * sc, dy = y0 + h;
+  $('planSvg').innerHTML = `
+    <rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="rgba(255,255,255,.05)" stroke="#fff" stroke-width="4"/>
+    <line x1="${dx}" y1="${dy}" x2="${dx + d}" y2="${dy}" stroke="#22364F" stroke-width="6"/>
+    <path d="M${dx} ${dy} L${dx} ${dy - d} A${d} ${d} 0 0 1 ${dx + d} ${dy}" fill="none" stroke="#FFC21A" stroke-width="1.4" stroke-dasharray="4 3"/>
+    ${fx}
+    <line x1="${x0}" y1="${y0 - 14}" x2="${x0 + w}" y2="${y0 - 14}" stroke="#FFC21A" stroke-width="1.2"/>
+    <line x1="${x0}" y1="${y0 - 19}" x2="${x0}" y2="${y0 - 9}" stroke="#FFC21A" stroke-width="1.2"/>
+    <line x1="${x0 + w}" y1="${y0 - 19}" x2="${x0 + w}" y2="${y0 - 9}" stroke="#FFC21A" stroke-width="1.2"/>
+    <rect x="${x0 + w / 2 - 26}" y="${y0 - 22}" width="52" height="16" rx="4" fill="#22364F"/>
+    <text x="${x0 + w / 2}" y="${y0 - 10}" fill="#FFC21A" font-size="11" font-weight="800" text-anchor="middle" font-family="Manrope">${num1(b.len)} м</text>
+
+    <line x1="${x0 - 12}" y1="${y0}" x2="${x0 - 12}" y2="${y0 + h}" stroke="#FFC21A" stroke-width="1.2"/>
+    <line x1="${x0 - 17}" y1="${y0}" x2="${x0 - 7}" y2="${y0}" stroke="#FFC21A" stroke-width="1.2"/>
+    <line x1="${x0 - 17}" y1="${y0 + h}" x2="${x0 - 7}" y2="${y0 + h}" stroke="#FFC21A" stroke-width="1.2"/>
+    <g transform="translate(${x0 - 12} ${y0 + h / 2}) rotate(-90)">
+      <rect x="-26" y="-8" width="52" height="16" rx="4" fill="#22364F"/>
+      <text y="4" fill="#FFC21A" font-size="11" font-weight="800" text-anchor="middle" font-family="Manrope">${num1(b.wid)} м</text>
+    </g>`;
+
+  $('planStats').innerHTML =
+    `<b>${num1(g.floor)} м²</b> пол<br>${num1(g.walls)} м² стены<br>плитка ≈ ${num1(g.surf * 1.1)} м²`;
+}
+
+/* ================= КВАРТИРА: ОТРИСОВКА ================= */
+function renderFlat() {
+  const f = S.flat, C = CONFIG.flat;
+  renderTiles($('flatObject'), C.objects, f.obj, id => { f.obj = id; renderFlat(); update(); });
+  renderTiles($('flatLevel'), C.levels, f.level, id => { f.level = id; renderFlat(); update(); },
+    it => 'от ' + it.price.toLocaleString('ru-RU') + ' ₽/м²');
+  $('flatLevelInc').innerHTML = findById(C.levels, f.level).inc;
+  $('flatMat').classList.toggle('is-on', f.mat);
+  renderFlatDynamic();
+}
+
+function renderFlatDynamic() {
+  const f = S.flat, C = CONFIG.flat;
+  const lv = findById(C.levels, f.level);
+  $('flatArea').style.setProperty('--p', ((f.area - 15) / 185 * 100) + '%');
+  $('flatQuick').innerHTML = C.quick.map(q =>
+    `<button data-q="${q}" class="${q === f.area ? 'is-on' : ''}">${q} м²</button>`).join('');
+  $('flatBaths').value = f.baths;
+  $('bathsHint').textContent = f.baths ? `≈ ${fmt(lv.bath)} за каждый` : 'без ремонта санузла';
+  $('flatExtras').innerHTML = C.extras.map(x => {
+    const on = f.extras.has(x.id);
+    return `<button class="chip ${on ? 'is-on' : ''}" data-id="${x.id}">
+      <span class="chip__ico">${on ? '✓' : '+'}</span>
+      <span>${x.name}<small>${extraNote(x, f.area)}</small></span></button>`;
+  }).join('');
+}
+
+function setFlatArea(v, writeInput = true) {
+  S.flat.area = v;
+  $('flatArea').value = v;
+  if (writeInput) $('flatAreaInput').value = v;
+  renderFlatDynamic(); update();
+}
+
+/* ================= САНУЗЕЛ: ОТРИСОВКА ================= */
+const BATH_DEFAULT_DIMS = { wc: [1.2, 0.9], bath: [1.7, 1.5], combined: [2.2, 1.7] };
+const DIM_LIMITS = { len: [0.8, 6], wid: [0.8, 5], hei: [2, 3.5] };
+const DIM_INPUT = { len: 'bathLen', wid: 'bathWid', hei: 'bathHei' };
+
+function renderBath() {
+  const b = S.bath, C = CONFIG.bath;
+  renderTiles($('bathType'), C.types, b.type, id => {
+    b.type = id;
+    const [l, w] = BATH_DEFAULT_DIMS[id];
+    b.len = l; b.wid = w;
+    renderBath(); update();
+    toast('Подставили типовые размеры — поправьте под себя');
+  }, it => 'от ' + fmt(it.base));
+  renderTiles($('bathLevel'), C.levels, b.level, id => { b.level = id; renderBath(); update(); },
+    it => 'плитка ' + it.tile.toLocaleString('ru-RU') + ' ₽/м²');
+  $('bathLevelInc').innerHTML = findById(C.levels, b.level).inc;
+  renderTiles($('bathTile'), C.tiles, b.tile, id => { b.tile = id; renderBath(); update(); },
+    it => it.k === 1 ? 'базовая цена' : '+' + Math.round((it.k - 1) * 100) + '% к укладке');
+  $('bathMat').classList.toggle('is-on', b.mat);
+  Object.keys(DIM_INPUT).forEach(k => { $(DIM_INPUT[k]).value = b[k].toFixed(1); });
+  renderBathDynamic();
+}
+
+function renderBathDynamic() {
+  const b = S.bath, g = bathGeom();
+  $('bathWorks').innerHTML = CONFIG.bath.works.map(w => {
+    const on = b.works.has(w.id);
+    return `<button class="check ${on ? 'is-on' : ''}" data-id="${w.id}">
+      <span class="check__box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+      <div><b>${w.name}</b><span>${w.desc}</span></div>
+      <i>${fmt(workSum(w, g))}</i></button>`;
+  }).join('');
+  drawPlan();
+}
+
+function setDim(key, v, writeInput = true) {
+  const [a, z] = DIM_LIMITS[key];
+  S.bath[key] = clamp(Math.round(v * 10) / 10, a, z);
+  if (writeInput) $(DIM_INPUT[key]).value = S.bath[key].toFixed(1);
+  renderBathDynamic(); update();
+}
+
+/* ================= ИТОГ / НИЖНЯЯ ПАНЕЛЬ ================= */
+let current = null, shown = 0, lastTotal = -1, raf = 0;
+
+function animateSum(to) {
+  cancelAnimationFrame(raf);
+  const from = shown, t0 = performance.now(), dur = 550;
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    shown = from + (to - from) * e;
+    $('barSum').textContent = fmt(shown);
+    if (p < 1) raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
+
+function update() {
+  current = S.mode === 'flat' ? calcFlat() : calcBath();
+  $('barLabel').textContent = current.label;
+  if (current.total !== lastTotal) {
+    lastTotal = current.total;
+    animateSum(current.total);
+    const el = $('barSum');
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+  }
+  if ($('sheet').classList.contains('is-open')) fillReceipt(current);
+}
+
+function plural(n, one, few, many) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+}
+
+const receiptNo = Math.floor(1000 + Math.random() * 9000);
+
+function fillReceipt(r) {
+  $('rTitle').textContent = r.title;
+  $('rMeta').textContent = `${CONFIG.city} · ${new Date().toLocaleDateString('ru-RU')} · №${receiptNo}`;
+  $('rLines').innerHTML = r.lines.map(([n, s, v]) => `
+    <div class="line">
+      <div class="line__name">${n}<small>${s}</small></div>
+      <div class="line__dots"></div>
+      <div class="line__sum">${fmt(v)}</div>
+    </div>`).join('');
+  $('rTotal').textContent = fmt(r.total);
+  $('rRange').textContent = `вилка: ${fmt(r100(r.total * 0.9))} – ${fmt(r100(r.total * 1.15))}`;
+  const weeks = Math.max(1, Math.round(r.days / 7));
+  $('rDays').textContent = `≈ ${r.days} ${plural(r.days, 'день', 'дня', 'дней')} (${weeks} нед.)`;
+  $('rUnitLabel').textContent = r.unitLabel;
+  $('rUnit').textContent = fmt(r.unit);
+}
+
+/* ================= ШТОРКА СО СМЕТОЙ ================= */
+function openSheet() {
+  fillReceipt(current);
+  $('overlay').classList.add('is-open');
+  $('sheet').classList.add('is-open');
+  document.body.style.overflow = 'hidden';
+  hap('medium');
+  try { WA && WA.BackButton && WA.BackButton.show(); } catch (e) {}
+}
+function closeSheet() {
+  $('overlay').classList.remove('is-open');
+  $('sheet').classList.remove('is-open');
+  $('sheet').style.transform = '';
+  document.body.style.overflow = '';
+  try { WA && WA.BackButton && WA.BackButton.hide(); } catch (e) {}
+}
+
+(() => {
+  const sh = $('sheet'); let y0 = null, dy = 0;
+  sh.addEventListener('touchstart', e => {
+    if (sh.scrollTop > 0 || e.target.closest('input,button,a')) return;
+    y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none';
+  }, { passive: true });
+  sh.addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    sh.style.transform = `translateY(${dy}px)`;
+  }, { passive: true });
+  sh.addEventListener('touchend', () => {
+    if (y0 === null) return;
+    sh.style.transition = ''; y0 = null;
+    if (dy > 110) closeSheet(); else sh.style.transform = '';
+  });
+})();
+
+/* ================= ЗАЯВКА (КАК В ВОРКЕРЕ) ================= */
+function maskPhone(v) {
+  let d = v.replace(/\D/g, '');
+  if (!d) return '';
+  if (d[0] === '8') d = '7' + d.slice(1);
+  if (d[0] !== '7') d = '7' + d;
+  d = d.slice(0, 11);
+  const p = [d.slice(1, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9, 11)];
+  let s = '+7';
+  if (p[0]) s += ' (' + p[0] + (p[0].length === 3 ? ')' : '');
+  if (p[1]) s += ' ' + p[1];
+  if (p[2]) s += '-' + p[2];
+  if (p[3]) s += '-' + p[3];
+  return s;
+}
+
+function paramsText() {
+  if (S.mode === 'flat') {
+    const f = S.flat, C = CONFIG.flat;
+    return `${findById(C.objects, f.obj).name}, ${f.area} м², ${findById(C.levels, f.level).name.toLowerCase()} ремонт, санузлов: ${f.baths}`;
+  }
+  const b = S.bath, C = CONFIG.bath;
+  return `${findById(C.types, b.type).name}, ${num1(b.len)}×${num1(b.wid)}×${num1(b.hei)} м, уровень «${findById(C.levels, b.level).name}», плитка: ${findById(C.tiles, b.tile).name.toLowerCase()}`;
+}
+
+function receiptText() {
+  const r = current;
+  return [
+    `🧾 ${r.title} (Прораб 196)`,
+    paramsText(), '',
+    ...r.lines.map(([n, , v]) => `• ${n} — ${fmt(v)}`), '',
+    `ИТОГО ≈ ${fmt(r.total)}`,
+    `Срок ≈ ${r.days} ${plural(r.days, 'день', 'дня', 'дней')}`,
+    'Расчёт предварительный, точная смета — после замера.'
+  ].join('\n');
+}
+
+$('leadPhone').addEventListener('input', e => {
+  if (e.inputType && e.inputType.startsWith('delete')) return;
+  e.target.value = maskPhone(e.target.value);
+});
+
+$('leadForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('leadName').value.trim();
+  const phoneFormatted = $('leadPhone').value.trim();
+  const phoneDigits = phoneFormatted.replace(/\D/g, '');
+  if (!name) { hap('err'); $('leadName').focus(); return toast('Укажите, как к вам обращаться'); }
+  if (phoneDigits.length !== 11) { hap('err'); $('leadPhone').focus(); return toast('Проверьте номер телефона'); }
+
+  const isFlat = S.mode === 'flat';
+  const currentUser = getMaxUser();
+  let payload;
+
+  if (isFlat) {
+    const f = S.flat, C = CONFIG.flat;
+    const obj = findById(C.objects, f.obj);
+    const lv = findById(C.levels, f.level);
+    const extrasList = [];
+    if (f.baths) extrasList.push(`Санузлов: ${f.baths}`);
+    C.extras.forEach(x => { if (f.extras.has(x.id)) extrasList.push(x.name); });
+
+    payload = {
+      action: 'calc_lead',
+      category: 'Квартира',
+      sub_type: obj.name,
+      tariff: lv.name,
+      area: f.area,
+      with_materials: f.mat ? 'С черновыми материалами' : 'Только работы',
+      extras: extrasList,
+      district: 'Не указан',
+      total: Math.round(current.total),
+      name,
+      phone: phoneFormatted,
+      max_user_id: currentUser ? currentUser.id : null,
+      max_username: currentUser ? currentUser.username : null
+    };
+  } else {
+    const b = S.bath, C = CONFIG.bath, g = bathGeom();
+    const tp = findById(C.types, b.type);
+    const lv = findById(C.levels, b.level);
+    const tl = findById(C.tiles, b.tile);
+    const extrasList = [`Плитка: ${tl.name}`];
+    C.works.forEach(w => { if (b.works.has(w.id)) extrasList.push(w.name); });
+
+    payload = {
+      action: 'calc_lead',
+      category: 'Санузел',
+      sub_type: tp.name,
+      tariff: lv.name,
+      area: Math.round(g.floor * 10) / 10,
+      with_materials: b.mat ? 'С черновыми материалами' : 'Только работы',
+      extras: extrasList,
+      district: 'Не указан',
+      total: Math.round(current.total),
+      name,
+      phone: phoneFormatted,
+      max_user_id: currentUser ? currentUser.id : null,
+      max_username: currentUser ? currentUser.username : null
+    };
+  }
+
+  const btn = $('leadBtn'); btn.disabled = true; btn.textContent = 'Отправляем…';
+  let sent = false;
+  let fetchError = '';
+
+  try {
+    const res = await fetch(CONFIG.leadEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) sent = true;
+    else fetchError = 'HTTP ' + res.status;
+  } catch (err) {
+    fetchError = err.message || 'Network error';
+  }
+
+  if (!sent && window.WebApp && typeof window.WebApp.sendData === 'function') {
+    try {
+      window.WebApp.sendData(JSON.stringify(payload));
+      sent = true;
+    } catch (_) {}
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Отправить расчёт — бесплатно';
+
+  if (!sent) {
+    hap('err');
+    return toast('Ошибка отправки (' + fetchError + '). Попробуйте ещё раз');
+  }
+
+  hap('ok');
+  $('leadForm').style.display = 'none';
+  $('done').classList.add('is-show');
+});
+
+$('shareBtn').addEventListener('click', async () => {
+  const text = receiptText(); hap('light');
+  try {
+    if (navigator.share) { await navigator.share({ text }); return; }
+    await navigator.clipboard.writeText(text);
+    toast('Смета скопирована 📋');
+  } catch (e) {
+    try { await navigator.clipboard.writeText(text); toast('Смета скопирована 📋'); }
+    catch (_) { toast('Не удалось скопировать'); }
+  }
+});
+
+$('doneClose').addEventListener('click', () => {
+  closeSheet();
+  setTimeout(() => { $('leadForm').style.display = ''; $('done').classList.remove('is-show'); }, 400);
+});
+
+/* ================= СОБЫТИЯ ================= */
+function setMode(m) {
+  if (m === S.mode) return;
+  S.mode = m;
+  $('modeSwitch').dataset.mode = m;
+  document.querySelectorAll('#modeSwitch button').forEach(b => b.classList.toggle('is-active', b.dataset.mode === m));
+  document.querySelectorAll('.calc').forEach(c => c.classList.toggle('is-active', c.id === 'calc-' + m));
+  hap('light');
+  const top = $('modeSwitch').getBoundingClientRect().top + window.scrollY - 10;
+  if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
+  update();
+}
+$('modeSwitch').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (b) setMode(b.dataset.mode);
+});
+
+$('flatArea').addEventListener('input', e => {
+  const v = +e.target.value;
+  if (v % 5 === 0) hap();
+  setFlatArea(v);
+});
+$('flatAreaInput').addEventListener('input', e => {
+  const v = parseInt(e.target.value, 10);
+  if (v >= 15 && v <= 200) setFlatArea(v, false);
+});
+$('flatAreaInput').addEventListener('change', e => {
+  setFlatArea(clamp(parseInt(e.target.value, 10) || 15, 15, 200));
+});
+$('flatQuick').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  hap(); setFlatArea(+b.dataset.q);
+});
+
+document.querySelector('#calc-flat .stepper').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const f = S.flat;
+  f.baths = clamp(f.baths + (b.dataset.act === 'baths+' ? 1 : -1), 0, 4);
+  hap('light'); renderFlatDynamic(); update();
+});
+
+$('flatExtras').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const set = S.flat.extras, id = b.dataset.id;
+  set.has(id) ? set.delete(id) : set.add(id);
+  hap(); renderFlatDynamic(); update();
+});
+
+$('flatMat').addEventListener('click', () => { S.flat.mat = !S.flat.mat; hap('light'); renderFlat(); update(); });
+$('bathMat').addEventListener('click', () => { S.bath.mat = !S.bath.mat; hap('light'); renderBath(); update(); });
+
+document.querySelector('.dims').addEventListener('click', e => {
+  const b = e.target.closest('button[data-dim]'); if (!b) return;
+  const k = b.dataset.dim;
+  hap(); setDim(k, S.bath[k] + 0.1 * +b.dataset.d);
+});
+Object.entries(DIM_INPUT).forEach(([k, id]) => {
+  const inp = $(id);
+  inp.addEventListener('input', () => {
+    const v = parseFloat(inp.value.replace(',', '.'));
+    const [a, z] = DIM_LIMITS[k];
+    if (v >= a && v <= z) setDim(k, v, false);
+  });
+  inp.addEventListener('change', () => {
+    setDim(k, parseFloat(inp.value.replace(',', '.')) || DIM_LIMITS[k][0]);
+  });
+});
+
+$('bathWorks').addEventListener('click', e => {
+  const b = e.target.closest('.check'); if (!b) return;
+  const set = S.bath.works, id = b.dataset.id;
+  set.has(id) ? set.delete(id) : set.add(id);
+  hap(); renderBathDynamic(); update();
+});
+
+$('openSheet').addEventListener('click', openSheet);
+$('overlay').addEventListener('click', closeSheet);
+$('callBtn').href = 'tel:' + CONFIG.phone;
+
+/* ================= СТАРТ ================= */
+(function init() {
+  renderFlat();
+  renderBath();
+  update();
+
+  if (WA) {
+    try { WA.ready(); WA.expand && WA.expand(); } catch (e) {}
+    try { WA.BackButton && WA.BackButton.onClick(closeSheet); } catch (e) {}
+    try {
+      const u = getMaxUser();
+      if (u) {
+        const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ');
+        if (fullName) $('leadName').value = fullName;
       }
-
-      function haptic(style) {
-        try {
-          if (maxApp && maxApp.HapticFeedback) {
-            maxApp.HapticFeedback.impactOccurred(style || 'light');
-          }
-        } catch (e) {}
-      }
-
-      var state = {
-        category: 'apartment',
-        tariff: 'turnkey',
-        area: 42,
-        subType: 'Новостройка',
-        withMaterials: false,
-        bathExtras: {},
-        district: 'Не указан'
-      };
-
-      var nameInput = document.getElementById('clientName');
-      var phoneInput = document.getElementById('clientPhone');
-      var formErrorMsg = document.getElementById('formErrorMsg');
-
-      function showFormError(text) {
-        formErrorMsg.textContent = text;
-        formErrorMsg.classList.add('show');
-      }
-      function clearFormError() {
-        formErrorMsg.textContent = '';
-        formErrorMsg.classList.remove('show');
-        nameInput.classList.remove('error');
-        phoneInput.classList.remove('error');
-      }
-
-      function getMaxUser() {
-        try {
-          if (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.user) {
-            return window.WebApp.initDataUnsafe.user;
-          }
-        } catch (e) {}
-        return null;
-      }
-
-      var initialUser = getMaxUser();
-      if (initialUser) {
-        var fullName = [initialUser.first_name, initialUser.last_name].filter(Boolean).join(' ');
-        if (fullName && !nameInput.value) nameInput.value = fullName;
-      }
-
-      var catBtns = document.querySelectorAll('#categorySwitcher .mode-btn');
-      var step1Title = document.getElementById('step1Title');
-      var step2Title = document.getElementById('step2Title');
-      var tariffGrid = document.getElementById('tariffGrid');
-      var areaPresets = document.getElementById('areaPresets');
-      var areaInput = document.getElementById('areaInput');
-      var areaRange = document.getElementById('areaRange');
-      var rangeMarks = document.getElementById('rangeMarks');
-      var subTypeSwitch = document.getElementById('subTypeSwitch');
-      var matSwitch = document.getElementById('matSwitch');
-      var bathExtrasWrap = document.getElementById('bathExtrasWrap');
-      var bathExtrasBox = document.getElementById('bathExtrasBox');
-      var districtSelect = document.getElementById('districtSelect');
-
-      var rateSummaryLabel = document.getElementById('rateSummaryLabel');
-      var daysSummaryLabel = document.getElementById('daysSummaryLabel');
-      var scopeTags = document.getElementById('scopeTags');
-      var scopeDesc = document.getElementById('scopeDesc');
-      var totalPriceOut = document.getElementById('totalPriceOut');
-
-      function formatRub(num) {
-        return Math.round(num).toLocaleString('ru-RU') + ' ₽';
-      }
-
-      function updateSliderFill() {
-        var min = parseFloat(areaRange.min);
-        var max = parseFloat(areaRange.max);
-        var val = parseFloat(areaRange.value);
-        var pct = ((val - min) / (max - min)) * 100;
-        areaRange.style.setProperty('--fill', Math.max(0, Math.min(100, pct)) + '%');
-      }
-
-      var lastTotalText = '';
-      function animatePriceBump(newText) {
-        if (newText !== lastTotalText) {
-          totalPriceOut.textContent = newText;
-          totalPriceOut.classList.remove('bump');
-          void totalPriceOut.offsetWidth;
-          totalPriceOut.classList.add('bump');
-          setTimeout(function() { totalPriceOut.classList.remove('bump'); }, 200);
-          lastTotalText = newText;
-        }
-      }
-
-      function buildCategoryUI() {
-        var cfg = CONFIG[state.category];
-        step1Title.textContent = cfg.step1Title;
-        step2Title.textContent = cfg.step2Title;
-
-        tariffGrid.innerHTML = '';
-        Object.keys(cfg.tariffs).forEach(function(key) {
-          var t = cfg.tariffs[key];
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'tariff-btn' + (state.tariff === key ? ' active' : '');
-          btn.dataset.type = key;
-
-          var badgeText = state.withMaterials && t.badgeWithMat ? t.badgeWithMat : t.badgeNoMat;
-
-          btn.innerHTML =
-            '<span class="tariff-check">✓</span>' +
-            '<div>' +
-              '<div class="tariff-name">' + t.name + '</div>' +
-              '<div class="tariff-price">' + badgeText + '</div>' +
-            '</div>' +
-            '<div class="tariff-sub">' + t.sub + '</div>';
-
-          btn.addEventListener('click', function() {
-            haptic('light');
-            state.tariff = key;
-            tariffGrid.querySelectorAll('.tariff-btn').forEach(function(b) { b.classList.remove('active'); });
-            btn.classList.add('active');
-            recalculate();
-          });
-
-          tariffGrid.appendChild(btn);
-        });
-
-        areaPresets.innerHTML = '';
-        cfg.presets.forEach(function(p) {
-          var pBtn = document.createElement('button');
-          pBtn.type = 'button';
-          pBtn.className = 'preset-btn' + (Number(state.area) === Number(p.area) ? ' active' : '');
-          pBtn.dataset.area = p.area;
-          pBtn.textContent = p.label;
-          pBtn.addEventListener('click', function() {
-            haptic('light');
-            state.area = p.area;
-            areaInput.value = p.area;
-            areaRange.value = Math.min(cfg.range.max, Math.max(cfg.range.min, p.area));
-            updateSliderFill();
-            recalculate();
-          });
-          areaPresets.appendChild(pBtn);
-        });
-
-        areaRange.min = cfg.range.min;
-        areaRange.max = cfg.range.max;
-        areaRange.step = cfg.range.step;
-        areaRange.value = Math.min(cfg.range.max, Math.max(cfg.range.min, state.area));
-        areaInput.value = state.area;
-        updateSliderFill();
-        rangeMarks.innerHTML = cfg.range.marks.map(function(m) { return '<span>' + m + '</span>'; }).join('');
-
-        subTypeSwitch.innerHTML = '';
-        subTypeSwitch.className = 'seg-grid' + (cfg.subTypes.length === 3 ? ' seg-grid-3' : '');
-        cfg.subTypes.forEach(function(st) {
-          var sBtn = document.createElement('button');
-          sBtn.type = 'button';
-          sBtn.className = 'seg-btn' + (state.subType === st ? ' active' : '');
-          sBtn.textContent = st;
-          sBtn.addEventListener('click', function() {
-            haptic('light');
-            state.subType = st;
-            subTypeSwitch.querySelectorAll('.seg-btn').forEach(function(b) { b.classList.remove('active'); });
-            sBtn.classList.add('active');
-            recalculate();
-          });
-          subTypeSwitch.appendChild(sBtn);
-        });
-
-        bathExtrasWrap.style.display = state.category === 'bathroom' ? 'block' : 'none';
-        recalculate();
-      }
-
-      function recalculate() {
-        var cfg = CONFIG[state.category];
-        var t = cfg.tariffs[state.tariff];
-        var area = Math.max(1.5, Math.min(300, parseFloat(state.area) || cfg.defaultArea));
-        var total = 0;
-        var rateText = '';
-        var descText = t.desc;
-        var tags = [t.name, area + ' м²', state.subType];
-
-        if (state.category === 'apartment') {
-          var rate = state.withMaterials ? t.rateWithMat : t.rateNoMat;
-          total = area * rate;
-          rateText = 'Тариф: от ' + formatRub(rate) + '/м²';
-          tags.push(state.withMaterials ? 'С материалами' : 'Только работы');
-
-          if (state.tariff === 'rough') {
-            descText += state.withMaterials ? ' (с черновыми материалами)' : ' (работа без материалов)';
-          } else if (state.withMaterials) {
-            descText += ' + помощь с закупкой материалов со скидками.';
-          }
-        } else {
-          var base = state.withMaterials ? t.basePriceWithMat : t.basePriceNoMat;
-          var extraArea = Math.max(0, area - t.baseArea);
-          total = base + (extraArea * t.extraPerM2);
-          if (state.subType === 'Раздельный') total += 40000;
-
-          tags.push(state.withMaterials ? 'С черновыми мат.' : 'Только работы');
-
-          var extrasSum = 0;
-          var selectedExtrasNames = [];
-          Object.keys(state.bathExtras).forEach(function(k) {
-            if (state.bathExtras[k]) {
-              extrasSum += state.bathExtras[k].price;
-              selectedExtrasNames.push(state.bathExtras[k].label);
-              tags.push('+ ' + state.bathExtras[k].label);
-            }
-          });
-          total += extrasSum;
-
-          rateText = 'Пакет: ' + t.name + ' (' + area + ' м²)';
-          if (selectedExtrasNames.length > 0) {
-            descText += ' Дополнительно: ' + selectedExtrasNames.join(', ') + '.';
-          }
-        }
-
-        rateSummaryLabel.textContent = rateText;
-        daysSummaryLabel.textContent = 'Срок: ' + t.days;
-        scopeTags.innerHTML = tags.map(function(tag) {
-          return '<span class="scope-tag">' + tag + '</span>';
-        }).join('');
-        scopeDesc.textContent = descText;
-        animatePriceBump('от ' + formatRub(total));
-
-        areaPresets.querySelectorAll('.preset-btn').forEach(function(btn) {
-          btn.classList.toggle('active', Number(btn.dataset.area) === Number(area));
-        });
-
-        return { total: Math.round(total), tariffName: t.name, area: area };
-      }
-
-      catBtns.forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          var newCat = btn.dataset.cat;
-          if (newCat === state.category) return;
-          haptic('medium');
-          catBtns.forEach(function(b) { b.classList.remove('active'); });
-          btn.classList.add('active');
-
-          state.category = newCat;
-          var cfg = CONFIG[newCat];
-          state.tariff = cfg.defaultTariff;
-          state.area = cfg.defaultArea;
-          state.subType = cfg.subTypes[0];
-          buildCategoryUI();
-        });
-      });
-
-      areaRange.addEventListener('input', function() {
-        state.area = parseFloat(this.value);
-        areaInput.value = state.area;
-        updateSliderFill();
-        recalculate();
-      });
-
-      areaInput.addEventListener('input', function() {
-        var val = parseFloat(this.value);
-        if (!isNaN(val) && val > 0) {
-          state.area = val;
-          var cfg = CONFIG[state.category];
-          if (val >= cfg.range.min && val <= cfg.range.max) {
-            areaRange.value = val;
-            updateSliderFill();
-          }
-          recalculate();
-        }
-      });
-
-      matSwitch.querySelectorAll('.seg-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          haptic('light');
-          matSwitch.querySelectorAll('.seg-btn').forEach(function(b) { b.classList.remove('active'); });
-          btn.classList.add('active');
-          state.withMaterials = btn.dataset.mat === 'yes';
-          buildCategoryUI();
-        });
-      });
-
-      bathExtrasBox.querySelectorAll('.extra-chip').forEach(function(chip) {
-        chip.addEventListener('click', function() {
-          haptic('light');
-          var key = chip.dataset.extra;
-          var price = parseInt(chip.dataset.price, 10);
-          var label = chip.querySelector('span').textContent;
-
-          if (state.bathExtras[key]) {
-            delete state.bathExtras[key];
-            chip.classList.remove('active');
-          } else {
-            state.bathExtras[key] = { price: price, label: label };
-            chip.classList.add('active');
-          }
-          recalculate();
-        });
-      });
-
-      districtSelect.addEventListener('change', function() {
-        state.district = this.value;
-      });
-
-      nameInput.addEventListener('input', clearFormError);
-      phoneInput.addEventListener('input', function(e) {
-        clearFormError();
-        var d = e.target.value.replace(/\D/g, '');
-        if (d.startsWith('8')) d = '7' + d.slice(1);
-        if (!d.startsWith('7')) d = '7' + d;
-        d = d.slice(0, 11);
-        var f = '+7';
-        if (d.length > 1) f += ' (' + d.slice(1, 4);
-        if (d.length >= 4) f += ') ' + d.slice(4, 7);
-        if (d.length >= 7) f += '-' + d.slice(7, 9);
-        if (d.length >= 9) f += '-' + d.slice(9, 11);
-        e.target.value = f;
-      });
-      phoneInput.addEventListener('focus', function(e) {
-        if (!e.target.value) e.target.value = '+7 (';
-      });
-      phoneInput.addEventListener('blur', function(e) {
-        if (e.target.value === '+7 (' || e.target.value === '+7') e.target.value = '';
-      });
-
-      var submitBtn = document.getElementById('submitCalcBtn');
-      submitBtn.addEventListener('click', async function() {
-        clearFormError();
-        var name = nameInput.value.trim();
-        var phone = phoneInput.value.trim();
-
-        if (!name) {
-          haptic('medium');
-          nameInput.classList.add('error');
-          showFormError('Укажите, пожалуйста, ваше имя.');
-          nameInput.focus();
-          return;
-        }
-        if (phone.replace(/\D/g, '').length < 11) {
-          haptic('medium');
-          phoneInput.classList.add('error');
-          showFormError('Введите корректный номер телефона в формате +7 (___) ___-__-__.');
-          phoneInput.focus();
-          return;
-        }
-
-        haptic('heavy');
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Отправляем...';
-
-        var res = recalculate();
-        var isApt = state.category === 'apartment';
-        var extrasList = Object.keys(state.bathExtras).map(function(k) {
-          return state.bathExtras[k].label;
-        });
-
-        var currentUser = getMaxUser();
-
-        var payload = {
-          action: 'calc_lead',
-          category: isApt ? 'Квартира' : 'Санузел',
-          sub_type: state.subType,
-          tariff: res.tariffName,
-          area: res.area,
-          with_materials: state.withMaterials ? 'С черновыми материалами' : 'Только работы',
-          extras: extrasList,
-          district: state.district,
-          total: res.total,
-          name: name,
-          phone: phone,
-          max_user_id: currentUser ? currentUser.id : null,
-          max_username: currentUser ? currentUser.username : null
-        };
-
-        var sentViaFetch = false;
-        var fetchError = '';
-
-        try {
-          var response = await fetch(WORKER_LEAD_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (response.ok) {
-            sentViaFetch = true;
-          } else {
-            fetchError = 'HTTP ' + response.status;
-          }
-        } catch (e) {
-          fetchError = e.message || 'Network error';
-        }
-
-        if (!sentViaFetch) {
-          if (window.WebApp && typeof window.WebApp.sendData === 'function') {
-            try {
-              window.WebApp.sendData(JSON.stringify(payload));
-              sentViaFetch = true;
-            } catch (e) {}
-          }
-        }
-
-        if (!sentViaFetch) {
-          showFormError('Ошибка отправки (' + fetchError + '). Попробуйте ещё раз или напишите номер в чат бота.');
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Отправить расчёт';
-          return;
-        }
-
-        document.getElementById('modalSummaryPill').innerHTML =
-          payload.category + ' · ' + res.tariffName + ' (' + res.area + ' м²)<br>' +
-          payload.with_materials + '<br>' +
-          'Ориентир: <b>от ' + formatRub(res.total) + '</b>';
-
-        document.getElementById('resultModal').classList.add('show');
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Отправить расчёт';
-      });
-
-      document.getElementById('closeAppBtn').addEventListener('click', function() {
-        document.getElementById('resultModal').classList.remove('show');
-        if (window.WebApp && typeof window.WebApp.close === 'function') {
-          try { window.WebApp.close(); } catch (e) {}
-        }
-      });
-
-      buildCategoryUI();
-    })();
-  </script>
+    } catch (e) {}
+  }
+})();
+</script>
 </body>
 </html>
