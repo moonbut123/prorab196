@@ -239,6 +239,7 @@
     <header>
       <div class="header-left">
         <select id="model-select">
+          <button class="btn" id="load-models-btn" title="Обновить список моделей">↻</button>
           <option value="anthropic/claude-sonnet-4-5">Claude Sonnet</option>
           <option value="anthropic/claude-opus-4-5">Claude Opus</option>
           <option value="openai/gpt-4o-mini">GPT-4o mini (дешёвый)</option>
@@ -479,6 +480,32 @@
         sendMessage();
       }
     });
+
+    document.getElementById("load-models-btn").addEventListener("click", async () => {
+  const apiKey = localStorage.getItem("api_key");
+  const apiUrl = (localStorage.getItem("api_url") || DEFAULT_URL).replace(/\/+$/, "");
+  if (!apiKey) return openSettings();
+
+  try {
+    const res = await fetch(`${apiUrl}/models`, {
+      headers: { "Authorization": `Bearer ${apiKey}` }
+    });
+    const data = await res.json();
+    const ids = (data.data || []).map(m => m.id).sort();
+    if (!ids.length) return alert("Список моделей пуст");
+
+    const current = modelSelect.value;
+    modelSelect.innerHTML = ids
+      .map(id => `<option value="${id}">${id}</option>`)
+      .join("") + `<option value="custom">Своя модель...</option>`;
+
+    if (ids.includes(current)) modelSelect.value = current;
+    localStorage.setItem("selected_model", modelSelect.value);
+    alert(`Загружено моделей: ${ids.length}`);
+  } catch (e) {
+    alert(`Не удалось загрузить модели: ${e.message}`);
+  }
+});
   </script>
 </body>
 </html>
