@@ -1,819 +1,630 @@
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Workspace</title>
-  <style>
-    :root {
-      --bg: #1f1e1d;
-      --surface: #282724;
-      --surface-hover: #32302c;
-      --border: #383632;
-      --text: #ecebe6;
-      --muted: #9a9890;
-      --accent: #d97757;
-      --accent-hover: #c56647;
-      --user-bubble: #302e2a;
-      --danger: #e06c65;
-      --warn: #e5b567;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crazyrouter Chat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github.min.css" id="hl-light">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.min.css" id="hl-dark" disabled>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/highlight.min.js"></script>
+<style>
+:root{
+  --bg:#F5F4ED; --sidebar:#EFEDE3; --panel:#FFFFFF; --text:#1F1E1C; --muted:#75736C;
+  --border:#E3E0D5; --accent:#C96442; --accent-h:#B5573A; --user:#E9E6DC;
+  --hover:#E6E3D8; --code:#F3F1EA; --danger:#B3261E; --shadow:0 2px 12px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#262624; --sidebar:#1F1E1D; --panel:#30302E; --text:#ECEBE6; --muted:#9C9A92;
+    --border:#3D3C39; --user:#141413; --hover:#353431; --code:#1C1C1B; --shadow:0 2px 12px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;overflow:hidden;font-size:15px}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+/* Sidebar */
+#sidebar{width:270px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:margin .25s;flex-shrink:0}
+#sidebar.hidden{margin-left:-270px}
+.sb-top{padding:14px 14px 8px;display:flex;align-items:center;gap:8px}
+.logo{font-family:'Source Serif 4',serif;font-size:20px;font-weight:600;display:flex;align-items:center;gap:8px;flex:1}
+.logo .star{color:var(--accent);font-size:24px;line-height:1}
+.icon-btn{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.new-chat{margin:6px 12px 10px;padding:9px 12px;border-radius:10px;display:flex;align-items:center;gap:10px;font-weight:500}
+.new-chat:hover{background:var(--hover)}
+.new-chat .plus{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:17px}
+.sb-label{font-size:12px;color:var(--muted);padding:8px 20px 4px;font-weight:500}
+#chatList{flex:1;overflow-y:auto;padding:0 8px}
+.chat-item{display:flex;align-items:center;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:14px;gap:4px}
+.chat-item:hover{background:var(--hover)}
+.chat-item.active{background:var(--hover);font-weight:500}
+.chat-item .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-item .acts{display:none;gap:2px}
+.chat-item:hover .acts{display:flex}
+.chat-item .acts button{padding:2px 5px;border-radius:5px;color:var(--muted);font-size:13px}
+.chat-item .acts button:hover{color:var(--text);background:var(--border)}
+.sb-bottom{border-top:1px solid var(--border);padding:10px 12px}
+.sb-bottom button{width:100%;text-align:left;padding:9px 10px;border-radius:8px;display:flex;gap:10px;align-items:center}
+.sb-bottom button:hover{background:var(--hover)}
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
+/* Main */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+header{height:54px;display:flex;align-items:center;gap:8px;padding:0 14px}
+#headerTitle{font-size:14px;color:var(--muted);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#messages{flex:1;overflow-y:auto;padding:10px 20px 30px}
+.inner{max-width:760px;margin:0 auto}
 
-    /* Экран входа */
-    #lock-screen {
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 20px;
-    }
-    .lock-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 32px 26px;
-      width: 100%;
-      max-width: 340px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-    .lock-logo {
-      width: 36px;
-      height: 36px;
-      margin: 0 auto 4px;
-      border-radius: 10px;
-      background: rgba(217, 119, 87, 0.14);
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 700;
-    }
-    .lock-card h2 {
-      font-size: 18px;
-      font-weight: 600;
-      text-align: center;
-      letter-spacing: -0.01em;
-    }
-    .lock-card input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 16px;
-      outline: none;
-      text-align: center;
-      letter-spacing: 2px;
-    }
-    .lock-card input:focus { border-color: var(--accent); }
-    .lock-error {
-      color: var(--danger);
-      font-size: 13px;
-      text-align: center;
-      min-height: 18px;
-    }
+.msg{margin:22px 0;display:flex;flex-direction:column}
+.msg.user{align-items:flex-end}
+.msg.user .bubble{background:var(--user);padding:10px 16px;border-radius:16px;max-width:85%;white-space:pre-wrap;word-wrap:break-word;line-height:1.55}
+.msg.assistant .bubble{font-family:'Source Serif 4',Georgia,serif;font-size:16.5px;line-height:1.7;width:100%;word-wrap:break-word}
+.bubble p{margin:0 0 .8em}
+.bubble p:last-child{margin-bottom:0}
+.bubble ul,.bubble ol{margin:.3em 0 .9em 1.5em}
+.bubble li{margin:.25em 0}
+.bubble h1,.bubble h2,.bubble h3{font-weight:600;margin:1.1em 0 .5em;line-height:1.3}
+.bubble h1{font-size:1.4em}.bubble h2{font-size:1.25em}.bubble h3{font-size:1.1em}
+.bubble a{color:var(--accent)}
+.bubble blockquote{border-left:3px solid var(--border);padding-left:14px;color:var(--muted);margin:.6em 0}
+.bubble table{border-collapse:collapse;margin:.8em 0;font-family:Inter,sans-serif;font-size:14px;display:block;overflow-x:auto}
+.bubble th,.bubble td{border:1px solid var(--border);padding:6px 10px}
+.bubble th{background:var(--code)}
+.bubble :not(pre)>code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em;background:var(--code);border:1px solid var(--border);padding:1px 5px;border-radius:5px}
+.code-wrap{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:.8em 0;background:var(--code)}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;font-family:Inter,sans-serif;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
+.code-head button{font-size:12px;color:var(--muted);padding:2px 6px;border-radius:5px}
+.code-head button:hover{background:var(--hover);color:var(--text)}
+.code-wrap pre{margin:0;overflow-x:auto}
+.code-wrap pre code.hljs{background:transparent;padding:12px 14px;font-size:13.5px;line-height:1.5;font-family:ui-monospace,Menlo,Consolas,monospace}
 
-    /* Основной интерфейс */
-    #app {
-      display: none;
-      width: 100%;
-      height: 100%;
-      flex-direction: column;
-    }
+.reasoning{font-family:Inter,sans-serif;font-size:13.5px;color:var(--muted);border:1px solid var(--border);border-radius:10px;margin-bottom:12px;width:100%}
+.reasoning summary{cursor:pointer;padding:8px 12px;user-select:none}
+.reasoning div{padding:0 12px 10px;white-space:pre-wrap;max-height:300px;overflow-y:auto;line-height:1.5}
 
-    header {
-      height: 58px;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-      padding: 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-    .header-left, .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      margin-right: 4px;
-      flex-shrink: 0;
-    }
+.msg-actions{display:flex;gap:2px;margin-top:6px;opacity:0;transition:opacity .15s}
+.msg:hover .msg-actions,.msg.last .msg-actions{opacity:1}
+.msg-actions button{font-size:12.5px;color:var(--muted);padding:4px 8px;border-radius:6px}
+.msg-actions button:hover{background:var(--hover);color:var(--text)}
+.err{color:var(--danger);font-family:Inter,sans-serif;font-size:14px;background:rgba(179,38,30,.07);padding:10px 14px;border-radius:10px;margin-top:6px}
 
-    select, .btn, .text-input {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 11px;
-      font-size: 13.5px;
-      outline: none;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    select {
-      max-width: 230px;
-      cursor: pointer;
-    }
-    select:focus, .text-input:focus { border-color: var(--accent); }
+.thinking-dot{display:inline-block;color:var(--accent);font-size:22px;animation:spin 2.4s linear infinite;line-height:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cursor::after{content:'';display:inline-block;width:8px;height:16px;background:var(--accent);margin-left:3px;vertical-align:-2px;border-radius:2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
 
-    .btn {
-      cursor: pointer;
-      white-space: nowrap;
-      font-weight: 500;
-    }
-    .btn:hover:not(:disabled) {
-      background: var(--surface-hover);
-      border-color: #4a4741;
-    }
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-    .btn-danger { color: var(--danger); }
+/* Welcome */
+#welcome{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;text-align:center}
+#welcome h1{font-family:'Source Serif 4',serif;font-weight:400;font-size:40px;display:flex;align-items:center;gap:14px;margin-bottom:28px}
+#welcome h1 .star{color:var(--accent);font-size:44px}
+.main-empty #messages{display:none}
+.main-empty #composerWrap{position:static}
+#main:not(.main-empty) #welcome{display:none}
 
-    /* Область сообщений */
-    #chat-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding: 24px 16px 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    #messages {
-      width: 100%;
-      max-width: 780px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
+/* Composer */
+#composerWrap{padding:0 20px 18px}
+.composer{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:12px 12px 10px 16px;transition:border-color .15s}
+.composer:focus-within{border-color:#C9C5B8}
+#input{width:100%;border:none;outline:none;resize:none;background:transparent;font-size:15.5px;line-height:1.5;max-height:240px;min-height:26px}
+.comp-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.model-pick{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted);border-radius:8px;padding:2px 4px}
+.model-pick:hover{background:var(--hover)}
+#modelInput{border:none;background:transparent;outline:none;width:210px;font-size:13px;color:var(--text)}
+.spacer{flex:1}
+#sendBtn{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;transition:background .15s}
+#sendBtn:hover{background:var(--accent-h)}
+#sendBtn:disabled{opacity:.4;cursor:default}
+.hint{text-align:center;font-size:11.5px;color:var(--muted);margin-top:8px}
 
-    .empty-state {
-      margin-top: 14vh;
-      text-align: center;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      align-items: center;
-    }
-    .empty-state .spark {
-      font-size: 32px;
-      color: var(--accent);
-      line-height: 1;
-    }
-    .empty-state h1 {
-      font-size: 24px;
-      font-weight: 500;
-      color: var(--text);
-      font-family: Georgia, "Times New Roman", serif;
-    }
+/* Modal */
+#modalBg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#modalBg.open{display:flex}
+.modal{background:var(--panel);border-radius:16px;width:100%;max-width:500px;padding:24px;box-shadow:0 10px 40px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto}
+.modal h2{font-family:'Source Serif 4',serif;font-weight:600;font-size:22px;margin-bottom:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:500;margin-bottom:5px}
+.field small{color:var(--muted);font-size:12px}
+.field input,.field textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);outline:none;font-size:14px}
+.field input:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{min-height:80px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-btns{display:flex;justify-content:space-between;gap:8px;margin-top:18px;flex-wrap:wrap}
+.btn{padding:9px 16px;border-radius:9px;font-weight:500;font-size:14px;border:1px solid var(--border)}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-h)}
+#modelsStatus{font-size:12px;color:var(--muted);margin-top:4px}
 
-    .msg {
-      line-height: 1.62;
-      font-size: 15px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .msg.user {
-      align-self: flex-end;
-      max-width: 82%;
-      background: var(--user-bubble);
-      border: 1px solid var(--border);
-      padding: 12px 16px;
-      border-radius: 16px;
-      border-bottom-right-radius: 4px;
-    }
-    .msg.assistant {
-      align-self: flex-start;
-      width: 100%;
-      background: transparent;
-      padding: 4px 2px;
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-    }
-    .avatar {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      background: rgba(217, 119, 87, 0.14);
-      color: var(--accent);
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-    .msg-body {
-      flex: 1;
-      min-width: 0;
-    }
-    .msg-meta {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-    .msg-meta.warn {
-      color: var(--warn);
-    }
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:9px;font-size:13.5px;transition:transform .25s;z-index:60}
+#toast.show{transform:translateX(-50%) translateY(0)}
 
-    /* Анимация ожидания */
-    .thinking-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--muted);
-      font-size: 14px;
-      padding: 2px 0;
-    }
-    .dots span {
-      display: inline-block;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--accent);
-      margin-right: 3px;
-      animation: pulse 1.2s infinite ease-in-out;
-    }
-    .dots span:nth-child(2) { animation-delay: 0.2s; }
-    .dots span:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes pulse {
-      0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
-      40% { opacity: 1; transform: scale(1.1); }
-    }
-
-    /* Нижняя панель ввода */
-    footer {
-      padding: 12px 16px 20px;
-      display: flex;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .composer {
-      width: 100%;
-      max-width: 780px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 12px 10px 16px;
-      display: flex;
-      gap: 10px;
-      align-items: flex-end;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
-      transition: border-color 0.15s;
-    }
-    .composer:focus-within { border-color: #56534c; }
-
-    #prompt {
-      flex: 1;
-      resize: none;
-      max-height: 180px;
-      min-height: 26px;
-      padding: 6px 0;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-size: 15px;
-      font-family: inherit;
-      line-height: 1.5;
-      outline: none;
-    }
-    #prompt::placeholder { color: var(--muted); }
-
-    #send-btn {
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      flex-shrink: 0;
-    }
-
-    /* Модальное окно настроек */
-    #settings-modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 900;
-    }
-    .modal-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-    .modal-card h3 {
-      font-size: 17px;
-      font-weight: 600;
-    }
-    .modal-card label {
-      font-size: 13px;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    @media (max-width: 640px) {
-      header {
-        height: auto;
-        padding: 10px 12px;
-        flex-wrap: wrap;
-      }
-      select { max-width: 155px; }
-      .msg.user { max-width: 92%; }
-    }
-  </style>
+@media (max-width:760px){
+  #sidebar{position:fixed;z-index:40;height:100%;box-shadow:var(--shadow)}
+  #welcome h1{font-size:30px}
+  #modelInput{width:150px}
+  #messages{padding:10px 14px 30px}
+  #composerWrap{padding:0 10px 12px}
+}
+</style>
 </head>
 <body>
 
-  <!-- Экран входа -->
-  <div id="lock-screen">
-    <form class="lock-card" id="lock-form">
-      <div class="lock-logo">✦</div>
-      <h2>Вход</h2>
-      <input type="password" id="lock-input" autocomplete="off" autofocus />
-      <div class="lock-error" id="lock-error"></div>
-      <button type="submit" class="btn btn-primary" style="padding:10px;">Войти</button>
-    </form>
+<aside id="sidebar">
+  <div class="sb-top">
+    <div class="logo"><span class="star">✻</span>Crazyrouter</div>
+    <button class="icon-btn" id="closeSb" title="Скрыть панель">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+    </button>
+  </div>
+  <button class="new-chat" id="newChat"><span class="plus">+</span>Новый чат</button>
+  <div class="sb-label">Недавние</div>
+  <div id="chatList"></div>
+  <div class="sb-bottom">
+    <button id="openSettings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      Настройки
+    </button>
+  </div>
+</aside>
+
+<main id="main" class="main-empty">
+  <header>
+    <button class="icon-btn" id="openSb" title="Показать панель" style="display:none">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+    </button>
+    <div id="headerTitle"></div>
+  </header>
+
+  <div id="messages"><div class="inner" id="msgInner"></div></div>
+
+  <div id="welcome">
+    <h1><span class="star">✻</span><span id="greet">Добрый вечер</span></h1>
   </div>
 
-  <!-- Основной интерфейс -->
-  <div id="app">
-    <header>
-      <div class="header-left">
-        <span class="brand-dot"></span>
-        <select id="model-select">
-          <option value="custom">Своя модель...</option>
-        </select>
-        <button class="btn" id="load-models-btn" title="Загрузить список моделей">↻</button>
-        <input type="text" id="custom-model" class="text-input" placeholder="ID модели" style="display:none; width:150px;" />
-      </div>
-      <div class="header-right">
-        <button class="btn" id="new-chat-btn">Новый чат</button>
-        <button class="btn" id="settings-btn">Настройки</button>
-        <button class="btn btn-danger" id="logout-btn">Выйти</button>
-      </div>
-    </header>
-
-    <div id="chat-scroll">
-      <div id="messages"></div>
-    </div>
-
-    <footer>
-      <div class="composer">
-        <textarea id="prompt" rows="1" placeholder="Чем помочь?"></textarea>
-        <button class="btn btn-primary" id="send-btn">Отправить</button>
-      </div>
-    </footer>
-  </div>
-
-  <!-- Настройки -->
-  <div id="settings-modal">
-    <div class="modal-card">
-      <h3>Настройки API</h3>
-      <label>
-        Base URL
-        <input type="text" id="api-url" class="text-input" />
-      </label>
-      <label>
-        API Key (Crazyrouter)
-        <input type="password" id="api-key" class="text-input" placeholder="sk-..." />
-      </label>
-      <label>
-        Лимит ответа (max_tokens)
-        <input type="number" id="max-tokens" class="text-input" min="256" max="128000" step="256" placeholder="16384" />
-      </label>
-      <label>
-        Системный промпт (по желанию)
-        <textarea id="system-prompt" class="text-input" rows="3" placeholder="Отвечай кратко и по делу."></textarea>
-      </label>
-      <div class="modal-actions">
-        <button class="btn" id="close-settings-btn">Закрыть</button>
-        <button class="btn btn-primary" id="save-settings-btn">Сохранить</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const PASS_HASH = "ab628dfe91bd9afd73bc53e5e105da9e3a97a04dd8dab1a3ddea1d921848d68e";
-    const DEFAULT_URL = "https://crazyrouter.com/v1";
-    const DEFAULT_MAX_TOKENS = 16384;
-
-    // Чистый SHA-256 на JS — работает даже при открытии файла напрямую (file://)
-    function sha256(ascii) {
-      function rightRotate(value, amount) {
-        return (value >>> amount) | (value << (32 - amount));
-      }
-      const mathPow = Math.pow;
-      const maxWord = mathPow(2, 32);
-      let result = "";
-      const words = [];
-      const asciiBitLength = ascii.length * 8;
-      const hash = [];
-      const k = [];
-      let primeCounter = 0;
-      const isComposite = {};
-      for (let candidate = 2; primeCounter < 64; candidate++) {
-        if (!isComposite[candidate]) {
-          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
-          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
-          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
-        }
-      }
-      ascii += "\x80";
-      while ((ascii.length % 64) - 56) ascii += "\x00";
-      for (let i = 0; i < ascii.length; i++) {
-        const j = ascii.charCodeAt(i);
-        words[i >> 2] |= j << (((3 - i) % 4) * 8);
-      }
-      words[words.length] = (asciiBitLength / maxWord) | 0;
-      words[words.length] = asciiBitLength;
-      for (let j = 0; j < words.length; ) {
-        const w = words.slice(j, (j += 16));
-        const oldHash = hash.slice(0);
-        for (let i = 0; i < 64; i++) {
-          const w15 = w[i - 15], w2 = w[i - 2];
-          const a = hash[0], e = hash[4];
-          const temp1 =
-            hash[7] +
-            (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
-            ((e & hash[5]) ^ (~e & hash[6])) +
-            k[i] +
-            (w[i] =
-              i < 16
-                ? w[i]
-                : (w[i - 16] +
-                    (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
-                    w[i - 7] +
-                    (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
-                  0);
-          const temp2 =
-            (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
-            ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-          hash.unshift((temp1 + temp2) | 0);
-          hash[4] = (hash[4] + temp1) | 0;
-          hash.pop();
-        }
-        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
-      }
-      for (let i = 0; i < 8; i++) {
-        for (let j = 3; j + 1; j--) {
-          const b = (hash[i] >> (j * 8)) & 255;
-          result += (b < 16 ? "0" : "") + b.toString(16);
-        }
-      }
-      return result;
-    }
-
-    let chatHistory = JSON.parse(localStorage.getItem("chat_history") || "[]");
-    let cachedModels = JSON.parse(localStorage.getItem("cached_models") || "[]");
-
-    const modelSelect = document.getElementById("model-select");
-    const customModel = document.getElementById("custom-model");
-    const chatScroll = document.getElementById("chat-scroll");
-    const messagesEl = document.getElementById("messages");
-    const promptEl = document.getElementById("prompt");
-    const sendBtn = document.getElementById("send-btn");
-    const modal = document.getElementById("settings-modal");
-
-    function renderModelOptions(ids) {
-      const current = localStorage.getItem("selected_model") || "";
-      modelSelect.innerHTML =
-        ids.map((id) => `<option value="${id}">${id}</option>`).join("") +
-        `<option value="custom">Своя модель...</option>`;
-
-      if (current && (ids.includes(current) || current === "custom")) {
-        modelSelect.value = current;
-      } else if (ids.length > 0) {
-        modelSelect.value = ids[0];
-      } else {
-        modelSelect.value = "custom";
-      }
-      toggleCustomInput();
-    }
-
-    function toggleCustomInput() {
-      customModel.style.display = modelSelect.value === "custom" ? "inline-block" : "none";
-    }
-
-    function openSettings() { modal.style.display = "flex"; }
-    function closeSettings() { modal.style.display = "none"; }
-
-    function loadSettings() {
-      document.getElementById("api-url").value = localStorage.getItem("api_url") || DEFAULT_URL;
-      document.getElementById("api-key").value = localStorage.getItem("api_key") || "";
-      document.getElementById("max-tokens").value = localStorage.getItem("max_tokens") || DEFAULT_MAX_TOKENS;
-      document.getElementById("system-prompt").value = localStorage.getItem("system_prompt") || "";
-      customModel.value = localStorage.getItem("custom_model") || "";
-      renderModelOptions(cachedModels);
-    }
-
-    async function fetchModels(silent = false) {
-      const apiKey = localStorage.getItem("api_key");
-      const apiUrl = (localStorage.getItem("api_url") || DEFAULT_URL).replace(/\/+$/, "");
-      if (!apiKey) {
-        if (!silent) openSettings();
-        return;
-      }
-
-      const btn = document.getElementById("load-models-btn");
-      btn.disabled = true;
-      btn.textContent = "...";
-      try {
-        const res = await fetch(`${apiUrl}/models`, {
-          headers: { Authorization: `Bearer ${apiKey}` },
-        });
-        const data = await res.json();
-        const ids = (data.data || []).map((m) => m.id).sort();
-        if (!ids.length) throw new Error("Список моделей пуст");
-
-        cachedModels = ids;
-        localStorage.setItem("cached_models", JSON.stringify(ids));
-        renderModelOptions(ids);
-        localStorage.setItem("selected_model", modelSelect.value);
-        if (!silent) alert(`Загружено моделей: ${ids.length}`);
-      } catch (e) {
-        if (!silent) alert(`Не удалось загрузить модели: ${e.message}`);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "↻";
-      }
-    }
-
-    function renderMessages() {
-      messagesEl.innerHTML = "";
-      if (!chatHistory.length) {
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.innerHTML = `<div class="spark">✦</div><h1>Чем могу помочь сегодня?</h1>`;
-        messagesEl.appendChild(empty);
-        return;
-      }
-
-      for (const msg of chatHistory) {
-        const div = document.createElement("div");
-        div.className = `msg ${msg.role}`;
-
-        if (msg.role === "assistant") {
-          const av = document.createElement("div");
-          av.className = "avatar";
-          av.textContent = "✦";
-
-          const body = document.createElement("div");
-          body.className = "msg-body";
-          body.textContent = msg.content;
-
-          if (msg.meta) {
-            const meta = document.createElement("div");
-            meta.className = "msg-meta" + (msg.truncated ? " warn" : "");
-            meta.textContent = msg.meta;
-            body.appendChild(meta);
-          }
-
-          div.appendChild(av);
-          div.appendChild(body);
-        } else {
-          div.textContent = msg.content;
-        }
-        messagesEl.appendChild(div);
-      }
-      chatScroll.scrollTop = chatScroll.scrollHeight;
-    }
-
-    function saveHistory() {
-      localStorage.setItem("chat_history", JSON.stringify(chatHistory));
-    }
-
-    function getActiveModel() {
-      if (modelSelect.value === "custom") return customModel.value.trim();
-      return modelSelect.value;
-    }
-
-    function unlockApp() {
-      document.getElementById("lock-screen").style.display = "none";
-      document.getElementById("app").style.display = "flex";
-      loadSettings();
-      renderMessages();
-      if (!localStorage.getItem("api_key")) {
-        openSettings();
-      } else if (!cachedModels.length) {
-        fetchModels(true);
-      }
-    }
-
-    // Автоматическое растягивание поля ввода
-    promptEl.addEventListener("input", () => {
-      promptEl.style.height = "auto";
-      promptEl.style.height = Math.min(promptEl.scrollHeight, 180) + "px";
-    });
-
-    // Вход и выход
-    document.getElementById("lock-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = document.getElementById("lock-input").value;
-      const err = document.getElementById("lock-error");
-      if (sha256(val) === PASS_HASH) {
-        sessionStorage.setItem("auth_ok", "1");
-        err.textContent = "";
-        unlockApp();
-      } else {
-        err.textContent = "Неверный пароль";
-        document.getElementById("lock-input").value = "";
-      }
-    });
-
-    document.getElementById("logout-btn").addEventListener("click", () => {
-      sessionStorage.removeItem("auth_ok");
-      location.reload();
-    });
-
-    // Кнопки управления
-    modelSelect.addEventListener("change", () => {
-      toggleCustomInput();
-      localStorage.setItem("selected_model", modelSelect.value);
-    });
-    customModel.addEventListener("input", () => {
-      localStorage.setItem("custom_model", customModel.value.trim());
-    });
-    document.getElementById("load-models-btn").addEventListener("click", () => fetchModels(false));
-    document.getElementById("new-chat-btn").addEventListener("click", () => {
-      chatHistory = [];
-      saveHistory();
-      renderMessages();
-    });
-    document.getElementById("settings-btn").addEventListener("click", openSettings);
-    document.getElementById("close-settings-btn").addEventListener("click", closeSettings);
-    document.getElementById("save-settings-btn").addEventListener("click", () => {
-      localStorage.setItem("api_url", document.getElementById("api-url").value.trim() || DEFAULT_URL);
-      localStorage.setItem("api_key", document.getElementById("api-key").value.trim());
-      const mt = parseInt(document.getElementById("max-tokens").value, 10);
-      localStorage.setItem("max_tokens", !isNaN(mt) && mt >= 256 ? String(mt) : String(DEFAULT_MAX_TOKENS));
-      localStorage.setItem("system_prompt", document.getElementById("system-prompt").value.trim());
-      closeSettings();
-      fetchModels(true);
-    });
-
-    // Отправка сообщения с индикатором ожидания, таймером и max_tokens
-    async function sendMessage() {
-      const text = promptEl.value.trim();
-      if (!text) return;
-
-      const apiKey = localStorage.getItem("api_key");
-      const apiUrl = (localStorage.getItem("api_url") || DEFAULT_URL).replace(/\/+$/, "");
-      if (!apiKey) {
-        openSettings();
-        return;
-      }
-
-      const model = getActiveModel();
-      if (!model) {
-        alert("Выбери модель или нажми ↻ для загрузки списка.");
-        return;
-      }
-
-      const maxTokens = parseInt(localStorage.getItem("max_tokens") || DEFAULT_MAX_TOKENS, 10) || DEFAULT_MAX_TOKENS;
-
-      chatHistory.push({ role: "user", content: text });
-      saveHistory();
-      renderMessages();
-      promptEl.value = "";
-      promptEl.style.height = "auto";
-      sendBtn.disabled = true;
-      sendBtn.textContent = "Думаю...";
-
-      const loadingDiv = document.createElement("div");
-      loadingDiv.className = "msg assistant";
-      loadingDiv.innerHTML = `
-        <div class="avatar">✦</div>
-        <div class="msg-body">
-          <div class="thinking-wrap">
-            <span class="dots"><span></span><span></span><span></span></span>
-            <span class="status-text">Генерирую ответ... 0 сек</span>
-          </div>
+  <div id="composerWrap">
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="Чем могу помочь?"></textarea>
+      <div class="comp-row">
+        <div class="model-pick" title="Модель (можно ввести вручную)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5L5.5 21l2-7.5L2 9h7z"/></svg>
+          <input id="modelInput" list="modelList" spellcheck="false">
+          <datalist id="modelList"></datalist>
         </div>
-      `;
-      messagesEl.appendChild(loadingDiv);
-      chatScroll.scrollTop = chatScroll.scrollHeight;
+        <div class="spacer"></div>
+        <button id="sendBtn" title="Отправить">
+          <svg id="sendIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="hint">ИИ может ошибаться. Проверяйте важную информацию.</div>
+  </div>
+</main>
 
-      const statusText = loadingDiv.querySelector(".status-text");
-      let seconds = 0;
-      const timer = setInterval(() => {
-        seconds++;
-        statusText.textContent = `Генерирую ответ... ${seconds} сек`;
-      }, 1000);
+<div id="modalBg">
+  <div class="modal">
+    <h2>Настройки</h2>
+    <div class="field">
+      <label>API-ключ Crazyrouter</label>
+      <input id="sKey" type="password" placeholder="sk-..." autocomplete="off">
+      <small>Хранится только в localStorage вашего браузера.</small>
+    </div>
+    <div class="field">
+      <label>Base URL</label>
+      <input id="sUrl" placeholder="https://crazyrouter.com/v1">
+    </div>
+    <div class="field">
+      <label>Системный промпт</label>
+      <textarea id="sSystem" placeholder="Необязательно"></textarea>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Temperature</label><input id="sTemp" type="number" step="0.1" min="0" max="2"></div>
+      <div class="field"><label>Max tokens</label><input id="sMax" type="number" min="1"></div>
+    </div>
+    <div class="field">
+      <button class="btn" id="loadModels">Загрузить список моделей</button>
+      <div id="modelsStatus"></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn" id="clearAll" style="color:var(--danger)">Удалить все чаты</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn" id="cancelSettings">Отмена</button>
+        <button class="btn primary" id="saveSettings">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</div>
 
-      const payloadMessages = [];
-      const sysPrompt = localStorage.getItem("system_prompt");
-      if (sysPrompt) payloadMessages.push({ role: "system", content: sysPrompt });
-      for (const m of chatHistory) {
-        payloadMessages.push({ role: m.role, content: m.content });
-      }
+<div id="toast"></div>
 
-      try {
-        const res = await fetch(`${apiUrl}/chat/completions`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            model,
-            messages: payloadMessages,
-            max_tokens: maxTokens,
-          }),
-        });
+<script>
+// ---------- Состояние ----------
+const DEFAULT_MODELS = ['claude-sonnet-4-5','claude-opus-4-1','claude-3-5-haiku','gpt-4o','gpt-4o-mini','gemini-2.5-pro','deepseek-chat','deepseek-reasoner'];
+const $ = id => document.getElementById(id);
 
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data?.error?.message || `HTTP ${res.status}`);
+let settings = Object.assign({
+  apiKey:'', baseUrl:'https://crazyrouter.com/v1', model:'claude-sonnet-4-5',
+  system:'', temperature:0.7, maxTokens:4096, models:DEFAULT_MODELS
+}, JSON.parse(localStorage.getItem('cr_settings') || '{}'));
+
+let chats = JSON.parse(localStorage.getItem('cr_chats') || '[]');
+let currentId = localStorage.getItem('cr_current') || null;
+let controller = null;
+
+const saveSettings = () => localStorage.setItem('cr_settings', JSON.stringify(settings));
+const saveChats = () => {
+  localStorage.setItem('cr_chats', JSON.stringify(chats));
+  localStorage.setItem('cr_current', currentId || '');
+};
+const current = () => chats.find(c => c.id === currentId);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+// ---------- Markdown ----------
+marked.setOptions({ breaks:true, gfm:true });
+function md(text){ return DOMPurify.sanitize(marked.parse(text || '')); }
+
+function enhanceCode(el, highlight=true){
+  el.querySelectorAll('pre').forEach(pre => {
+    if (pre.parentElement.classList.contains('code-wrap')) return;
+    const code = pre.querySelector('code');
+    const lang = (code?.className.match(/language-(\S+)/) || [])[1] || 'text';
+    const wrap = document.createElement('div');
+    wrap.className = 'code-wrap';
+    wrap.innerHTML = `<div class="code-head"><span>${lang}</span><button>Копировать</button></div>`;
+    pre.replaceWith(wrap); wrap.appendChild(pre);
+    wrap.querySelector('button').onclick = e => {
+      navigator.clipboard.writeText(code.innerText);
+      e.target.textContent = 'Скопировано ✓';
+      setTimeout(() => e.target.textContent = 'Копировать', 1500);
+    };
+    if (highlight && code) { try { hljs.highlightElement(code); } catch(e){} }
+  });
+}
+
+// ---------- Рендер ----------
+function greet(){
+  const h = new Date().getHours();
+  $('greet').textContent = h<5 ? 'Доброй ночи' : h<12 ? 'Доброе утро' : h<18 ? 'Добрый день' : 'Добрый вечер';
+}
+
+function renderSidebar(){
+  const list = $('chatList');
+  list.innerHTML = '';
+  [...chats].sort((a,b) => b.updated - a.updated).forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'chat-item' + (c.id === currentId ? ' active' : '');
+    d.innerHTML = `<span class="t"></span><span class="acts"><button title="Переименовать">✎</button><button title="Удалить">✕</button></span>`;
+    d.querySelector('.t').textContent = c.title;
+    d.onclick = () => { if (controller) return; currentId = c.id; saveChats(); renderAll(); closeSbMobile(); };
+    const [ren, del] = d.querySelectorAll('.acts button');
+    ren.onclick = e => {
+      e.stopPropagation();
+      const t = prompt('Новое название', c.title);
+      if (t?.trim()) { c.title = t.trim(); saveChats(); renderSidebar(); renderHeader(); }
+    };
+    del.onclick = e => {
+      e.stopPropagation();
+      if (!confirm('Удалить чат?')) return;
+      chats = chats.filter(x => x.id !== c.id);
+      if (currentId === c.id) currentId = null;
+      saveChats(); renderAll();
+    };
+    list.appendChild(d);
+  });
+}
+
+function renderHeader(){ $('headerTitle').textContent = current()?.title || ''; }
+
+function msgEl(m, idx, isLast){
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + m.role + (isLast ? ' last' : '');
+  if (m.role === 'assistant' && m.reasoning){
+    const det = document.createElement('details');
+    det.className = 'reasoning';
+    det.innerHTML = '<summary>💭 Размышления</summary><div></div>';
+    det.querySelector('div').textContent = m.reasoning;
+    wrap.appendChild(det);
+  }
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  if (m.role === 'user') b.textContent = m.content;
+  else { b.innerHTML = md(m.content); enhanceCode(b); }
+  wrap.appendChild(b);
+  if (m.error){
+    const er = document.createElement('div');
+    er.className = 'err'; er.textContent = m.error;
+    wrap.appendChild(er);
+  }
+  const acts = document.createElement('div');
+  acts.className = 'msg-actions';
+  const copy = document.createElement('button');
+  copy.textContent = 'Копировать';
+  copy.onclick = () => { navigator.clipboard.writeText(m.content); toast('Скопировано'); };
+  acts.appendChild(copy);
+  if (m.role === 'assistant' && isLast){
+    const re = document.createElement('button');
+    re.textContent = '↻ Повторить';
+    re.onclick = regenerate;
+    acts.appendChild(re);
+  }
+  if (m.role === 'user'){
+    const ed = document.createElement('button');
+    ed.textContent = 'Изменить';
+    ed.onclick = () => editFrom(idx);
+    acts.appendChild(ed);
+  }
+  wrap.appendChild(acts);
+  return wrap;
+}
+
+function renderMessages(){
+  const c = current();
+  const inner = $('msgInner');
+  inner.innerHTML = '';
+  $('main').classList.toggle('main-empty', !c || !c.messages.length);
+  if (!c) return;
+  c.messages.forEach((m, i) => inner.appendChild(msgEl(m, i, i === c.messages.length - 1)));
+  scrollBottom(true);
+}
+
+function renderAll(){
+  renderSidebar(); renderHeader(); renderMessages(); greet();
+  $('modelInput').value = current()?.model || settings.model;
+}
+
+function renderModelList(){
+  $('modelList').innerHTML = settings.models.map(m => `<option value="${m}">`).join('');
+}
+
+function scrollBottom(force){
+  const el = $('messages');
+  const near = el.scrollHeight - el.scrollTop - el.clientHeight < 150;
+  if (force || near) el.scrollTop = el.scrollHeight;
+}
+
+function toast(t){
+  const el = $('toast');
+  el.textContent = t; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ---------- Отправка ----------
+function setBusy(b){
+  $('sendIcon').innerHTML = b
+    ? '<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" stroke="none"/>'
+    : '<path d="M12 19V5M5 12l7-7 7 7"/>';
+  $('sendBtn').title = b ? 'Остановить' : 'Отправить';
+  updateSendState();
+}
+
+function updateSendState(){
+  $('sendBtn').disabled = !controller && !$('input').value.trim();
+}
+
+async function send(){
+  if (controller){ controller.abort(); return; }
+  const text = $('input').value.trim();
+  if (!text) return;
+  if (!settings.apiKey){ toast('Укажите API-ключ'); openSettings(); return; }
+
+  let c = current();
+  if (!c){
+    c = { id:uid(), title:text.slice(0,50), model:$('modelInput').value.trim() || settings.model, messages:[], updated:Date.now() };
+    chats.push(c); currentId = c.id;
+  }
+  c.model = $('modelInput').value.trim() || c.model;
+  c.messages.push({ role:'user', content:text });
+  $('input').value = ''; autoGrow();
+  await generate(c);
+}
+
+async function regenerate(){
+  const c = current();
+  if (!c || controller) return;
+  if (c.messages.at(-1)?.role === 'assistant') c.messages.pop();
+  c.model = $('modelInput').value.trim() || c.model;
+  await generate(c);
+}
+
+function editFrom(idx){
+  const c = current();
+  if (!c || controller) return;
+  $('input').value = c.messages[idx].content;
+  c.messages = c.messages.slice(0, idx);
+  saveChats(); renderMessages(); autoGrow(); $('input').focus();
+}
+
+async function generate(c){
+  const asst = { role:'assistant', content:'', reasoning:'' };
+  c.messages.push(asst);
+  c.updated = Date.now();
+  saveChats(); renderSidebar(); renderHeader(); renderMessages();
+
+  const wrap = $('msgInner').lastElementChild;
+  const bubble = wrap.querySelector('.bubble');
+  bubble.innerHTML = '<span class="thinking-dot">✻</span>';
+  let reasonBox = null;
+
+  const history = c.messages.slice(0, -1).map(m => ({ role:m.role, content:m.content }));
+  if (settings.system.trim()) history.unshift({ role:'system', content:settings.system.trim() });
+
+  controller = new AbortController();
+  setBusy(true);
+  let pending = false;
+  const paint = () => {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      if (asst.reasoning){
+        if (!reasonBox){
+          const det = document.createElement('details');
+          det.className = 'reasoning'; det.open = true;
+          det.innerHTML = '<summary>💭 Размышляет…</summary><div></div>';
+          wrap.insertBefore(det, bubble);
+          reasonBox = det;
         }
-
-        const choice = data.choices?.[0];
-        const reply = choice?.message?.content || "(пустой ответ)";
-        const isCut = choice?.finish_reason === "length";
-        const cutNote = isCut ? " · ⚠ обрезано по лимиту" : "";
-        const usage = data.usage
-          ? `${model} · ${data.usage.total_tokens} токенов · ${seconds} сек${cutNote}`
-          : `${model} · ${seconds} сек${cutNote}`;
-
-        chatHistory.push({ role: "assistant", content: reply, meta: usage, truncated: isCut });
-      } catch (err) {
-        chatHistory.push({ role: "assistant", content: `Ошибка: ${err.message}` });
-      } finally {
-        clearInterval(timer);
-        loadingDiv.remove();
-        saveHistory();
-        renderMessages();
-        sendBtn.disabled = false;
-        sendBtn.textContent = "Отправить";
-        promptEl.focus();
+        const d = reasonBox.querySelector('div');
+        d.textContent = asst.reasoning; d.scrollTop = d.scrollHeight;
       }
-    }
-
-    sendBtn.addEventListener("click", sendMessage);
-    promptEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
+      if (asst.content){
+        bubble.innerHTML = md(asst.content);
+        bubble.classList.add('cursor');
+        enhanceCode(bubble, false);
       }
+      scrollBottom();
     });
+  };
 
-    if (sessionStorage.getItem("auth_ok") === "1") {
-      unlockApp();
+  try {
+    const res = await fetch(settings.baseUrl.replace(/\/+$/,'') + '/chat/completions', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + settings.apiKey },
+      body: JSON.stringify({
+        model:c.model, messages:history, stream:true,
+        temperature:Number(settings.temperature), max_tokens:Number(settings.maxTokens)
+      }),
+      signal: controller.signal
+    });
+    if (!res.ok){
+      let msg = `HTTP ${res.status}`;
+      try { const j = await res.json(); msg += ': ' + (j.error?.message || JSON.stringify(j)); }
+      catch { msg += ': ' + await res.text().catch(()=> ''); }
+      throw new Error(msg);
     }
-  </script>
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    while (true){
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream:true });
+      const lines = buf.split('\n');
+      buf = lines.pop();
+      for (const line of lines){
+        const l = line.trim();
+        if (!l.startsWith('data:')) continue;
+        const data = l.slice(5).trim();
+        if (data === '[DONE]') continue;
+        try {
+          const j = JSON.parse(data);
+          if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
+          const d = j.choices?.[0]?.delta || {};
+          if (d.reasoning_content) asst.reasoning += d.reasoning_content;
+          if (d.reasoning) asst.reasoning += d.reasoning;
+          if (d.content) asst.content += d.content;
+          paint();
+        } catch(e){ if (!(e instanceof SyntaxError)) throw e; }
+      }
+    }
+    if (!asst.content && !asst.reasoning) asst.error = 'Пустой ответ от модели.';
+  } catch(e){
+    if (e.name === 'AbortError') { if (!asst.content) asst.content = '_Генерация остановлена._'; }
+    else asst.error = 'Ошибка: ' + e.message;
+  } finally {
+    controller = null;
+    if (!asst.reasoning) delete asst.reasoning;
+    c.updated = Date.now();
+    saveChats(); setBusy(false); renderMessages();
+  }
+}
+
+// ---------- Настройки ----------
+function openSettings(){
+  $('sKey').value = settings.apiKey;
+  $('sUrl').value = settings.baseUrl;
+  $('sSystem').value = settings.system;
+  $('sTemp').value = settings.temperature;
+  $('sMax').value = settings.maxTokens;
+  $('modelsStatus').textContent = `Моделей в списке: ${settings.models.length}`;
+  $('modalBg').classList.add('open');
+}
+function closeSettings(){ $('modalBg').classList.remove('open'); }
+
+$('saveSettings').onclick = () => {
+  settings.apiKey = $('sKey').value.trim();
+  settings.baseUrl = $('sUrl').value.trim() || 'https://crazyrouter.com/v1';
+  settings.system = $('sSystem').value;
+  settings.temperature = parseFloat($('sTemp').value) || 0.7;
+  settings.maxTokens = parseInt($('sMax').value) || 4096;
+  saveSettings(); closeSettings(); toast('Сохранено');
+};
+$('cancelSettings').onclick = closeSettings;
+$('modalBg').onclick = e => { if (e.target.id === 'modalBg') closeSettings(); };
+
+$('loadModels').onclick = async () => {
+  const key = $('sKey').value.trim();
+  const url = ($('sUrl').value.trim() || settings.baseUrl).replace(/\/+$/,'');
+  $('modelsStatus').textContent = 'Загрузка…';
+  try {
+    const r = await fetch(url + '/models', { headers:{ Authorization:'Bearer ' + key } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const ids = (j.data || []).map(m => m.id).sort();
+    if (!ids.length) throw new Error('список пуст');
+    settings.models = ids; saveSettings(); renderModelList();
+    $('modelsStatus').textContent = `Загружено моделей: ${ids.length}`;
+  } catch(e){ $('modelsStatus').textContent = 'Не удалось загрузить: ' + e.message; }
+};
+
+$('clearAll').onclick = () => {
+  if (!confirm('Удалить все чаты без возможности восстановления?')) return;
+  chats = []; currentId = null; saveChats(); renderAll(); closeSettings();
+};
+
+// ---------- UI ----------
+function autoGrow(){
+  const t = $('input');
+  t.style.height = 'auto';
+  t.style.height = Math.min(t.scrollHeight, 240) + 'px';
+  updateSendState();
+}
+$('input').addEventListener('input', autoGrow);
+$('input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); if (!controller) send(); }
+});
+$('sendBtn').onclick = send;
+
+$('modelInput').addEventListener('change', () => {
+  const v = $('modelInput').value.trim();
+  if (!v) return;
+  settings.model = v; saveSettings();
+  const c = current(); if (c){ c.model = v; saveChats(); }
+});
+
+$('newChat').onclick = () => {
+  if (controller) return;
+  currentId = null; saveChats(); renderAll(); $('input').focus(); closeSbMobile();
+};
+$('openSettings').onclick = openSettings;
+
+const isMobile = () => innerWidth <= 760;
+function toggleSb(show){
+  $('sidebar').classList.toggle('hidden', !show);
+  $('openSb').style.display = show ? 'none' : 'grid';
+}
+function closeSbMobile(){ if (isMobile()) toggleSb(false); }
+$('closeSb').onclick = () => toggleSb(false);
+$('openSb').onclick = () => toggleSb(true);
+if (isMobile()) toggleSb(false);
+
+// Тема подсветки кода
+const mq = matchMedia('(prefers-color-scheme: dark)');
+const applyHl = () => { $('hl-dark').disabled = !mq.matches; $('hl-light').disabled = mq.matches; };
+mq.addEventListener('change', applyHl); applyHl();
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
+
+// ---------- Старт ----------
+if (currentId && !current()) currentId = null;
+renderModelList(); renderAll(); updateSendState();
+if (!settings.apiKey) setTimeout(openSettings, 300);
+</script>
 </body>
 </html>
