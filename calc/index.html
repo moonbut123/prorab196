@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Калькулятор ремонта — ПРОРАБ.ЕКБ</title>
-  <meta name="theme-color" content="#1c2331" />
+  <meta name="theme-color" content="#151b26" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,18 +15,27 @@
 
   <style>
     :root {
-      --dark: #1c2331;
-      --dark-card: #242d3f;
+      --dark: #151b26;
+      --dark-elevated: #1e2736;
       --accent: #f5a623;
-      --accent-dark: #d98e12;
-      --bg: #f3f5f8;
-      --white: #ffffff;
-      --text: #1c2331;
+      --accent-hover: #ffba42;
+      --accent-soft: #fff6e5;
+      --accent-dark: #c97f08;
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-muted: #f4f6fa;
+      --text: #151b26;
       --muted: #647084;
-      --border: #e2e7f0;
-      --max: #7b3fe4;
-      --radius: 14px;
-      --safe-bottom: env(safe-area-inset-bottom, 16px);
+      --border: #dfe5ef;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 10px rgba(21, 27, 38, 0.04);
+      --shadow-md: 0 10px 28px rgba(21, 27, 38, 0.08);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 14px);
     }
 
     * {
@@ -36,26 +45,37 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.4;
-      -webkit-font-smoothing: antialiased;
-      padding-bottom: calc(96px + var(--safe-bottom));
+    html {
+      scroll-behavior: smooth;
     }
 
+    body {
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(245, 166, 35, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(21, 27, 38, 0.06) 0%, transparent 45%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.42;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(104px + var(--safe-bottom));
+      min-height: 100vh;
+    }
+
+    /* HEADER */
     .app-header {
-      background: var(--dark);
+      background: linear-gradient(135deg, #151b26 0%, #202a3c 100%);
       color: #fff;
-      padding: 14px 16px 16px;
-      border-radius: 0 0 20px 20px;
-      box-shadow: 0 8px 24px rgba(28, 35, 49, 0.16);
+      padding: calc(12px + var(--safe-top)) 16px 15px;
+      border-radius: 0 0 22px 22px;
+      box-shadow: 0 10px 28px rgba(21, 27, 38, 0.18);
       position: sticky;
       top: 0;
       z-index: 50;
     }
-    .app-header-top {
+    .app-header-inner {
+      max-width: 560px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -64,51 +84,71 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
+      min-width: 0;
     }
     .brand-logo {
-      width: 34px;
-      height: 34px;
-      background: var(--accent);
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #ffba42 0%, #f5a623 100%);
       color: var(--dark);
-      border-radius: 9px;
+      border-radius: 11px;
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 17px;
+      font-size: 19px;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(245, 166, 35, 0.35);
     }
     .brand-title {
       font-weight: 800;
-      font-size: 15px;
-      letter-spacing: 0.2px;
+      font-size: 15.5px;
+      letter-spacing: 0.3px;
+      line-height: 1.15;
+    }
+    .brand-title span {
+      color: var(--accent);
     }
     .brand-sub {
       font-size: 11.5px;
-      color: #aeb7c9;
+      color: #aeb8c9;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .dot-online {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: #4ade80;
+      box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.65);
+      animation: pulseOnline 2s infinite;
+      flex-shrink: 0;
+    }
+    @keyframes pulseOnline {
+      0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.65); }
+      70% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
     }
     .app-badge {
-      background: rgba(245, 166, 35, 0.16);
+      background: rgba(245, 166, 35, 0.14);
       color: var(--accent);
-      border: 1px solid rgba(245, 166, 35, 0.35);
+      border: 1px solid rgba(245, 166, 35, 0.38);
       font-size: 11px;
-      font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 8px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 99px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
+    /* LAYOUT */
     .app-wrap {
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto;
       padding: 14px 14px 0;
       display: flex;
@@ -116,22 +156,23 @@
       gap: 12px;
     }
 
+    /* MODE SWITCHER */
     .mode-switcher {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 6px;
       background: var(--dark);
-      padding: 6px;
+      padding: 5px;
       border-radius: 16px;
-      box-shadow: 0 6px 18px rgba(28, 35, 49, 0.12);
+      box-shadow: var(--shadow-md);
     }
     .mode-btn {
       border: none;
       background: transparent;
-      color: #b9c0cf;
+      color: #b7c1d1;
       padding: 12px 10px;
       border-radius: 12px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       font-family: inherit;
       cursor: pointer;
@@ -139,70 +180,118 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      transition: 0.18s ease;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .mode-btn.active {
-      background: var(--accent);
+      background: linear-gradient(135deg, #ffba42 0%, #f5a623 100%);
       color: var(--dark);
-      box-shadow: 0 4px 12px rgba(245, 166, 35, 0.35);
+      box-shadow: 0 4px 14px rgba(245, 166, 35, 0.32);
     }
 
+    /* CARDS */
     .card {
-      background: var(--white);
-      border-radius: var(--radius);
-      padding: 15px;
-      border: 1px solid var(--border);
-      box-shadow: 0 4px 14px rgba(28, 35, 49, 0.04);
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      border: 1px solid rgba(21, 27, 38, 0.06);
+      box-shadow: var(--shadow-sm);
     }
-
     .sec-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sec-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--dark);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
     .sec-title {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.2px;
       color: var(--dark);
     }
     .sec-hint {
-      font-size: 11.5px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
       color: var(--muted);
+      background: var(--surface-muted);
+      padding: 3px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
     }
 
+    /* TARIFFS GRID */
     .tariffs-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
     }
     .tariff-btn {
+      position: relative;
       text-align: left;
       background: #f8fafc;
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 11px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
       cursor: pointer;
       font-family: inherit;
-      transition: 0.16s ease;
+      transition: all 0.18s ease;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 86px;
+      min-height: 98px;
+    }
+    .tariff-btn:active {
+      transform: scale(0.985);
     }
     .tariff-btn.active {
-      background: #fff8eb;
+      background: var(--accent-soft);
       border-color: var(--accent);
-      box-shadow: 0 4px 14px rgba(245, 166, 35, 0.18);
+      box-shadow: 0 6px 16px rgba(245, 166, 35, 0.18);
+    }
+    .tariff-check {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid #cbd5e1;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: transparent;
+      background: #fff;
+      transition: all 0.16s ease;
+    }
+    .tariff-btn.active .tariff-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--dark);
     }
     .tariff-name {
       font-size: 13.5px;
       font-weight: 800;
       color: var(--dark);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
+      padding-right: 22px;
       line-height: 1.2;
     }
     .tariff-price {
@@ -211,51 +300,54 @@
       color: var(--accent-dark);
       background: #fff;
       border: 1px solid rgba(245, 166, 35, 0.35);
-      padding: 2px 7px;
-      border-radius: 6px;
+      padding: 3px 7px;
+      border-radius: 7px;
       width: fit-content;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
     .tariff-sub {
       font-size: 11px;
       color: var(--muted);
-      line-height: 1.25;
+      line-height: 1.28;
     }
 
+    /* AREA SLIDER */
     .area-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
     .presets {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 6px;
     }
     .preset-btn {
-      background: #f1f5f9;
+      background: var(--surface-muted);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 11.5px;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--dark);
       cursor: pointer;
       font-family: inherit;
+      transition: 0.16s;
     }
     .preset-btn.active {
       background: var(--dark);
       color: var(--accent);
       border-color: var(--dark);
+      box-shadow: 0 3px 8px rgba(21, 27, 38, 0.18);
     }
     .area-input-box {
       display: inline-flex;
       align-items: center;
-      background: #fff8eb;
+      background: var(--accent-soft);
       border: 2px solid var(--accent);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 4px 10px;
       flex-shrink: 0;
     }
@@ -279,38 +371,46 @@
 
     .range-slider {
       -webkit-appearance: none;
+      appearance: none;
       width: 100%;
-      height: 7px;
+      height: 8px;
       border-radius: 99px;
-      background: #e2e8f0;
+      background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill, 25%), #dde3ee var(--fill, 25%), #dde3ee 100%);
       outline: none;
+      cursor: pointer;
     }
     .range-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: var(--accent);
-      border: 3px solid var(--dark);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      background: #fff;
+      border: 4px solid var(--accent);
+      box-shadow: 0 3px 10px rgba(21, 27, 38, 0.28);
       cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .range-slider::-webkit-slider-thumb:active {
+      transform: scale(1.12);
     }
     .range-marks {
       display: flex;
       justify-content: space-between;
       font-size: 10.5px;
       color: var(--muted);
-      font-weight: 600;
-      margin-top: 6px;
+      font-weight: 700;
+      margin-top: 7px;
     }
 
+    /* SEGMENTED CONTROLS */
     .seg-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: #f1f5f9;
+      background: var(--surface-muted);
       padding: 4px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
+      gap: 4px;
     }
     .seg-grid-3 {
       grid-template-columns: repeat(3, 1fr);
@@ -318,214 +418,277 @@
     .seg-btn {
       border: none;
       background: transparent;
-      padding: 8px 6px;
-      border-radius: 8px;
+      padding: 9px 6px;
+      border-radius: 9px;
       font-size: 12px;
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
       font-family: inherit;
-      transition: 0.15s;
+      transition: all 0.16s ease;
     }
     .seg-btn.active {
       background: #fff;
       color: var(--dark);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      box-shadow: 0 2px 8px rgba(21, 27, 38, 0.08);
     }
 
+    /* BATH EXTRAS */
+    .extras-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 12px 0 7px;
+    }
     .bath-extras {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-      margin-top: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
     }
     .extra-chip {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
       background: #f8fafc;
       border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 11.5px;
+      border-radius: 11px;
+      padding: 10px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--dark);
       cursor: pointer;
       text-align: left;
       font-family: inherit;
-      transition: 0.15s;
+      transition: all 0.16s ease;
     }
     .extra-chip.active {
-      background: #fff8eb;
+      background: var(--accent-soft);
       border-color: var(--accent);
+      box-shadow: 0 3px 10px rgba(245, 166, 35, 0.16);
     }
     .extra-chip span.plus {
-      font-size: 10.5px;
+      font-size: 11px;
       color: var(--accent-dark);
       font-weight: 800;
-      white-space: nowrap;
     }
 
+    /* SELECT */
     .select-box {
       width: 100%;
-      padding: 11px 12px;
+      padding: 12px 13px;
       border: 1.5px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       font-size: 13.5px;
       font-weight: 600;
       color: var(--dark);
       background: #f8fafc;
       font-family: inherit;
       outline: none;
-      margin-top: 10px;
+      margin-top: 12px;
+      transition: 0.16s;
     }
     .select-box:focus {
       border-color: var(--accent);
       background: #fff;
     }
 
+    /* SUMMARY DARK CARD */
     .scope-box {
-      background: var(--dark);
+      background: linear-gradient(145deg, #151b26 0%, #232e42 100%);
       color: #fff;
-      border-radius: var(--radius);
-      padding: 15px;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
     .scope-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
     .scope-top span {
       font-size: 12px;
-      color: #b9c0cf;
+      color: #bcc6d6;
+      font-weight: 600;
     }
     .scope-top b {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--accent);
+      white-space: nowrap;
+    }
+    .scope-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .scope-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 3px 8px;
+      border-radius: 7px;
     }
     .scope-desc {
       font-size: 12.5px;
-      color: #dbe2ef;
-      line-height: 1.45;
+      color: #d3dbe8;
+      line-height: 1.48;
     }
 
+    /* INPUTS */
     .input-group {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
     .app-input {
       width: 100%;
-      padding: 12px 13px;
-      border-radius: 10px;
+      padding: 13px 14px;
+      border-radius: 11px;
       border: 1.5px solid var(--border);
       background: #f8fafc;
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--dark);
       font-family: inherit;
       outline: none;
-      transition: 0.15s;
+      transition: all 0.16s ease;
     }
     .app-input:focus {
       border-color: var(--accent);
       background: #fff;
+      box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.18);
     }
     .app-input.error {
-      border-color: #ef4444;
+      border-color: var(--danger);
       background: #fef2f2;
     }
+    .form-error-msg {
+      display: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--danger);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 8px 11px;
+      border-radius: 9px;
+    }
+    .form-error-msg.show {
+      display: block;
+    }
 
+    /* BOTTOM DOCK */
     .bottom-dock {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       z-index: 60;
-      background: var(--dark);
+      background: rgba(21, 27, 38, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: #fff;
-      padding: 10px 14px calc(10px + var(--safe-bottom));
-      border-top: 1px solid rgba(255,255,255,0.12);
-      box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.25);
+      padding: 11px 14px calc(11px + var(--safe-bottom));
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.22);
     }
     .dock-inner {
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
+    .dock-price-info {
+      min-width: 0;
+    }
     .dock-price-info span {
       display: block;
       font-size: 11px;
-      color: #aeb7c9;
+      color: #aeb8c9;
+      font-weight: 600;
     }
     .dock-price-info b {
+      display: inline-block;
       font-size: 20px;
       font-weight: 800;
       color: var(--accent);
-      letter-spacing: -0.2px;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      transition: transform 0.18s ease, color 0.18s ease;
+    }
+    .dock-price-info b.bump {
+      transform: scale(1.06);
+      color: #ffd073;
     }
     .btn-submit-max {
-      background: var(--accent);
+      background: linear-gradient(135deg, #ffba42 0%, #f5a623 100%);
       color: var(--dark);
       border: none;
-      border-radius: 12px;
-      padding: 13px 18px;
+      border-radius: 13px;
+      padding: 13px 20px;
       font-size: 14px;
       font-weight: 800;
       font-family: inherit;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 4px 14px rgba(245, 166, 35, 0.35);
-      transition: 0.15s;
+      box-shadow: 0 5px 16px rgba(245, 166, 35, 0.36);
+      transition: transform 0.14s ease, opacity 0.14s ease;
+      flex-shrink: 0;
     }
     .btn-submit-max:disabled {
-      opacity: 0.65;
+      opacity: 0.7;
       cursor: wait;
     }
     .btn-submit-max:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
+    /* MODAL */
     .modal-overlay {
       position: fixed;
       inset: 0;
       background: rgba(15, 20, 30, 0.78);
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       z-index: 100;
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
-    .modal-overlay.show { display: flex; }
+    .modal-overlay.show {
+      display: flex;
+    }
     .modal-card {
       background: #fff;
       color: var(--text);
       width: 100%;
-      max-width: 380px;
-      border-radius: 20px;
-      padding: 26px 22px;
+      max-width: 390px;
+      border-radius: 22px;
+      padding: 26px 22px 22px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
-      animation: popUp 0.22s ease;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.42);
+      animation: popUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes popUp {
-      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .modal-icon {
-      width: 60px;
-      height: 60px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
       background: #ecfdf5;
-      color: #10b981;
+      color: var(--success);
       font-size: 30px;
       display: grid;
       place-items: center;
@@ -533,50 +696,89 @@
       font-weight: 800;
     }
     .modal-card h3 {
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 800;
       margin-bottom: 8px;
       color: var(--dark);
     }
     .modal-card p {
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--muted);
-      line-height: 1.45;
-      margin-bottom: 18px;
+      line-height: 1.48;
+      margin-bottom: 16px;
     }
     .modal-summary-pill {
-      background: #f8fafc;
+      background: var(--surface-muted);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 13px;
+      padding: 12px 14px;
       font-size: 13px;
       font-weight: 700;
       color: var(--dark);
       margin-bottom: 18px;
-      line-height: 1.5;
+      line-height: 1.55;
     }
     .btn-modal-action {
       width: 100%;
-      background: var(--accent);
+      background: linear-gradient(135deg, #ffba42 0%, #f5a623 100%);
       color: var(--dark);
       border: none;
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 14px;
       font-size: 14.5px;
       font-weight: 800;
       font-family: inherit;
       cursor: pointer;
     }
+
+    /* RESPONSIVE */
+    @media (max-width: 390px) {
+      .tariffs-grid,
+      .bath-extras {
+        grid-template-columns: 1fr;
+      }
+      .tariff-btn {
+        min-height: auto;
+      }
+      .mode-btn {
+        font-size: 12.5px;
+        padding: 11px 6px;
+      }
+      .dock-price-info b {
+        font-size: 17.5px;
+      }
+      .btn-submit-max {
+        padding: 12px 14px;
+        font-size: 13px;
+      }
+      .area-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .area-input-box {
+        align-self: flex-start;
+      }
+    }
+
+    @media (min-width: 600px) {
+      .app-wrap {
+        padding: 18px 16px 0;
+        gap: 14px;
+      }
+      .card, .scope-box {
+        padding: 18px;
+      }
+    }
   </style>
 </head>
 <body>
 
   <header class="app-header">
-    <div class="app-header-top">
+    <div class="app-header-inner">
       <div class="brand">
         <div class="brand-logo">П</div>
         <div>
-          <div class="brand-title">ПРОРАБ.ЕКБ</div>
+          <div class="brand-title">ПРОРАБ<span>.ЕКБ</span></div>
           <div class="brand-sub"><span class="dot-online"></span> Александр · Смета онлайн</div>
         </div>
       </div>
@@ -593,7 +795,10 @@
 
     <section class="card">
       <div class="sec-head">
-        <span class="sec-title" id="step1Title">1. Вид ремонта квартиры</span>
+        <div class="sec-title-wrap">
+          <span class="step-num">1</span>
+          <span class="sec-title" id="step1Title">Вид ремонта квартиры</span>
+        </div>
         <span class="sec-hint">Прайс Екб</span>
       </div>
       <div class="tariffs-grid" id="tariffGrid"></div>
@@ -601,7 +806,10 @@
 
     <section class="card">
       <div class="sec-head">
-        <span class="sec-title" id="step2Title">2. Площадь квартиры</span>
+        <div class="sec-title-wrap">
+          <span class="step-num">2</span>
+          <span class="sec-title" id="step2Title">Площадь квартиры</span>
+        </div>
         <span class="sec-hint">по полу</span>
       </div>
       <div class="area-top">
@@ -622,33 +830,39 @@
 
     <section class="card">
       <div class="sec-head">
-        <span class="sec-title">3. Параметры объекта</span>
+        <div class="sec-title-wrap">
+          <span class="step-num">3</span>
+          <span class="sec-title">Параметры объекта</span>
+        </div>
       </div>
 
       <div class="seg-grid" id="subTypeSwitch" style="margin-bottom: 10px;"></div>
 
       <div class="seg-grid" id="matSwitch">
-        <button type="button" class="seg-btn active" data-mat="no">Без материалов</button>
-        <button type="button" class="seg-btn" data-mat="yes">С материалами</button>
+        <button type="button" class="seg-btn active" data-mat="no">Только работы</button>
+        <button type="button" class="seg-btn" data-mat="yes">С черновыми материалами</button>
       </div>
 
-      <div class="bath-extras" id="bathExtrasBox" style="display: none;">
-        <button type="button" class="extra-chip" data-extra="installation" data-price="6500">
-          <span>Инсталляция</span>
-          <span class="plus">+6 500 ₽</span>
-        </button>
-        <button type="button" class="extra-chip" data-extra="shower" data-price="18000">
-          <span>Душ в стройисп.</span>
-          <span class="plus">+18 000 ₽</span>
-        </button>
-        <button type="button" class="extra-chip" data-extra="miter45" data-price="9000">
-          <span>Запил углов 45°</span>
-          <span class="plus">+9 000 ₽</span>
-        </button>
-        <button type="button" class="extra-chip" data-extra="warmfloor" data-price="4500">
-          <span>Тёплый пол</span>
-          <span class="plus">+4 500 ₽</span>
-        </button>
+      <div id="bathExtrasWrap" style="display: none;">
+        <div class="extras-label">Дополнительные работы (по желанию):</div>
+        <div class="bath-extras" id="bathExtrasBox">
+          <button type="button" class="extra-chip" data-extra="installation" data-price="11000">
+            <span>Инсталляция</span>
+            <span class="plus">+11 000 ₽</span>
+          </button>
+          <button type="button" class="extra-chip" data-extra="shower" data-price="28000">
+            <span>Душ в стройисп.</span>
+            <span class="plus">+28 000 ₽</span>
+          </button>
+          <button type="button" class="extra-chip" data-extra="miter45" data-price="18000">
+            <span>Запил углов 45°</span>
+            <span class="plus">+18 000 ₽</span>
+          </button>
+          <button type="button" class="extra-chip" data-extra="warmfloor" data-price="10000">
+            <span>Тёплый пол</span>
+            <span class="plus">+10 000 ₽</span>
+          </button>
+        </div>
       </div>
 
       <select class="select-box" id="districtSelect">
@@ -672,17 +886,22 @@
         <span id="rateSummaryLabel">Тариф: от 8 900 ₽/м²</span>
         <b id="daysSummaryLabel">Срок: от 25 дней</b>
       </div>
+      <div class="scope-tags" id="scopeTags"></div>
       <div class="scope-desc" id="scopeDesc"></div>
     </section>
 
     <section class="card">
       <div class="sec-head">
-        <span class="sec-title">4. Куда отправить смету</span>
+        <div class="sec-title-wrap">
+          <span class="step-num">4</span>
+          <span class="sec-title">Куда отправить смету</span>
+        </div>
         <span class="sec-hint">Бесплатный замер</span>
       </div>
       <div class="input-group">
         <input type="text" class="app-input" id="clientName" placeholder="Ваше имя" autocomplete="name" />
         <input type="tel" class="app-input" id="clientPhone" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" />
+        <div class="form-error-msg" id="formErrorMsg"></div>
       </div>
     </section>
 
@@ -714,8 +933,8 @@
 
       var CONFIG = {
         apartment: {
-          step1Title: '1. Вид ремонта квартиры',
-          step2Title: '2. Площадь квартиры',
+          step1Title: 'Вид ремонта квартиры',
+          step2Title: 'Площадь квартиры',
           defaultTariff: 'turnkey',
           defaultArea: 42,
           range: { min: 15, max: 150, step: 1, marks: ['15 м²', '50 м²', '100 м²', '150 м²'] },
@@ -771,8 +990,8 @@
         },
 
         bathroom: {
-          step1Title: '1. Вариант ремонта санузла',
-          step2Title: '2. Площадь санузла (по полу)',
+          step1Title: 'Вариант ремонта санузла',
+          step2Title: 'Площадь санузла (по полу)',
           defaultTariff: 'combined_key',
           defaultArea: 4.5,
           range: { min: 2, max: 14, step: 0.5, marks: ['2 м²', '5 м²', '9 м²', '14 м²'] },
@@ -785,44 +1004,52 @@
           subTypes: ['Совмещённый', 'Раздельный', 'Только ванная'],
           tariffs: {
             bath_econ: {
-              name: 'Бюджетный / Панели',
-              basePrice: 45000,
+              name: 'Обновление санузла',
+              basePriceNoMat: 85000,
+              basePriceWithMat: 115000,
               baseArea: 3.5,
-              extraPerM2: 7500,
-              badgeNoMat: 'от 45 000 ₽',
-              sub: 'Обшивка ПВХ-панелями, замена сантехники',
-              days: '3–5 дней',
-              desc: 'Демонтаж старой отделки, частичная замена труб, монтаж влагостойких ПВХ-панелей на стены и потолок, укладка плитки на пол, установка ванны и смесителей.'
+              extraPerM2: 12000,
+              badgeNoMat: 'от 85 000 ₽',
+              badgeWithMat: 'от 115 000 ₽',
+              sub: 'Панели ПВХ / покраска, замена сантехники',
+              days: '4–6 дней',
+              desc: 'Демонтаж старой отделки, частичная замена труб, монтаж влагостойких ПВХ-панелей или покраска, укладка покрытия на пол, установка ванны и смесителей.'
             },
             bath_only: {
               name: 'Ванная под ключ',
-              basePrice: 89000,
+              basePriceNoMat: 85000,
+              basePriceWithMat: 115000,
               baseArea: 3.5,
-              extraPerM2: 14500,
-              badgeNoMat: 'от 89 000 ₽',
+              extraPerM2: 12000,
+              badgeNoMat: 'от 85 000 ₽',
+              badgeWithMat: 'от 115 000 ₽',
               sub: 'Плитка, разводка труб, ванна, потолок',
               days: '10–14 дней',
-              desc: 'Полный демонтаж, разводка полипропиленовых труб и канализации, выравнивание стен, гидроизоляция, укладка кафеля/керамогранита, натяжной потолок и установка сантехники.'
+              desc: 'Полный демонтаж, разводка труб и канализации, выравнивание стен, гидроизоляция, укладка плитки, натяжной потолок и установка сантехники.'
             },
             combined_key: {
               name: 'Санузел под ключ',
-              basePrice: 125000,
+              basePriceNoMat: 155000,
+              basePriceWithMat: 200000,
               baseArea: 4.5,
-              extraPerM2: 18500,
-              badgeNoMat: 'от 125 000 ₽',
+              extraPerM2: 12000,
+              badgeNoMat: 'от 155 000 ₽',
+              badgeWithMat: 'от 200 000 ₽',
               sub: 'Ванная + туалет, коллектор, короб, люк',
-              days: '14–18 дней',
-              desc: 'Демонтаж до бетона, коллекторный узел с фильтрами, замена стояков, штукатурка по маякам, гидроизоляция, укладка плитки, короб со скрытым люком, монтаж всей сантехники и электрики.'
+              days: '10–14 дней',
+              desc: 'Демонтаж до бетона, коллекторный узел с фильтрами, штукатурка по маякам 90°, гидроизоляция, укладка плитки, короб со скрытым люком, монтаж сантехники и электрики.'
             },
             bath_design: {
               name: 'Керамогранит / Дизайн',
-              basePrice: 165000,
+              basePriceNoMat: 255000,
+              basePriceWithMat: 330000,
               baseArea: 5.0,
-              extraPerM2: 24000,
-              badgeNoMat: 'от 165 000 ₽',
+              extraPerM2: 12000,
+              badgeNoMat: 'от 255 000 ₽',
+              badgeWithMat: 'от 330 000 ₽',
               sub: 'Крупный формат, эпоксидная затирка, свет',
-              days: '18–25 дней',
-              desc: 'Работа с крупноформатным керамогранитом, эпоксидная затирка, встроенные смесители, ниши с LED-подсветкой, теневой потолок, премиальная сантехника и инженерная обвязка.'
+              days: '18–24 дня',
+              desc: 'Крупноформатный керамогранит, эпоксидная затирка, встроенные смесители, ниши с LED-подсветкой, теневой потолок, премиальная сантехника и инженерная обвязка.'
             }
           }
         }
@@ -856,6 +1083,18 @@
 
       var nameInput = document.getElementById('clientName');
       var phoneInput = document.getElementById('clientPhone');
+      var formErrorMsg = document.getElementById('formErrorMsg');
+
+      function showFormError(text) {
+        formErrorMsg.textContent = text;
+        formErrorMsg.classList.add('show');
+      }
+      function clearFormError() {
+        formErrorMsg.textContent = '';
+        formErrorMsg.classList.remove('show');
+        nameInput.classList.remove('error');
+        phoneInput.classList.remove('error');
+      }
 
       function getMaxUser() {
         try {
@@ -882,16 +1121,38 @@
       var rangeMarks = document.getElementById('rangeMarks');
       var subTypeSwitch = document.getElementById('subTypeSwitch');
       var matSwitch = document.getElementById('matSwitch');
+      var bathExtrasWrap = document.getElementById('bathExtrasWrap');
       var bathExtrasBox = document.getElementById('bathExtrasBox');
       var districtSelect = document.getElementById('districtSelect');
 
       var rateSummaryLabel = document.getElementById('rateSummaryLabel');
       var daysSummaryLabel = document.getElementById('daysSummaryLabel');
+      var scopeTags = document.getElementById('scopeTags');
       var scopeDesc = document.getElementById('scopeDesc');
       var totalPriceOut = document.getElementById('totalPriceOut');
 
       function formatRub(num) {
         return Math.round(num).toLocaleString('ru-RU') + ' ₽';
+      }
+
+      function updateSliderFill() {
+        var min = parseFloat(areaRange.min);
+        var max = parseFloat(areaRange.max);
+        var val = parseFloat(areaRange.value);
+        var pct = ((val - min) / (max - min)) * 100;
+        areaRange.style.setProperty('--fill', Math.max(0, Math.min(100, pct)) + '%');
+      }
+
+      var lastTotalText = '';
+      function animatePriceBump(newText) {
+        if (newText !== lastTotalText) {
+          totalPriceOut.textContent = newText;
+          totalPriceOut.classList.remove('bump');
+          void totalPriceOut.offsetWidth;
+          totalPriceOut.classList.add('bump');
+          setTimeout(function() { totalPriceOut.classList.remove('bump'); }, 200);
+          lastTotalText = newText;
+        }
       }
 
       function buildCategoryUI() {
@@ -907,11 +1168,10 @@
           btn.className = 'tariff-btn' + (state.tariff === key ? ' active' : '');
           btn.dataset.type = key;
 
-          var badgeText = (state.category === 'apartment' && state.withMaterials && t.badgeWithMat)
-            ? t.badgeWithMat
-            : t.badgeNoMat;
+          var badgeText = state.withMaterials && t.badgeWithMat ? t.badgeWithMat : t.badgeNoMat;
 
           btn.innerHTML =
+            '<span class="tariff-check">✓</span>' +
             '<div>' +
               '<div class="tariff-name">' + t.name + '</div>' +
               '<div class="tariff-price">' + badgeText + '</div>' +
@@ -941,6 +1201,7 @@
             state.area = p.area;
             areaInput.value = p.area;
             areaRange.value = Math.min(cfg.range.max, Math.max(cfg.range.min, p.area));
+            updateSliderFill();
             recalculate();
           });
           areaPresets.appendChild(pBtn);
@@ -951,6 +1212,7 @@
         areaRange.step = cfg.range.step;
         areaRange.value = Math.min(cfg.range.max, Math.max(cfg.range.min, state.area));
         areaInput.value = state.area;
+        updateSliderFill();
         rangeMarks.innerHTML = cfg.range.marks.map(function(m) { return '<span>' + m + '</span>'; }).join('');
 
         subTypeSwitch.innerHTML = '';
@@ -970,14 +1232,7 @@
           subTypeSwitch.appendChild(sBtn);
         });
 
-        if (state.category === 'apartment') {
-          matSwitch.style.display = 'grid';
-          bathExtrasBox.style.display = 'none';
-        } else {
-          matSwitch.style.display = 'none';
-          bathExtrasBox.style.display = 'grid';
-        }
-
+        bathExtrasWrap.style.display = state.category === 'bathroom' ? 'block' : 'none';
         recalculate();
       }
 
@@ -988,11 +1243,13 @@
         var total = 0;
         var rateText = '';
         var descText = t.desc;
+        var tags = [t.name, area + ' м²', state.subType];
 
         if (state.category === 'apartment') {
           var rate = state.withMaterials ? t.rateWithMat : t.rateNoMat;
           total = area * rate;
           rateText = 'Тариф: от ' + formatRub(rate) + '/м²';
+          tags.push(state.withMaterials ? 'С материалами' : 'Только работы');
 
           if (state.tariff === 'rough') {
             descText += state.withMaterials ? ' (с черновыми материалами)' : ' (работа без материалов)';
@@ -1000,9 +1257,12 @@
             descText += ' + помощь с закупкой материалов со скидками.';
           }
         } else {
+          var base = state.withMaterials ? t.basePriceWithMat : t.basePriceNoMat;
           var extraArea = Math.max(0, area - t.baseArea);
-          total = t.basePrice + (extraArea * t.extraPerM2);
-          if (state.subType === 'Раздельный') total += 12000;
+          total = base + (extraArea * t.extraPerM2);
+          if (state.subType === 'Раздельный') total += 40000;
+
+          tags.push(state.withMaterials ? 'С черновыми мат.' : 'Только работы');
 
           var extrasSum = 0;
           var selectedExtrasNames = [];
@@ -1010,6 +1270,7 @@
             if (state.bathExtras[k]) {
               extrasSum += state.bathExtras[k].price;
               selectedExtrasNames.push(state.bathExtras[k].label);
+              tags.push('+ ' + state.bathExtras[k].label);
             }
           });
           total += extrasSum;
@@ -1022,8 +1283,11 @@
 
         rateSummaryLabel.textContent = rateText;
         daysSummaryLabel.textContent = 'Срок: ' + t.days;
+        scopeTags.innerHTML = tags.map(function(tag) {
+          return '<span class="scope-tag">' + tag + '</span>';
+        }).join('');
         scopeDesc.textContent = descText;
-        totalPriceOut.textContent = 'от ' + formatRub(total);
+        animatePriceBump('от ' + formatRub(total));
 
         areaPresets.querySelectorAll('.preset-btn').forEach(function(btn) {
           btn.classList.toggle('active', Number(btn.dataset.area) === Number(area));
@@ -1052,6 +1316,7 @@
       areaRange.addEventListener('input', function() {
         state.area = parseFloat(this.value);
         areaInput.value = state.area;
+        updateSliderFill();
         recalculate();
       });
 
@@ -1060,7 +1325,10 @@
         if (!isNaN(val) && val > 0) {
           state.area = val;
           var cfg = CONFIG[state.category];
-          if (val >= cfg.range.min && val <= cfg.range.max) areaRange.value = val;
+          if (val >= cfg.range.min && val <= cfg.range.max) {
+            areaRange.value = val;
+            updateSliderFill();
+          }
           recalculate();
         }
       });
@@ -1097,7 +1365,9 @@
         state.district = this.value;
       });
 
+      nameInput.addEventListener('input', clearFormError);
       phoneInput.addEventListener('input', function(e) {
+        clearFormError();
         var d = e.target.value.replace(/\D/g, '');
         if (d.startsWith('8')) d = '7' + d.slice(1);
         if (!d.startsWith('7')) d = '7' + d;
@@ -1116,24 +1386,23 @@
         if (e.target.value === '+7 (' || e.target.value === '+7') e.target.value = '';
       });
 
-      // Отправка заявки в Cloudflare Worker + резервный sendData через MAX SDK
       var submitBtn = document.getElementById('submitCalcBtn');
       submitBtn.addEventListener('click', async function() {
+        clearFormError();
         var name = nameInput.value.trim();
         var phone = phoneInput.value.trim();
-
-        nameInput.classList.remove('error');
-        phoneInput.classList.remove('error');
 
         if (!name) {
           haptic('medium');
           nameInput.classList.add('error');
+          showFormError('Укажите, пожалуйста, ваше имя.');
           nameInput.focus();
           return;
         }
         if (phone.replace(/\D/g, '').length < 11) {
           haptic('medium');
           phoneInput.classList.add('error');
+          showFormError('Введите корректный номер телефона в формате +7 (___) ___-__-__.');
           phoneInput.focus();
           return;
         }
@@ -1156,7 +1425,7 @@
           sub_type: state.subType,
           tariff: res.tariffName,
           area: res.area,
-          with_materials: isApt ? (state.withMaterials ? 'С материалами' : 'Без материалов') : 'По смете',
+          with_materials: state.withMaterials ? 'С черновыми материалами' : 'Только работы',
           extras: extrasList,
           district: state.district,
           total: res.total,
@@ -1184,7 +1453,6 @@
           fetchError = e.message || 'Network error';
         }
 
-        // Если прямой fetch заблокирован WebView мессенджера — отправляем через MAX WebApp SDK
         if (!sentViaFetch) {
           if (window.WebApp && typeof window.WebApp.sendData === 'function') {
             try {
@@ -1195,7 +1463,7 @@
         }
 
         if (!sentViaFetch) {
-          alert('Ошибка отправки (' + fetchError + '). Попробуйте ещё раз или напишите номер в чат бота.');
+          showFormError('Ошибка отправки (' + fetchError + '). Попробуйте ещё раз или напишите номер в чат бота.');
           submitBtn.disabled = false;
           submitBtn.textContent = 'Отправить расчёт';
           return;
@@ -1203,6 +1471,7 @@
 
         document.getElementById('modalSummaryPill').innerHTML =
           payload.category + ' · ' + res.tariffName + ' (' + res.area + ' м²)<br>' +
+          payload.with_materials + '<br>' +
           'Ориентир: <b>от ' + formatRub(res.total) + '</b>';
 
         document.getElementById('resultModal').classList.add('show');
