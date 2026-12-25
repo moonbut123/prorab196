@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PROраб OS" />
   <meta name="theme-color" content="#0d0f12" />
-  <title>PROраб OS — v3</title>
+  <title>PROраб OS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -33,9 +34,11 @@
       --info-soft: rgba(59, 130, 246, 0.14);
       --radius-sm: 10px;
       --radius-md: 14px;
-      --radius-lg: 18px;
+      --radius-lg: 20px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
     }
 
     * {
@@ -45,41 +48,53 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
       width: 100%;
       max-width: 100vw;
       overflow-x: hidden;
       background-color: var(--bg-main);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      width: 100%;
+      max-width: 100vw;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-color: var(--bg-main);
       color: var(--text-main);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'SF Pro Text', sans-serif;
       font-size: 14px;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
     }
 
-    /* Scrollbar */
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    /* Prevent iOS text selection on interactive chrome */
+    button, .project-card, .filter-chip, .quick-action-btn, .sheet-grab-area {
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
     /* Auth Screen */
     #auth-screen {
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 20px;
+      padding: calc(20px + var(--safe-top)) 20px calc(20px + var(--safe-bottom));
       background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.1) 0%, transparent 55%), var(--bg-main);
     }
-
     .auth-card {
-      width: 100%;
-      max-width: 390px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 28px 22px;
+      width: 100%; max-width: 390px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 28px 22px;
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
     }
 
@@ -101,29 +116,29 @@
     }
     .auth-tab {
       background: transparent; border: none; color: var(--text-secondary);
-      font-weight: 600; font-size: 13px; padding: 9px;
-      border-radius: 7px; cursor: pointer;
+      font-weight: 600; font-size: 14px; padding: 10px;
+      border-radius: 8px; cursor: pointer;
     }
     .auth-tab.active { background: var(--bg-elevated); color: var(--text-main); }
 
     /* App Shell */
     #app-shell {
       display: none;
-      min-height: 100vh;
-      padding-bottom: calc(84px + var(--safe-bottom));
+      min-height: 100dvh;
+      padding-bottom: calc(82px + var(--safe-bottom));
     }
 
     .topbar {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(13, 15, 18, 0.9);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(13, 15, 18, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border-light);
-      padding: calc(10px + var(--safe-top)) 16px 10px;
+      padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-right)) 10px calc(14px + var(--safe-left));
     }
     .topbar-inner {
       max-width: 1120px; margin: 0 auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; }
 
@@ -147,22 +162,23 @@
     }
     .desktop-nav button.active { background: var(--accent); color: #0d0f12; }
 
-    /* Bottom Mobile Nav */
+    /* Bottom iOS Tab Bar */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-      background: rgba(22, 25, 30, 0.96);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--border);
+      background: rgba(22, 25, 30, 0.9);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255,255,255,0.08);
       display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px calc(6px + var(--safe-bottom));
+      padding: 7px 4px calc(7px + var(--safe-bottom));
     }
     .bottom-nav-btn {
       background: transparent; border: none; color: var(--text-muted);
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 5px 2px; font-family: inherit; font-size: 10px; font-weight: 600;
-      cursor: pointer;
+      padding: 4px 2px; font-family: inherit; font-size: 10px; font-weight: 600;
+      cursor: pointer; transition: transform 0.1s ease, color 0.15s ease;
     }
-    .bottom-nav-btn svg { width: 21px; height: 21px; stroke-width: 1.9; }
+    .bottom-nav-btn:active { transform: scale(0.92); }
+    .bottom-nav-btn svg { width: 22px; height: 22px; stroke-width: 1.9; }
     .bottom-nav-btn.active { color: var(--accent); }
 
     @media (min-width: 860px) {
@@ -172,7 +188,10 @@
     }
 
     /* Container & Views */
-    .container { max-width: 1120px; margin: 0 auto; padding: 14px 16px; }
+    .container {
+      max-width: 1120px; margin: 0 auto;
+      padding: 14px calc(14px + var(--safe-right)) 14px calc(14px + var(--safe-left));
+    }
     .section-view { display: none; animation: fadeIn 0.18s ease; }
     .section-view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -181,34 +200,29 @@
       display: flex; align-items: center; justify-content: space-between;
       flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
     }
-    .page-title { font-size: 21px; font-weight: 800; letter-spacing: -0.4px; }
+    .page-title { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
     .page-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
 
-    /* Period Switcher (Dashboard) */
+    /* Period Switcher */
     .period-bar {
       background: var(--bg-card); border: 1px solid var(--border);
       border-radius: var(--radius-md); padding: 10px 12px;
       margin-bottom: 14px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .period-stepper {
-      display: flex; align-items: center; gap: 8px;
-    }
-    .period-label {
-      font-weight: 700; font-size: 14px; min-width: 128px; text-align: center;
-      text-transform: capitalize;
-    }
+    .period-stepper { display: flex; align-items: center; gap: 8px; }
+    .period-label { font-weight: 700; font-size: 14px; min-width: 122px; text-align: center; text-transform: capitalize; }
     .period-step-btn {
-      width: 32px; height: 32px; border-radius: 8px;
+      width: 34px; height: 34px; border-radius: 9px;
       background: var(--bg-elevated); border: 1px solid var(--border);
-      color: var(--text-main); font-size: 15px; cursor: pointer;
+      color: var(--text-main); font-size: 18px; line-height: 1; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
     }
-    .period-step-btn:active { transform: scale(0.95); }
+    .period-step-btn:active { transform: scale(0.92); background: #262b33; }
 
     .pill-tabs {
       display: inline-flex; background: var(--bg-input);
-      border: 1px solid var(--border); border-radius: 9px; padding: 3px;
+      border: 1px solid var(--border); border-radius: 10px; padding: 3px;
     }
     .pill-tab {
       background: transparent; border: none; color: var(--text-secondary);
@@ -217,46 +231,36 @@
     }
     .pill-tab.active { background: var(--accent); color: #0d0f12; }
 
-    /* Chips horizontal scroll */
     .chips-scroll {
       display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px;
-      margin-bottom: 12px; scrollbar-width: none;
+      margin-bottom: 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
     }
     .chips-scroll::-webkit-scrollbar { display: none; }
     .filter-chip {
       flex-shrink: 0;
       background: var(--bg-card); border: 1px solid var(--border);
       color: var(--text-secondary); font-family: inherit;
-      font-size: 12px; font-weight: 600; padding: 8px 13px;
-      border-radius: 20px; cursor: pointer; transition: all 0.15s ease;
+      font-size: 13px; font-weight: 600; padding: 8px 14px;
+      border-radius: 20px; cursor: pointer; transition: all 0.14s ease;
     }
-    .filter-chip.active {
-      background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
-    }
+    .filter-chip:active { transform: scale(0.95); }
+    .filter-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
     /* Cards & KPIs */
     .card {
       background: var(--bg-card); border: 1px solid var(--border);
       border-radius: var(--radius-md); padding: 14px; margin-bottom: 12px;
     }
-    .card-elevated {
-      background: var(--bg-elevated); border: 1px solid var(--border-light);
-      border-radius: var(--radius-sm); padding: 12px;
-    }
-
     .hero-kpi {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, var(--bg-card) 70%);
-      border: 1px solid rgba(245, 158, 11, 0.38);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, var(--bg-card) 70%);
+      border: 1px solid rgba(245, 158, 11, 0.4);
       border-radius: var(--radius-lg); padding: 18px 16px; margin-bottom: 12px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
     .hero-kpi-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
-    .hero-kpi-value { font-size: 28px; font-weight: 800; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
+    .hero-kpi-value { font-size: 29px; font-weight: 800; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
     .hero-kpi-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
 
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     @media (min-width: 768px) {
       .kpi-grid-3 { grid-template-columns: repeat(3, 1fr); }
       .kpi-grid-4 { grid-template-columns: repeat(4, 1fr); }
@@ -265,8 +269,8 @@
       background: var(--bg-card); border: 1px solid var(--border);
       border-radius: var(--radius-md); padding: 13px;
     }
-    .kpi-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
-    .kpi-value { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .kpi-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+    .kpi-value { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .kpi-hint { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
 
     .text-accent { color: var(--accent) !important; }
@@ -278,48 +282,42 @@
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       border-radius: var(--radius-sm); font-family: inherit;
-      font-size: 13px; font-weight: 600; padding: 9px 14px; min-height: 40px;
-      cursor: pointer; border: 1px solid transparent; transition: all 0.14s ease;
+      font-size: 14px; font-weight: 600; padding: 9px 14px; min-height: 42px;
+      cursor: pointer; border: 1px solid transparent; transition: transform 0.1s ease, opacity 0.15s ease;
       white-space: nowrap;
     }
-    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:active:not(:disabled) { transform: scale(0.96); opacity: 0.9; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #0d0f12; }
     .btn-secondary { background: var(--bg-elevated); border-color: var(--border); color: var(--text-main); }
-    .btn-success-soft { background: var(--success-soft); border-color: rgba(16, 185, 129, 0.3); color: #6ee7b7; }
-    .btn-danger { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+    .btn-success-soft { background: var(--success-soft); border-color: rgba(16, 185, 129, 0.35); color: #6ee7b7; }
+    .btn-danger { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
     .btn-ghost { background: transparent; color: var(--text-secondary); }
-    .btn-sm { font-size: 12px; padding: 6px 11px; min-height: 34px; }
-    .btn-xs { font-size: 11px; padding: 4px 8px; min-height: 28px; border-radius: 7px; }
+    .btn-sm { font-size: 13px; padding: 6px 12px; min-height: 36px; }
+    .btn-xs { font-size: 12px; padding: 5px 9px; min-height: 30px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
-    /* Badges */
     .badge {
       display: inline-flex; align-items: center;
-      padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600;
-      white-space: nowrap;
+      padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap;
     }
     .badge-active { background: var(--success-soft); color: var(--success); }
     .badge-paused { background: var(--accent-soft); color: var(--accent); }
     .badge-done { background: var(--info-soft); color: #60a5fa; }
     .badge-neutral { background: rgba(255,255,255,0.06); color: var(--text-secondary); }
 
-    /* Compact Project Card (click to open sheet) */
+    /* Compact Project Card */
     .project-card {
       background: var(--bg-card); border: 1px solid var(--border);
       border-radius: var(--radius-md); padding: 15px; margin-bottom: 10px;
-      cursor: pointer; transition: border-color 0.15s ease, transform 0.1s ease;
+      cursor: pointer; transition: transform 0.1s ease, background-color 0.12s ease;
     }
-    .project-card:hover { border-color: #3f4652; }
-    .project-card:active { transform: scale(0.99); }
-    .project-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .project-card:active { transform: scale(0.985); background-color: #1b1f26; }
+    .project-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 5px; }
     .project-card-title { font-size: 16px; font-weight: 700; color: var(--text-main); }
     .project-card-sub { font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
 
-    .progress-bar-wrap {
-      width: 100%; height: 6px; background: var(--bg-input);
-      border-radius: 6px; overflow: hidden; margin: 8px 0;
-    }
+    .progress-bar-wrap { width: 100%; height: 6px; background: var(--bg-input); border-radius: 6px; overflow: hidden; margin: 8px 0; }
     .progress-bar-fill { height: 100%; background: var(--accent); border-radius: 6px; transition: width 0.25s ease; }
     .progress-bar-fill.full { background: var(--success); }
 
@@ -330,49 +328,85 @@
     .pcs-item span { display: block; font-size: 11px; color: var(--text-muted); }
     .pcs-item strong { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    /* Fullscreen / Bottom Sheet Drawer for Project Management */
+    /* iOS Sheet Grabber */
+    .sheet-grab-area {
+      width: 100%;
+      padding: 10px 0 4px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+    .sheet-grabber {
+      width: 40px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    /* Fullscreen / Bottom Sheet Drawer with Swipe-to-Close */
     .sheet-backdrop {
       position: fixed; inset: 0; z-index: 90;
-      background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(5px);
+      background: rgba(0, 0, 0, 0);
+      backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px);
       display: none; align-items: flex-end; justify-content: center;
+      transition: background 0.25s ease, backdrop-filter 0.25s ease;
     }
-    .sheet-backdrop.open { display: flex; animation: fadeIn 0.16s ease; }
+    .sheet-backdrop.open {
+      display: flex;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
     @media (min-width: 680px) {
       .sheet-backdrop { align-items: center; padding: 20px; }
     }
     .sheet-panel {
-      width: 100%; max-width: 680px; height: 92vh; max-height: 92vh;
+      width: 100%; max-width: 680px;
+      height: 92dvh; max-height: 92dvh;
       background: var(--bg-main); border: 1px solid var(--border);
-      border-radius: 20px 20px 0 0; display: flex; flex-direction: column;
-      overflow: hidden;
+      border-radius: 24px 24px 0 0;
+      display: flex; flex-direction: column; overflow: hidden;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      box-shadow: 0 -12px 40px rgba(0,0,0,0.55);
     }
+    .sheet-backdrop.open .sheet-panel { transform: translateY(0); }
+    .sheet-panel.dragging { transition: none !important; }
     @media (min-width: 680px) {
-      .sheet-panel { height: 86vh; border-radius: var(--radius-lg); }
-    }
-    .sheet-header {
-      padding: 16px 16px 12px; background: var(--bg-card);
-      border-bottom: 1px solid var(--border-light);
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
-      flex-shrink: 0;
-    }
-    .sheet-body {
-      flex: 1; overflow-y: auto; padding: 14px 16px calc(24px + var(--safe-bottom));
+      .sheet-panel { height: 86dvh; border-radius: var(--radius-lg); }
     }
 
-    .quick-action-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    .sheet-header {
+      padding: 0 16px 12px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+      flex-shrink: 0;
+      touch-action: none;
     }
+    .sheet-header-row {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .sheet-body {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 14px 16px calc(28px + var(--safe-bottom));
+    }
+
+    .quick-action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .quick-action-btn {
       background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: var(--radius-sm); padding: 10px 6px;
-      color: var(--text-main); font-family: inherit; font-size: 12px; font-weight: 600;
+      border-radius: var(--radius-sm); padding: 11px 6px;
+      color: var(--text-main); font-family: inherit; font-size: 13px; font-weight: 600;
       display: flex; flex-direction: column; align-items: center; gap: 4px;
-      cursor: pointer;
+      cursor: pointer; transition: transform 0.1s ease;
     }
+    .quick-action-btn:active { transform: scale(0.95); }
     .quick-action-btn.primary { border-color: rgba(245,158,11,0.45); background: var(--accent-soft); color: var(--accent); }
     .quick-action-btn.success { border-color: rgba(16,185,129,0.4); background: var(--success-soft); color: #6ee7b7; }
 
-    /* Inner Tabs */
     .inner-tabs {
       display: grid; grid-template-columns: repeat(3, 1fr);
       background: var(--bg-card); border: 1px solid var(--border);
@@ -381,11 +415,10 @@
     .inner-tab-btn {
       background: transparent; border: none; color: var(--text-secondary);
       font-family: inherit; font-size: 12px; font-weight: 600;
-      padding: 8px 4px; border-radius: 7px; cursor: pointer;
+      padding: 9px 4px; border-radius: 7px; cursor: pointer;
     }
     .inner-tab-btn.active { background: var(--bg-elevated); color: var(--accent); }
 
-    /* Category Group inside Project */
     .cat-group {
       background: var(--bg-card); border: 1px solid var(--border);
       border-radius: var(--radius-md); padding: 12px; margin-bottom: 10px;
@@ -395,62 +428,83 @@
       margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border-light);
     }
 
-    /* Forms & Modals */
+    /* Forms (16px prevents iOS Safari auto-zoom!) */
     .form-group { margin-bottom: 13px; }
     .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
     .form-control {
       width: 100%; background: var(--bg-input); border: 1px solid var(--border);
       border-radius: var(--radius-sm); color: var(--text-main);
-      font-family: inherit; font-size: 14px; padding: 10px 12px; min-height: 42px;
-      outline: none;
+      font-family: inherit; font-size: 16px; padding: 10px 12px; min-height: 44px;
+      outline: none; -webkit-appearance: none;
     }
     .form-control:focus { border-color: var(--accent); }
-    textarea.form-control { min-height: 76px; resize: vertical; }
+    textarea.form-control { min-height: 80px; resize: vertical; }
     select.form-control {
       appearance: none;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-      background-repeat: no-repeat; background-position: right 10px center; padding-right: 34px;
+      background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px;
     }
     input[type="date"].form-control { color-scheme: dark; }
 
     .form-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 520px) { .form-row-2 { grid-template-columns: 1fr 1fr; } }
 
-    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .quick-chip {
       background: var(--bg-elevated); border: 1px solid var(--border);
-      color: var(--text-secondary); font-family: inherit; font-size: 11px; font-weight: 600;
-      padding: 6px 10px; border-radius: 7px; cursor: pointer;
+      color: var(--text-secondary); font-family: inherit; font-size: 12px; font-weight: 600;
+      padding: 7px 11px; border-radius: 8px; cursor: pointer;
     }
-    .quick-chip:hover, .quick-chip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .quick-chip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
-    /* Universal Modal */
+    /* Universal Modal with Swipe-to-Close */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 120;
-      background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0);
+      backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px);
       display: none; align-items: flex-end; justify-content: center;
+      transition: background 0.22s ease;
     }
-    .modal-backdrop.open { display: flex; animation: fadeIn 0.16s ease; }
+    .modal-backdrop.open {
+      display: flex;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+    }
     @media (min-width: 600px) { .modal-backdrop { align-items: center; padding: 16px; } }
     .modal-dialog {
-      width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto;
+      width: 100%; max-width: 500px; max-height: 92dvh;
       background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 20px 20px 0 0; padding: 20px 18px calc(22px + var(--safe-bottom));
+      border-radius: 24px 24px 0 0;
+      display: flex; flex-direction: column; overflow: hidden;
+      transform: translateY(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
-    @media (min-width: 600px) { .modal-dialog { border-radius: var(--radius-lg); padding: 22px; } }
+    .modal-backdrop.open .modal-dialog { transform: translateY(0); }
+    .modal-dialog.dragging { transition: none !important; }
+    @media (min-width: 600px) { .modal-dialog { border-radius: var(--radius-lg); } }
+
     .modal-header {
+      padding: 0 18px 10px; border-bottom: 1px solid var(--border-light);
+      flex-shrink: 0; touch-action: none;
+    }
+    .modal-header-row {
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border-light);
     }
     .modal-title { font-size: 17px; font-weight: 700; }
+    .modal-body-scroll {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 14px 18px calc(24px + var(--safe-bottom));
+    }
     .modal-close {
       background: var(--bg-elevated); border: 1px solid var(--border);
       color: var(--text-secondary); width: 32px; height: 32px;
-      border-radius: 8px; font-size: 18px; cursor: pointer;
+      border-radius: 50%; font-size: 18px; line-height: 1; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
     }
 
-    /* Transaction rows */
+    /* Lists */
     .tx-item {
       background: var(--bg-card); border: 1px solid var(--border);
       border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 8px;
@@ -462,16 +516,17 @@
 
     .debt-row {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 10px 12px; background: var(--bg-elevated);
+      padding: 11px 12px; background: var(--bg-elevated);
       border: 1px solid var(--border-light); border-radius: var(--radius-sm); margin-bottom: 8px;
     }
     .debt-row:last-child { margin-bottom: 0; }
+    .debt-row:active { opacity: 0.85; }
 
     .contact-chip {
       display: inline-flex; align-items: center; gap: 4px;
-      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px;
       background: var(--bg-elevated); border: 1px solid var(--border);
-      color: var(--text-main); text-decoration: none; cursor: pointer;
+      color: var(--text-main); text-decoration: none;
     }
 
     .empty-state {
@@ -480,7 +535,6 @@
       border-radius: var(--radius-md); font-size: 13px;
     }
 
-    /* Toast */
     #toast-container {
       position: fixed; top: calc(14px + var(--safe-top)); left: 50%;
       transform: translateX(-50%); z-index: 200;
@@ -488,9 +542,10 @@
       width: calc(100% - 32px); max-width: 420px; pointer-events: none;
     }
     .toast {
-      background: var(--bg-elevated); border: 1px solid var(--border);
-      color: var(--text-main); padding: 11px 14px; border-radius: var(--radius-sm);
-      font-size: 13px; font-weight: 500; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      background: rgba(30, 34, 40, 0.96); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); color: var(--text-main);
+      padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
     }
     .toast.error { border-left: 4px solid var(--danger); }
     .toast.success { border-left: 4px solid var(--success); }
@@ -575,7 +630,7 @@
 
     <main class="container">
 
-      <!-- 1. ГЛАВНАЯ (ФОКУС НА МЕСЯЦЕ) -->
+      <!-- 1. ГЛАВНАЯ -->
       <section id="view-dashboard" class="section-view active">
         <div class="page-header">
           <div>
@@ -588,7 +643,6 @@
           </div>
         </div>
 
-        <!-- Переключатель периода -->
         <div class="period-bar">
           <div class="period-stepper" id="dash-month-stepper">
             <button type="button" class="period-step-btn" onclick="shiftDashboardPeriod(-1)">‹</button>
@@ -598,14 +652,13 @@
           <div class="pill-tabs">
             <button type="button" class="pill-tab active" data-dmode="month" onclick="setDashboardMode('month')">Месяц</button>
             <button type="button" class="pill-tab" data-dmode="quarter" onclick="setDashboardMode('quarter')">Квартал</button>
-            <button type="button" class="pill-tab" data-dmode="all" onclick="setDashboardMode('all')">Всё время</button>
+            <button type="button" class="pill-tab" data-dmode="all" onclick="setDashboardMode('all')">Всё</button>
           </div>
         </div>
 
         <div id="dashboard-hero"></div>
         <div class="kpi-grid kpi-grid-3" id="dashboard-kpis"></div>
 
-        <!-- Долги рабочим -->
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <div>
@@ -617,22 +670,21 @@
           <div id="dashboard-debts-list"></div>
         </div>
 
-        <!-- Активные объекты кратко -->
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <div style="font-weight: 700; font-size: 15px;">Активные объекты в работе</div>
-            <button type="button" class="btn btn-ghost btn-xs" onclick="navigateTo('projects')">Все объекты →</button>
+            <button type="button" class="btn btn-ghost btn-xs" onclick="navigateTo('projects')">Все →</button>
           </div>
           <div id="dashboard-active-projects"></div>
         </div>
       </section>
 
-      <!-- 2. ОБЪЕКТЫ (ПО УМОЛЧАНИЮ ТОЛЬКО АКТИВНЫЕ) -->
+      <!-- 2. ОБЪЕКТЫ -->
       <section id="view-projects" class="section-view">
         <div class="page-header">
           <div>
             <h1 class="page-title">Объекты</h1>
-            <div class="page-subtitle">Нажмите на объект, чтобы управлять расходами, категориями и оплатами</div>
+            <div class="page-subtitle">Нажмите на объект — свайп вниз закрывает карточку</div>
           </div>
           <button type="button" class="btn btn-primary btn-sm" onclick="openProjectModal()">+ Объект</button>
         </div>
@@ -640,7 +692,7 @@
         <div class="chips-scroll" id="project-status-chips"></div>
 
         <div class="form-group" style="margin-bottom: 12px;">
-          <input type="text" id="project-search" class="form-control" placeholder="Поиск по названию, адресу или заказчику..." oninput="renderProjects()" />
+          <input type="text" id="project-search" class="form-control" placeholder="Поиск по названию или адресу..." oninput="renderProjects()" />
         </div>
 
         <div id="projects-list"></div>
@@ -672,7 +724,7 @@
         <div class="page-header">
           <div>
             <h1 class="page-title">Поступления</h1>
-            <div class="page-subtitle">Оплаты от заказчиков и аналитика за период</div>
+            <div class="page-subtitle">Оплаты от заказчиков и аналитика</div>
           </div>
           <button type="button" class="btn btn-success-soft btn-sm" onclick="openCustomerPaymentModal()">+ Оплата</button>
         </div>
@@ -685,7 +737,7 @@
             </div>
             <div>
               <label class="form-label">Период</label>
-              <select id="fin-filter-preset" class="form-control" onchange="applyFinancePreset()">
+              <select id="fin-filter-preset" class="form-control" onchange="renderFinance()">
                 <option value="this_month" selected>Текущий месяц</option>
                 <option value="last_month">Прошлый месяц</option>
                 <option value="this_year">Текущий год</option>
@@ -773,31 +825,37 @@
     </nav>
   </div>
 
-  <!-- FULLSCREEN / SHEET DRAWER FOR PROJECT MANAGEMENT -->
+  <!-- SWIPEABLE PROJECT SHEET DRAWER -->
   <div id="project-sheet-backdrop" class="sheet-backdrop" onclick="if(event.target===this) closeProjectSheet()">
-    <div class="sheet-panel">
-      <div class="sheet-header">
-        <div style="min-width: 0; flex: 1;">
-          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <h2 id="sheet-proj-title" style="font-size: 18px; font-weight: 800;">Объект</h2>
-            <span id="sheet-proj-badge"></span>
+    <div id="project-sheet-panel" class="sheet-panel">
+      <div class="sheet-header" id="project-sheet-header">
+        <div class="sheet-grab-area"><div class="sheet-grabber"></div></div>
+        <div class="sheet-header-row">
+          <div style="min-width: 0; flex: 1;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <h2 id="sheet-proj-title" style="font-size: 18px; font-weight: 800;">Объект</h2>
+              <span id="sheet-proj-badge"></span>
+            </div>
+            <div id="sheet-proj-address" style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;"></div>
           </div>
-          <div id="sheet-proj-address" style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;"></div>
+          <button type="button" class="modal-close" onclick="closeProjectSheet()" aria-label="Закрыть">×</button>
         </div>
-        <button type="button" class="modal-close" onclick="closeProjectSheet()">×</button>
       </div>
       <div class="sheet-body" id="project-sheet-body"></div>
     </div>
   </div>
 
-  <!-- UNIVERSAL MODAL -->
+  <!-- SWIPEABLE UNIVERSAL MODAL -->
   <div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <h3 class="modal-title" id="modal-title">Окно</h3>
-        <button type="button" class="modal-close" onclick="closeModal()">×</button>
+    <div id="modal-dialog" class="modal-dialog">
+      <div class="modal-header" id="modal-header">
+        <div class="sheet-grab-area"><div class="sheet-grabber"></div></div>
+        <div class="modal-header-row">
+          <h3 class="modal-title" id="modal-title">Окно</h3>
+          <button type="button" class="modal-close" onclick="closeModal()" aria-label="Закрыть">×</button>
+        </div>
       </div>
-      <div id="modal-body"></div>
+      <div class="modal-body-scroll" id="modal-body"></div>
     </div>
   </div>
 
@@ -817,33 +875,121 @@
       'Субподряд / Спецтехника',
       'Накладные / Прочее'
     ];
-
     const MONTHS_RU = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
     const nowInit = new Date();
 
     const state = {
       user: null,
-      projects: [],
-      workers: [],
-      projectWorkers: [],
-      workerPayments: [],
-      expenses: [],
-      customerPayments: [],
+      projects: [], workers: [], projectWorkers: [],
+      workerPayments: [], expenses: [], customerPayments: [],
       ui: {
         activeSection: 'dashboard',
         authMode: 'login',
-        // Dashboard period (default = current month)
-        dashMode: 'month', // 'month' | 'quarter' | 'all'
+        dashMode: 'month',
         dashYear: nowInit.getFullYear(),
-        dashMonth: nowInit.getMonth(), // 0..11
-        // Projects filter (default = 'В работе')
+        dashMonth: nowInit.getMonth(),
         projectStatusFilter: 'В работе',
-        // Project sheet state
         activeSheetProjectId: null,
-        sheetTab: 'overview', // 'overview' | 'expenses' | 'team'
+        sheetTab: 'overview',
         workersFilter: 'active'
       }
     };
+
+    /* =============================================
+       SWIPE-DOWN-TO-DISMISS (iOS native sheet feel)
+       ============================================= */
+    function attachSwipeToClose({ backdropEl, panelEl, handleEl, scrollEl, onClose }) {
+      let startY = 0;
+      let startTime = 0;
+      let currentDelta = 0;
+      let isDragging = false;
+      let startedFromScrollTop = false;
+
+      const startDrag = (clientY, fromScrollArea) => {
+        if (fromScrollArea && scrollEl && scrollEl.scrollTop > 2) return false;
+        startY = clientY;
+        startTime = Date.now();
+        currentDelta = 0;
+        isDragging = true;
+        startedFromScrollTop = fromScrollArea;
+        panelEl.classList.add('dragging');
+        return true;
+      };
+
+      const moveDrag = (e, clientY) => {
+        if (!isDragging) return;
+        const delta = clientY - startY;
+
+        if (startedFromScrollTop && delta < 0) {
+          // User wants to scroll content up — cancel sheet drag
+          isDragging = false;
+          panelEl.classList.remove('dragging');
+          panelEl.style.transform = '';
+          backdropEl.style.background = '';
+          return;
+        }
+
+        if (delta > 0) {
+          if (e.cancelable) e.preventDefault();
+          currentDelta = delta;
+          panelEl.style.transform = `translateY(${delta}px)`;
+          const ratio = Math.min(1, delta / 420);
+          backdropEl.style.background = `rgba(0, 0, 0, ${(0.68 * (1 - ratio)).toFixed(3)})`;
+        }
+      };
+
+      const endDrag = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        panelEl.classList.remove('dragging');
+        const elapsed = Math.max(1, Date.now() - startTime);
+        const velocity = currentDelta / elapsed; // px/ms
+
+        backdropEl.style.background = '';
+        if (currentDelta > 95 || velocity > 0.55) {
+          panelEl.style.transform = 'translateY(100%)';
+          setTimeout(() => {
+            panelEl.style.transform = '';
+            onClose();
+          }, 190);
+        } else {
+          panelEl.style.transform = '';
+        }
+        currentDelta = 0;
+      };
+
+      // Drag from header / grabber
+      handleEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        if (e.target.closest('button')) return;
+        startDrag(e.touches[0].clientY, false);
+      }, { passive: true });
+
+      handleEl.addEventListener('touchmove', (e) => {
+        if (e.touches.length !== 1) return;
+        moveDrag(e, e.touches[0].clientY);
+      }, { passive: false });
+
+      handleEl.addEventListener('touchend', endDrag, { passive: true });
+      handleEl.addEventListener('touchcancel', endDrag, { passive: true });
+
+      // Drag from scrollable body when at top (scrollTop === 0)
+      if (scrollEl) {
+        scrollEl.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          if (e.target.closest('input, textarea, select')) return;
+          startDrag(e.touches[0].clientY, true);
+        }, { passive: true });
+
+        scrollEl.addEventListener('touchmove', (e) => {
+          if (e.touches.length !== 1) return;
+          moveDrag(e, e.touches[0].clientY);
+        }, { passive: false });
+
+        scrollEl.addEventListener('touchend', endDrag, { passive: true });
+        scrollEl.addEventListener('touchcancel', endDrag, { passive: true });
+      }
+    }
 
     // Helpers
     function escapeHtml(str) {
@@ -894,40 +1040,26 @@
       if (dashMode === 'all') return { from: '', to: '', label: 'Всё время' };
       if (dashMode === 'month') {
         const last = new Date(dashYear, dashMonth + 1, 0).getDate();
-        return {
-          from: `${dashYear}-${pad(dashMonth+1)}-01`,
-          to: `${dashYear}-${pad(dashMonth+1)}-${pad(last)}`,
-          label: `${MONTHS_RU[dashMonth]} ${dashYear}`
-        };
+        return { from: `${dashYear}-${pad(dashMonth+1)}-01`, to: `${dashYear}-${pad(dashMonth+1)}-${pad(last)}`, label: `${MONTHS_RU[dashMonth]} ${dashYear}` };
       }
       const q = Math.floor(dashMonth / 3);
-      const sm = q * 3;
-      const em = sm + 2;
+      const sm = q * 3, em = sm + 2;
       const last = new Date(dashYear, em + 1, 0).getDate();
-      return {
-        from: `${dashYear}-${pad(sm+1)}-01`,
-        to: `${dashYear}-${pad(em+1)}-${pad(last)}`,
-        label: `${q + 1} кв. ${dashYear}`
-      };
+      return { from: `${dashYear}-${pad(sm+1)}-01`, to: `${dashYear}-${pad(em+1)}-${pad(last)}`, label: `${q + 1} кв. ${dashYear}` };
     }
-
     function showToast(msg, type = 'info') {
       const c = document.getElementById('toast-container');
       const el = document.createElement('div');
       el.className = `toast ${type}`; el.textContent = msg;
       c.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.2s'; setTimeout(() => el.remove(), 220); }, 3800);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.2s'; setTimeout(() => el.remove(), 220); }, 3400);
     }
     function translateDbError(err) {
       const msg = err?.message || String(err || 'Ошибка');
       if (msg.includes('Invalid login credentials')) return 'Неверный email или пароль';
-      if (msg.includes('check constraint')) return `Ограничение БД: ${msg}`;
       return msg;
     }
-    function setInputValue(id, val) {
-      const el = document.getElementById(id);
-      if (el) el.value = val;
-    }
+    function setInputValue(id, val) { const el = document.getElementById(id); if (el) el.value = val; }
     function renderStatusBadge(status) {
       if (status === 'В работе') return `<span class="badge badge-active">В работе</span>`;
       if (status === 'Приостановлен') return `<span class="badge badge-paused">Приостановлен</span>`;
@@ -945,7 +1077,7 @@
       const digits = normalizePhoneDigits(phone);
       const tel = String(phone).replace(/[^+\d]/g, '');
       return `
-        <div style="display:inline-flex;flex-wrap:wrap;gap:5px;">
+        <div style="display:inline-flex;flex-wrap:wrap;gap:6px;">
           <a href="tel:${escapeHtml(tel)}" class="contact-chip">📞 ${escapeHtml(phone)}</a>
           ${digits ? `<a href="https://t.me/+${digits}" target="_blank" class="contact-chip">TG</a>` : ''}
           ${digits ? `<a href="https://wa.me/${digits}" target="_blank" class="contact-chip">WA</a>` : ''}
@@ -998,10 +1130,36 @@
       await refreshAllData(true);
       document.getElementById('initial-loader').style.display = 'none';
     }
+    function updateNet() {
+      const p = document.getElementById('network-status-pill');
+      const t = document.getElementById('network-status-text');
+      if (navigator.onLine) { p.classList.remove('offline'); t.textContent = 'Онлайн'; }
+      else { p.classList.add('offline'); t.textContent = 'Нет сети'; }
+    }
+
     async function initApp() {
-      window.addEventListener('online', () => updateNet());
-      window.addEventListener('offline', () => updateNet());
+      window.addEventListener('online', updateNet);
+      window.addEventListener('offline', updateNet);
       updateNet();
+
+      // Attach iOS swipe-to-close to Project Sheet
+      attachSwipeToClose({
+        backdropEl: document.getElementById('project-sheet-backdrop'),
+        panelEl: document.getElementById('project-sheet-panel'),
+        handleEl: document.getElementById('project-sheet-header'),
+        scrollEl: document.getElementById('project-sheet-body'),
+        onClose: closeProjectSheet
+      });
+
+      // Attach iOS swipe-to-close to Universal Modal
+      attachSwipeToClose({
+        backdropEl: document.getElementById('modal-backdrop'),
+        panelEl: document.getElementById('modal-dialog'),
+        handleEl: document.getElementById('modal-header'),
+        scrollEl: document.getElementById('modal-body'),
+        onClose: closeModal
+      });
+
       try {
         const { data: { session } } = await sb.auth.getSession();
         if (session?.user) await onAuthenticated(session);
@@ -1014,14 +1172,7 @@
         document.getElementById('auth-screen').style.display = 'flex';
       }
     }
-    function updateNet() {
-      const p = document.getElementById('network-status-pill');
-      const t = document.getElementById('network-status-text');
-      if (navigator.onLine) { p.classList.remove('offline'); t.textContent = 'Онлайн'; }
-      else { p.classList.add('offline'); t.textContent = 'Нет сети'; }
-    }
 
-    // Data load
     async function refreshAllData(silent = false) {
       if (!state.user) return;
       const uid = state.user.id;
@@ -1062,12 +1213,14 @@
     function openModal(title, html) {
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = html;
-      document.getElementById('modal-backdrop').classList.add('open');
+      document.getElementById('modal-body').scrollTop = 0;
+      const bd = document.getElementById('modal-backdrop');
+      bd.classList.add('open');
       document.body.style.overflow = 'hidden';
     }
     function closeModal() {
       document.getElementById('modal-backdrop').classList.remove('open');
-      document.getElementById('modal-body').innerHTML = '';
+      document.getElementById('modal-dialog').style.transform = '';
       if (!state.ui.activeSheetProjectId) document.body.style.overflow = '';
     }
 
@@ -1103,8 +1256,7 @@
       return {
         contract, received, left: Math.max(0, contract - received),
         agreed, paid, debt: Math.max(0, agreed - paid),
-        expenses,
-        expectedProfit: contract - agreed - expenses,
+        expenses, expectedProfit: contract - agreed - expenses,
         cashBalance: received - paid - expenses
       };
     }
@@ -1116,16 +1268,11 @@
       renderDashboard();
     }
     function shiftDashboardPeriod(dir) {
-      if (state.ui.dashMode === 'quarter') {
-        state.ui.dashMonth += dir * 3;
-      } else {
-        state.ui.dashMonth += dir;
-      }
+      state.ui.dashMonth += state.ui.dashMode === 'quarter' ? dir * 3 : dir;
       while (state.ui.dashMonth > 11) { state.ui.dashMonth -= 12; state.ui.dashYear++; }
       while (state.ui.dashMonth < 0) { state.ui.dashMonth += 12; state.ui.dashYear--; }
       renderDashboard();
     }
-
     function renderDashboard() {
       const range = getDashboardDateRange();
       document.getElementById('dash-period-label').textContent = range.label;
@@ -1134,43 +1281,24 @@
         ? 'Итоги за всё время работы'
         : `Показатели за период: ${range.label}`;
 
-      const received = state.customerPayments
-        .filter(c => isDateInRange(c.paid_at, range.from, range.to))
-        .reduce((s, c) => s + (Number(c.amount) || 0), 0);
-      const expenses = state.expenses
-        .filter(e => isDateInRange(e.spent_at, range.from, range.to))
-        .reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const workersPaid = state.workerPayments
-        .filter(w => isDateInRange(w.paid_at, range.from, range.to))
-        .reduce((s, w) => s + (Number(w.amount) || 0), 0);
+      const received = state.customerPayments.filter(c => isDateInRange(c.paid_at, range.from, range.to)).reduce((s, c) => s + (Number(c.amount) || 0), 0);
+      const expenses = state.expenses.filter(e => isDateInRange(e.spent_at, range.from, range.to)).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const workersPaid = state.workerPayments.filter(w => isDateInRange(w.paid_at, range.from, range.to)).reduce((s, w) => s + (Number(w.amount) || 0), 0);
       const netCash = received - expenses - workersPaid;
 
       document.getElementById('dashboard-hero').innerHTML = `
         <div class="hero-kpi">
-          <div>
-            <div class="hero-kpi-label">Чистый остаток (${escapeHtml(range.label)})</div>
-            <div class="hero-kpi-value ${netCash >= 0 ? 'text-success' : 'text-danger'}">${formatMoney(netCash)}</div>
-            <div class="hero-kpi-sub">Получено − Расходы − Выплаты рабочим</div>
-          </div>
+          <div class="hero-kpi-label">Чистый остаток (${escapeHtml(range.label)})</div>
+          <div class="hero-kpi-value ${netCash >= 0 ? 'text-success' : 'text-danger'}">${formatMoney(netCash)}</div>
+          <div class="hero-kpi-sub">Получено − Расходы − Выплаты рабочим</div>
         </div>
       `;
-
       document.getElementById('dashboard-kpis').innerHTML = `
-        <div class="kpi-card">
-          <div class="kpi-label">Приход от заказчиков</div>
-          <div class="kpi-value text-success">+${formatMoney(received)}</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Расходы (материалы и пр.)</div>
-          <div class="kpi-value text-danger">−${formatMoney(expenses)}</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Выплачено рабочим</div>
-          <div class="kpi-value">−${formatMoney(workersPaid)}</div>
-        </div>
+        <div class="kpi-card"><div class="kpi-label">Приход от заказчиков</div><div class="kpi-value text-success">+${formatMoney(received)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Расходы</div><div class="kpi-value text-danger">−${formatMoney(expenses)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Выплачено рабочим</div><div class="kpi-value">−${formatMoney(workersPaid)}</div></div>
       `;
 
-      // Debts (always current)
       const debts = [];
       for (const pw of state.projectWorkers) {
         if (pw.is_archived) continue;
@@ -1182,8 +1310,7 @@
         }
       }
       debts.sort((a, b) => b.rem - a.rem);
-      const debtTotal = debts.reduce((s, d) => s + d.rem, 0);
-      document.getElementById('total-workers-debt-badge').textContent = formatMoney(debtTotal);
+      document.getElementById('total-workers-debt-badge').textContent = formatMoney(debts.reduce((s, d) => s + d.rem, 0));
       document.getElementById('dashboard-debts-list').innerHTML = debts.length === 0
         ? `<div style="font-size:13px;color:var(--success);">Долгов перед рабочими нет.</div>`
         : debts.map(d => `
@@ -1199,7 +1326,6 @@
           </div>
         `).join('');
 
-      // Active projects summary
       const activeProjs = state.projects.filter(p => p.status === 'В работе');
       document.getElementById('dashboard-active-projects').innerHTML = activeProjs.length === 0
         ? `<div style="font-size:13px;color:var(--text-secondary);">Нет активных объектов.</div>`
@@ -1218,21 +1344,19 @@
     }
 
     // 2. PROJECTS
-    function setProjectStatusFilter(val) {
-      state.ui.projectStatusFilter = val;
-      renderProjects();
-    }
+    function setProjectStatusFilter(val) { state.ui.projectStatusFilter = val; renderProjects(); }
     function renderProjects() {
-      const activeCount = state.projects.filter(p => p.status === 'В работе').length;
-      const pausedCount = state.projects.filter(p => p.status === 'Приостановлен').length;
-      const doneCount = state.projects.filter(p => p.status === 'Завершён').length;
-      const allCount = state.projects.length;
-
+      const counts = {
+        active: state.projects.filter(p => p.status === 'В работе').length,
+        paused: state.projects.filter(p => p.status === 'Приостановлен').length,
+        done: state.projects.filter(p => p.status === 'Завершён').length,
+        all: state.projects.length
+      };
       const chips = [
-        { val: 'В работе', label: `В работе (${activeCount})` },
-        { val: 'all', label: `Все (${allCount})` },
-        { val: 'Приостановлен', label: `Пауза (${pausedCount})` },
-        { val: 'Завершён', label: `Завершены (${doneCount})` }
+        { val: 'В работе', label: `В работе (${counts.active})` },
+        { val: 'all', label: `Все (${counts.all})` },
+        { val: 'Приостановлен', label: `Пауза (${counts.paused})` },
+        { val: 'Завершён', label: `Завершены (${counts.done})` }
       ];
       document.getElementById('project-status-chips').innerHTML = chips.map(c => `
         <button type="button" class="filter-chip ${state.ui.projectStatusFilter === c.val ? 'active' : ''}" onclick="setProjectStatusFilter('${c.val}')">${c.label}</button>
@@ -1241,19 +1365,11 @@
       const q = (document.getElementById('project-search')?.value || '').trim().toLowerCase();
       const filtered = state.projects.filter(p => {
         if (state.ui.projectStatusFilter !== 'all' && p.status !== state.ui.projectStatusFilter) return false;
-        if (q) {
-          const h = `${p.name||''} ${p.address||''} ${p.client_name||''}`.toLowerCase();
-          if (!h.includes(q)) return false;
-        }
+        if (q && !`${p.name||''} ${p.address||''} ${p.client_name||''}`.toLowerCase().includes(q)) return false;
         return true;
       });
-
       const el = document.getElementById('projects-list');
-      if (filtered.length === 0) {
-        el.innerHTML = `<div class="empty-state">Нет объектов в категории «${escapeHtml(state.ui.projectStatusFilter === 'all' ? 'Все' : state.ui.projectStatusFilter)}».</div>`;
-        return;
-      }
-
+      if (!filtered.length) return el.innerHTML = `<div class="empty-state">Нет объектов в этой категории.</div>`;
       el.innerHTML = filtered.map(p => {
         const m = getProjectMetrics(p);
         const pct = m.contract > 0 ? Math.min(100, Math.round((m.received / m.contract) * 100)) : 0;
@@ -1263,13 +1379,8 @@
               <div class="project-card-title">${escapeHtml(p.name)}</div>
               ${renderStatusBadge(p.status)}
             </div>
-            <div class="project-card-sub">
-              ${p.address ? `📍 ${escapeHtml(p.address)}` : ''}
-              ${p.client_name ? ` • 👤 ${escapeHtml(p.client_name)}` : ''}
-            </div>
-            <div class="progress-bar-wrap">
-              <div class="progress-bar-fill ${pct >= 100 ? 'full' : ''}" style="width:${pct}%"></div>
-            </div>
+            <div class="project-card-sub">${p.address ? `📍 ${escapeHtml(p.address)}` : ''}${p.client_name ? ` • 👤 ${escapeHtml(p.client_name)}` : ''}</div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill ${pct >= 100 ? 'full' : ''}" style="width:${pct}%"></div></div>
             <div class="project-card-stats">
               <div class="pcs-item"><span>Договор</span><strong>${formatMoney(m.contract)}</strong></div>
               <div class="pcs-item"><span>Расходы</span><strong class="text-danger">${formatMoney(m.expenses)}</strong></div>
@@ -1280,10 +1391,12 @@
       }).join('');
     }
 
-    // 3. PROJECT SHEET (UNIFIED MANAGEMENT)
+    // 3. PROJECT SHEET
     function openProjectSheet(projectId, defaultTab = 'overview') {
       state.ui.activeSheetProjectId = projectId;
       state.ui.sheetTab = defaultTab;
+      const body = document.getElementById('project-sheet-body');
+      if (body) body.scrollTop = 0;
       document.getElementById('project-sheet-backdrop').classList.add('open');
       document.body.style.overflow = 'hidden';
       renderProjectSheetContent();
@@ -1291,21 +1404,20 @@
     function closeProjectSheet() {
       state.ui.activeSheetProjectId = null;
       document.getElementById('project-sheet-backdrop').classList.remove('open');
+      document.getElementById('project-sheet-panel').style.transform = '';
       document.body.style.overflow = '';
     }
     function setSheetTab(tab) {
       state.ui.sheetTab = tab;
+      document.getElementById('project-sheet-body').scrollTop = 0;
       renderProjectSheetContent();
     }
     async function quickChangeProjectStatus(projectId, newStatus) {
-      try {
-        const { error } = await sb.from('projects').update({ status: newStatus }).eq('id', projectId).eq('owner_id', state.user.id);
-        if (error) throw error;
-        showToast(`Статус изменён: ${newStatus}`, 'success');
-        await refreshAllData(true);
-      } catch (err) { showToast(translateDbError(err), 'error'); }
+      const { error } = await sb.from('projects').update({ status: newStatus }).eq('id', projectId).eq('owner_id', state.user.id);
+      if (error) return showToast(translateDbError(error), 'error');
+      showToast(`Статус: ${newStatus}`, 'success');
+      await refreshAllData(true);
     }
-
     function renderProjectSheetContent() {
       const pid = state.ui.activeSheetProjectId;
       const proj = state.projects.find(p => p.id === pid);
@@ -1319,8 +1431,6 @@
       const pExpenses = state.expenses.filter(e => e.project_id === pid);
       const pPayments = state.customerPayments.filter(c => c.project_id === pid);
       const pWorkers = state.projectWorkers.filter(pw => pw.project_id === pid && !pw.is_archived);
-
-      // Group expenses by category
       const expByCat = {};
       for (const ex of pExpenses) {
         const cat = ex.category || 'Без категории';
@@ -1329,32 +1439,17 @@
       }
 
       const tab = state.ui.sheetTab;
-      const bodyHtml = `
+      document.getElementById('project-sheet-body').innerHTML = `
         <div class="kpi-grid kpi-grid-3" style="margin-bottom:12px;">
-          <div class="kpi-card" style="padding:10px;">
-            <div class="kpi-label">Договор</div>
-            <div class="kpi-value" style="font-size:15px;">${formatMoney(m.contract)}</div>
-          </div>
-          <div class="kpi-card" style="padding:10px;">
-            <div class="kpi-label">Оплачено</div>
-            <div class="kpi-value text-success" style="font-size:15px;">${formatMoney(m.received)}</div>
-          </div>
-          <div class="kpi-card" style="padding:10px;">
-            <div class="kpi-label">Остаток</div>
-            <div class="kpi-value ${m.cashBalance >= 0 ? 'text-accent' : 'text-danger'}" style="font-size:15px;">${formatMoney(m.cashBalance)}</div>
-          </div>
+          <div class="kpi-card" style="padding:10px;"><div class="kpi-label">Договор</div><div class="kpi-value" style="font-size:15px;">${formatMoney(m.contract)}</div></div>
+          <div class="kpi-card" style="padding:10px;"><div class="kpi-label">Оплачено</div><div class="kpi-value text-success" style="font-size:15px;">${formatMoney(m.received)}</div></div>
+          <div class="kpi-card" style="padding:10px;"><div class="kpi-label">Остаток</div><div class="kpi-value ${m.cashBalance >= 0 ? 'text-accent' : 'text-danger'}" style="font-size:15px;">${formatMoney(m.cashBalance)}</div></div>
         </div>
 
         <div class="quick-action-grid">
-          <button type="button" class="quick-action-btn primary" onclick="openExpenseModal(null, '${pid}')">
-            <span style="font-size:16px;">−</span><span>Расход</span>
-          </button>
-          <button type="button" class="quick-action-btn success" onclick="openCustomerPaymentModal('${pid}')">
-            <span style="font-size:16px;">+</span><span>Оплата</span>
-          </button>
-          <button type="button" class="quick-action-btn" onclick="openAssignWorkerModal('${pid}')">
-            <span style="font-size:16px;">👷</span><span>Мастер</span>
-          </button>
+          <button type="button" class="quick-action-btn primary" onclick="openExpenseModal(null, '${pid}')"><span style="font-size:16px;">−</span><span>Расход</span></button>
+          <button type="button" class="quick-action-btn success" onclick="openCustomerPaymentModal('${pid}')"><span style="font-size:16px;">+</span><span>Оплата</span></button>
+          <button type="button" class="quick-action-btn" onclick="openAssignWorkerModal('${pid}')"><span style="font-size:16px;">👷</span><span>Мастер</span></button>
         </div>
 
         <div class="inner-tabs">
@@ -1366,10 +1461,8 @@
         ${tab === 'overview' ? `
           <div class="card">
             <div class="form-label">Быстрая смена статуса</div>
-            <div class="quick-chips" style="margin-top:8px;">
-              ${['В работе','Приостановлен','Завершён'].map(st => `
-                <button type="button" class="quick-chip ${proj.status===st?'active':''}" onclick="quickChangeProjectStatus('${pid}','${st}')">${st}</button>
-              `).join('')}
+            <div class="quick-chips">
+              ${['В работе','Приостановлен','Завершён'].map(st => `<button type="button" class="quick-chip ${proj.status===st?'active':''}" onclick="quickChangeProjectStatus('${pid}','${st}')">${st}</button>`).join('')}
             </div>
           </div>
           <div class="card" style="font-size:13px;display:grid;gap:8px;">
@@ -1379,7 +1472,7 @@
             <div><span class="text-secondary">Расходы объекта:</span> <strong class="text-danger">${formatMoney(m.expenses)}</strong></div>
             <div><span class="text-secondary">Согласовано рабочим:</span> <strong>${formatMoney(m.agreed)}</strong> (выплачено ${formatMoney(m.paid)})</div>
             <div><span class="text-secondary">Ожидаемый заработок:</span> <strong class="text-accent">${formatMoney(m.expectedProfit)}</strong></div>
-            ${proj.notes ? `<div style="background:var(--bg-input);padding:9px;border-radius:8px;color:var(--text-secondary);">${escapeHtml(proj.notes)}</div>` : ''}
+            ${proj.notes ? `<div style="background:var(--bg-input);padding:10px;border-radius:8px;color:var(--text-secondary);">${escapeHtml(proj.notes)}</div>` : ''}
           </div>
           <div style="display:flex;gap:8px;">
             <button type="button" class="btn btn-secondary btn-block" onclick="openProjectModal('${pid}')">Редактировать объект</button>
@@ -1389,20 +1482,15 @@
 
         ${tab === 'expenses' ? `
           ${Object.keys(expByCat).length === 0
-            ? `<div class="empty-state">Расходов по этому объекту ещё нет. Нажмите «− Расход» выше.</div>`
+            ? `<div class="empty-state">Расходов по объекту пока нет.</div>`
             : Object.entries(expByCat).map(([cat, items]) => {
                 const catSum = items.reduce((s, i) => s + (Number(i.amount) || 0), 0);
                 return `
                   <div class="cat-group">
-                    <div class="cat-group-header">
-                      <strong style="font-size:13px;">${escapeHtml(cat)}</strong>
-                      <strong class="text-danger">${formatMoney(catSum)}</strong>
-                    </div>
+                    <div class="cat-group-header"><strong style="font-size:13px;">${escapeHtml(cat)}</strong><strong class="text-danger">${formatMoney(catSum)}</strong></div>
                     ${items.map(ex => `
-                      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:12px;border-bottom:1px solid var(--border-light);">
-                        <div>
-                          <div>${formatDate(ex.spent_at)} ${ex.notes ? `• <span class="text-secondary">${escapeHtml(ex.notes)}</span>` : ''}</div>
-                        </div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:12px;border-bottom:1px solid var(--border-light);">
+                        <div>${formatDate(ex.spent_at)} ${ex.notes ? `• <span class="text-secondary">${escapeHtml(ex.notes)}</span>` : ''}</div>
                         <div style="display:flex;align-items:center;gap:6px;">
                           <strong>${formatMoney(ex.amount)}</strong>
                           <button type="button" class="btn btn-ghost btn-xs" onclick="openExpenseModal('${ex.id}')">Изм.</button>
@@ -1432,15 +1520,12 @@
                         <strong>${escapeHtml(w?.full_name || 'Мастер')}</strong>
                         <div style="font-size:11px;color:var(--text-secondary);">Выплачено ${formatMoney(paid)} из ${formatMoney(agreed)}</div>
                       </div>
-                      <div style="display:flex;align-items:center;gap:6px;">
-                        ${rem > 0 ? `<button type="button" class="btn btn-primary btn-xs" onclick="openWorkerPaymentModal('${pw.id}')">Выплатить ${formatMoney(rem)}</button>` : `<span class="badge badge-active">Оплачен</span>`}
-                      </div>
+                      ${rem > 0 ? `<button type="button" class="btn btn-primary btn-xs" onclick="openWorkerPaymentModal('${pw.id}')">Выплатить ${formatMoney(rem)}</button>` : `<span class="badge badge-active">Оплачен</span>`}
                     </div>
                   </div>
                 `;
               }).join('')
           }
-
           <div style="font-weight:700;font-size:13px;margin:14px 0 8px;">Оплаты от заказчика (${pPayments.length})</div>
           ${pPayments.length === 0
             ? `<div class="empty-state">Поступлений пока нет.</div>`
@@ -1459,8 +1544,6 @@
           }
         ` : ''}
       `;
-
-      document.getElementById('project-sheet-body').innerHTML = bodyHtml;
     }
 
     // 4. WORKERS
@@ -1498,38 +1581,28 @@
     }
 
     // 5. FINANCE
-    function applyFinancePreset() { renderFinance(); }
     function renderFinance() {
       const pf = document.getElementById('fin-filter-project')?.value || 'all';
       const preset = document.getElementById('fin-filter-preset')?.value || 'this_month';
       const { from, to } = getPresetDates(preset);
-
       const cps = state.customerPayments.filter(c => (pf === 'all' || c.project_id === pf) && isDateInRange(c.paid_at, from, to));
       const exs = state.expenses.filter(e => (pf === 'all' || e.project_id === pf) && isDateInRange(e.spent_at, from, to));
       const rec = cps.reduce((s, c) => s + (Number(c.amount) || 0), 0);
       const exp = exs.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-
       document.getElementById('finance-kpis').innerHTML = `
         <div class="kpi-card"><div class="kpi-label">Получено</div><div class="kpi-value text-success">+${formatMoney(rec)}</div></div>
         <div class="kpi-card"><div class="kpi-label">Расходы</div><div class="kpi-value text-danger">−${formatMoney(exp)}</div></div>
         <div class="kpi-card"><div class="kpi-label">Разница</div><div class="kpi-value text-accent">${formatMoney(rec - exp)}</div></div>
         <div class="kpi-card"><div class="kpi-label">Платежей</div><div class="kpi-value">${cps.length}</div></div>
       `;
-
       document.getElementById('customer-payments-list').innerHTML = cps.length === 0
         ? `<div class="empty-state">Поступлений за период нет.</div>`
         : cps.map(cp => {
             const p = state.projects.find(x => x.id === cp.project_id);
             return `
               <div class="tx-item">
-                <div>
-                  <div class="tx-title">${escapeHtml(p?.name || 'Объект')}</div>
-                  <div class="tx-sub">${formatDate(cp.paid_at)} ${cp.notes ? `• ${escapeHtml(cp.notes)}` : ''}</div>
-                </div>
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <div class="tx-amount text-success">+${formatMoney(cp.amount)}</div>
-                  <button type="button" class="btn btn-danger btn-xs" onclick="deleteCustomerPayment('${cp.id}')">×</button>
-                </div>
+                <div><div class="tx-title">${escapeHtml(p?.name || 'Объект')}</div><div class="tx-sub">${formatDate(cp.paid_at)} ${cp.notes ? `• ${escapeHtml(cp.notes)}` : ''}</div></div>
+                <div style="display:flex;align-items:center;gap:8px;"><div class="tx-amount text-success">+${formatMoney(cp.amount)}</div><button type="button" class="btn btn-danger btn-xs" onclick="deleteCustomerPayment('${cp.id}')">×</button></div>
               </div>
             `;
           }).join('');
@@ -1541,32 +1614,22 @@
       const cf = document.getElementById('exp-filter-category')?.value || 'all';
       const preset = document.getElementById('exp-filter-preset')?.value || 'this_month';
       const { from, to } = getPresetDates(preset);
-
       const list = state.expenses.filter(ex => {
         if (pf === 'general' && ex.project_id) return false;
         if (pf !== 'all' && pf !== 'general' && ex.project_id !== pf) return false;
         if (cf !== 'all' && ex.category !== cf) return false;
         return isDateInRange(ex.spent_at, from, to);
       });
-      const sum = list.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      document.getElementById('expenses-total-value').textContent = formatMoney(sum);
+      document.getElementById('expenses-total-value').textContent = formatMoney(list.reduce((s, e) => s + (Number(e.amount) || 0), 0));
       document.getElementById('expenses-count-label').textContent = `Записей: ${list.length}`;
-
       document.getElementById('expenses-list').innerHTML = list.length === 0
         ? `<div class="empty-state">Расходов нет.</div>`
         : list.map(ex => {
             const p = ex.project_id ? state.projects.find(x => x.id === ex.project_id) : null;
             return `
               <div class="tx-item">
-                <div>
-                  <div class="tx-title">${escapeHtml(ex.category || 'Расход')}</div>
-                  <div class="tx-sub">${formatDate(ex.spent_at)} • ${p ? `🏠 ${escapeHtml(p.name)}` : 'Общий'} ${ex.notes ? `• ${escapeHtml(ex.notes)}` : ''}</div>
-                </div>
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <div class="tx-amount text-danger">−${formatMoney(ex.amount)}</div>
-                  <button type="button" class="btn btn-ghost btn-xs" onclick="openExpenseModal('${ex.id}')">Изм.</button>
-                  <button type="button" class="btn btn-danger btn-xs" onclick="deleteExpense('${ex.id}')">×</button>
-                </div>
+                <div><div class="tx-title">${escapeHtml(ex.category || 'Расход')}</div><div class="tx-sub">${formatDate(ex.spent_at)} • ${p ? `🏠 ${escapeHtml(p.name)}` : 'Общий'} ${ex.notes ? `• ${escapeHtml(ex.notes)}` : ''}</div></div>
+                <div style="display:flex;align-items:center;gap:6px;"><div class="tx-amount text-danger">−${formatMoney(ex.amount)}</div><button type="button" class="btn btn-ghost btn-xs" onclick="openExpenseModal('${ex.id}')">Изм.</button><button type="button" class="btn btn-danger btn-xs" onclick="deleteExpense('${ex.id}')">×</button></div>
               </div>
             `;
           }).join('');
@@ -1581,10 +1644,10 @@
           <div class="form-group"><label class="form-label">Адрес</label><input id="proj-address" class="form-control" value="${escapeHtml(p?.address||'')}" /></div>
           <div class="form-row form-row-2">
             <div class="form-group"><label class="form-label">Заказчик</label><input id="proj-client-name" class="form-control" value="${escapeHtml(p?.client_name||'')}" /></div>
-            <div class="form-group"><label class="form-label">Телефон</label><input id="proj-client-phone" class="form-control" value="${escapeHtml(p?.client_phone||'')}" /></div>
+            <div class="form-group"><label class="form-label">Телефон</label><input type="tel" id="proj-client-phone" class="form-control" value="${escapeHtml(p?.client_phone||'')}" /></div>
           </div>
           <div class="form-row form-row-2">
-            <div class="form-group"><label class="form-label">Сумма договора (₽) *</label><input type="number" step="0.01" id="proj-contract" class="form-control" required value="${p?Number(p.contract_amount):''}" /></div>
+            <div class="form-group"><label class="form-label">Сумма договора (₽) *</label><input type="number" inputmode="decimal" step="0.01" id="proj-contract" class="form-control" required value="${p?Number(p.contract_amount):''}" /></div>
             <div class="form-group"><label class="form-label">Статус</label>
               <select id="proj-status" class="form-control">
                 <option value="В работе" ${p?.status==='В работе'?'selected':''}>В работе</option>
@@ -1613,13 +1676,11 @@
         status: document.getElementById('proj-status').value,
         notes: document.getElementById('proj-notes').value.trim() || null
       };
-      try {
-        const res = projectId
-          ? await sb.from('projects').update(payload).eq('id', projectId).eq('owner_id', state.user.id)
-          : await sb.from('projects').insert(payload);
-        if (res.error) throw res.error;
-        showToast('Сохранено', 'success'); closeModal(); await refreshAllData(true);
-      } catch (err) { showToast(translateDbError(err), 'error'); }
+      const res = projectId
+        ? await sb.from('projects').update(payload).eq('id', projectId).eq('owner_id', state.user.id)
+        : await sb.from('projects').insert(payload);
+      if (res.error) return showToast(translateDbError(res.error), 'error');
+      showToast('Сохранено', 'success'); closeModal(); await refreshAllData(true);
     }
     async function deleteProject(pid) {
       if (!confirm('Удалить объект?')) return;
@@ -1641,7 +1702,7 @@
             </div>
           </div>
           <div class="form-row form-row-2">
-            <div class="form-group"><label class="form-label">Сумма (₽) *</label><input type="number" step="0.01" id="exp-amount" class="form-control" required value="${ex?Number(ex.amount):''}" /></div>
+            <div class="form-group"><label class="form-label">Сумма (₽) *</label><input type="number" inputmode="decimal" step="0.01" id="exp-amount" class="form-control" required value="${ex?Number(ex.amount):''}" /></div>
             <div class="form-group"><label class="form-label">Дата *</label><input type="date" id="exp-date" class="form-control" required value="${ex?String(ex.spent_at).split('T')[0]:todayISO()}" /></div>
           </div>
           <div class="form-group">
@@ -1670,13 +1731,11 @@
         project_id: pv || null,
         notes: document.getElementById('exp-notes').value.trim() || null
       };
-      try {
-        const res = expenseId
-          ? await sb.from('expenses').update(payload).eq('id', expenseId).eq('owner_id', state.user.id)
-          : await sb.from('expenses').insert(payload);
-        if (res.error) throw res.error;
-        showToast('Расход сохранён', 'success'); closeModal(); await refreshAllData(true);
-      } catch (err) { showToast(translateDbError(err), 'error'); }
+      const res = expenseId
+        ? await sb.from('expenses').update(payload).eq('id', expenseId).eq('owner_id', state.user.id)
+        : await sb.from('expenses').insert(payload);
+      if (res.error) return showToast(translateDbError(res.error), 'error');
+      showToast('Расход сохранён', 'success'); closeModal(); await refreshAllData(true);
     }
     async function deleteExpense(id) {
       if (!confirm('Удалить расход?')) return;
@@ -1696,7 +1755,7 @@
             </select>
           </div>
           <div class="form-row form-row-2">
-            <div class="form-group"><label class="form-label">Сумма (₽) *</label><input type="number" step="0.01" id="cp-amount" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">Сумма (₽) *</label><input type="number" inputmode="decimal" step="0.01" id="cp-amount" class="form-control" required /></div>
             <div class="form-group"><label class="form-label">Дата *</label><input type="date" id="cp-date" class="form-control" required value="${todayISO()}" /></div>
           </div>
           <div class="form-group"><label class="form-label">Примечание</label><input id="cp-notes" class="form-control" placeholder="Аванс / этап..." /></div>
@@ -1709,14 +1768,13 @@
     }
     async function saveCustomerPayment(e) {
       e.preventDefault();
-      const payload = {
+      const { error } = await sb.from('customer_payments').insert({
         owner_id: state.user.id,
         project_id: document.getElementById('cp-project-id').value,
         amount: Number(document.getElementById('cp-amount').value),
         paid_at: document.getElementById('cp-date').value,
         notes: document.getElementById('cp-notes').value.trim() || null
-      };
-      const { error } = await sb.from('customer_payments').insert(payload);
+      });
       if (error) return showToast(translateDbError(error), 'error');
       showToast('Оплата добавлена', 'success'); closeModal(); await refreshAllData(true);
     }
@@ -1734,7 +1792,7 @@
           <div class="form-group"><label class="form-label">ФИО *</label><input id="w-fullname" class="form-control" required value="${escapeHtml(w?.full_name||'')}" /></div>
           <div class="form-row form-row-2">
             <div class="form-group"><label class="form-label">Специальность</label><input id="w-specialty" class="form-control" value="${escapeHtml(w?.specialty||'')}" /></div>
-            <div class="form-group"><label class="form-label">Телефон</label><input id="w-phone" class="form-control" value="${escapeHtml(w?.phone||'')}" /></div>
+            <div class="form-group"><label class="form-label">Телефон</label><input type="tel" id="w-phone" class="form-control" value="${escapeHtml(w?.phone||'')}" /></div>
           </div>
           <div style="display:flex;gap:8px;justify-content:flex-end;">
             <button type="button" class="btn btn-secondary" onclick="closeModal()">Отмена</button>
@@ -1769,7 +1827,7 @@
               ${ws.map(w => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.full_name)} ${w.specialty?`(${escapeHtml(w.specialty)})`:''}</option>`).join('')}
             </select>
           </div>
-          <div class="form-group"><label class="form-label">Согласованная сумма (₽) *</label><input type="number" step="0.01" id="assign-amount" class="form-control" required /></div>
+          <div class="form-group"><label class="form-label">Согласованная сумма (₽) *</label><input type="number" inputmode="decimal" step="0.01" id="assign-amount" class="form-control" required /></div>
           <div style="display:flex;gap:8px;justify-content:flex-end;">
             <button type="button" class="btn btn-secondary" onclick="closeModal()">Отмена</button>
             <button type="submit" class="btn btn-primary">Назначить</button>
@@ -1796,10 +1854,7 @@
       const rem = Math.max(0, (Number(pw.agreed_amount) || 0) - getAssignmentPaid(pwId));
       openModal('Выплата мастеру', `
         <form onsubmit="saveWorkerPayment(event, '${pwId}')">
-          <div class="form-group">
-            <label class="form-label">Сумма (₽) *</label>
-            <input type="number" step="0.01" id="wp-amount" class="form-control" required value="${rem}" />
-          </div>
+          <div class="form-group"><label class="form-label">Сумма (₽) *</label><input type="number" inputmode="decimal" step="0.01" id="wp-amount" class="form-control" required value="${rem}" /></div>
           <div class="form-group"><label class="form-label">Дата *</label><input type="date" id="wp-date" class="form-control" required value="${todayISO()}" /></div>
           <div class="form-group"><label class="form-label">Примечание</label><input id="wp-notes" class="form-control" placeholder="Аванс / расчёт..." /></div>
           <div style="display:flex;gap:8px;justify-content:flex-end;">
