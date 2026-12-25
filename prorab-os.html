@@ -658,11 +658,12 @@
           </div>
         </div>
 
-        <!-- Охват: Активные / Все объекты / Конкретный объект -->
+        <!-- Охват: Активные / Завершённые / Все -->
         <div class="period-bar" style="padding: 8px 10px; gap: 6px;">
-          <div class="period-segmented" style="grid-template-columns: 1fr 1fr;">
+          <div class="period-segmented" style="grid-template-columns: repeat(3, 1fr);">
             <button type="button" class="period-seg-btn active" id="dscope-active" onclick="setDashboardScope('active')">Активные</button>
-            <button type="button" class="period-seg-btn" id="dscope-all" onclick="setDashboardScope('all')">Все объекты</button>
+            <button type="button" class="period-seg-btn" id="dscope-done" onclick="setDashboardScope('done')">Завершённые</button>
+            <button type="button" class="period-seg-btn" id="dscope-all" onclick="setDashboardScope('all')">Все</button>
           </div>
           <select id="dash-project-select" class="form-control" style="min-height: 38px; font-size: 14px; padding: 6px 32px 6px 10px;" onchange="setDashboardScope(this.value || 'active')">
             <option value="">По конкретному объекту...</option>
@@ -898,7 +899,7 @@
         activeSection: 'dashboard',
         authMode: 'login',
         dashMode: 'month',
-        dashScope: 'active', // 'active' | 'all' | projectId
+        dashScope: 'active', // 'active' | 'done' | 'all' | projectId
         dashYear: nowInit.getFullYear(),
         dashMonth: nowInit.getMonth(),
         projectStatusFilter: 'В работе',
@@ -1220,11 +1221,18 @@
 
     function isProjectInPeriod(proj, from, to) {
       if (!from && !to) return true;
-      const dateRef = proj.start_date || (proj.created_at ? String(proj.created_at).split('T')[0] : '');
-      if (dateRef && isDateInRange(dateRef, from, to)) return true;
+      const startRef = proj.start_date || (proj.created_at ? String(proj.created_at).split('T')[0] : '');
+      const endRef = proj.end_date ? String(proj.end_date).split('T')[0] : '';
+
+      if (startRef && isDateInRange(startRef, from, to)) return true;
+      if (endRef && isDateInRange(endRef, from, to)) return true;
+
       const hasPayment = state.customerPayments.some(c => c.project_id === proj.id && isDateInRange(c.paid_at, from, to));
       const hasExpense = state.expenses.some(e => e.project_id === proj.id && isDateInRange(e.spent_at, from, to));
-      return hasPayment || hasExpense;
+      const pwIds = new Set(state.projectWorkers.filter(pw => pw.project_id === proj.id).map(pw => pw.id));
+      const hasWorkerPay = state.workerPayments.some(wp => pwIds.has(wp.project_worker_id) && isDateInRange(wp.paid_at, from, to));
+
+      return hasPayment || hasExpense || hasWorkerPay;
     }
 
     // 1. DASHBOARD
@@ -1242,32 +1250,38 @@
     function setDashboardScope(scope) {
       state.ui.dashScope = scope;
       document.getElementById('dscope-active')?.classList.toggle('active', scope === 'active');
+      document.getElementById('dscope-done')?.classList.toggle('active', scope === 'done');
       document.getElementById('dscope-all')?.classList.toggle('active', scope === 'all');
       const sel = document.getElementById('dash-project-select');
-      if (sel) sel.value = (scope !== 'active' && scope !== 'all') ? scope : '';
+      if (sel) sel.value = (scope !== 'active' && scope !== 'done' && scope !== 'all') ? scope : '';
       renderDashboard();
     }
 
     function renderDashboard() {
       const range = getDashboardDateRange();
       const scope = state.ui.dashScope;
+      const isPreset = scope === 'active' || scope === 'done' || scope === 'all';
+      const isSingle = !isPreset;
 
       const sel = document.getElementById('dash-project-select');
       if (sel) {
-        const cur = (scope !== 'active' && scope !== 'all') ? scope : '';
+        const cur = isSingle ? scope : '';
         sel.innerHTML = `<option value="">По конкретному объекту...</option>` +
           state.projects.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === cur ? 'selected' : ''}>${escapeHtml(p.name)} (${escapeHtml(p.status)})</option>`).join('');
       }
 
-      const isSingle = scope !== 'active' && scope !== 'all';
       document.getElementById('dash-month-stepper').style.display = (state.ui.dashMode === 'all' || isSingle) ? 'none' : 'flex';
       document.getElementById('dash-period-label').textContent = range.label;
 
       let periodProjects = [];
       let scopeLabel = '';
+
       if (scope === 'active') {
         periodProjects = state.projects.filter(p => p.status === 'В работе' && isProjectInPeriod(p, range.from, range.to));
         scopeLabel = `Активные • ${range.label}`;
+      } else if (scope === 'done') {
+        periodProjects = state.projects.filter(p => p.status === 'Завершён' && isProjectInPeriod(p, range.from, range.to));
+        scopeLabel = `Завершённые • ${range.label}`;
       } else if (scope === 'all') {
         periodProjects = state.projects.filter(p => isProjectInPeriod(p, range.from, range.to));
         scopeLabel = `Все объекты • ${range.label}`;
@@ -1281,9 +1295,13 @@
           return renderDashboard();
         }
       }
+
       document.getElementById('dash-period-subtitle').textContent = scopeLabel;
       document.getElementById('dash-projects-card-title').textContent =
-        scope === 'active' ? 'Активные объекты в периоде' : (scope === 'all' ? 'Все объекты в периоде' : 'Выбранный объект');
+        scope === 'active' ? 'Активные объекты в периоде'
+        : scope === 'done' ? 'Завершённые объекты в периоде'
+        : scope === 'all' ? 'Все объекты в периоде'
+        : 'Выбранный объект';
 
       const projIds = new Set(periodProjects.map(p => p.id));
       let contractsSum = 0, leftToCollectSum = 0, agreedWorkersSum = 0;
@@ -1298,8 +1316,8 @@
       const expensesSum = state.expenses
         .filter(e => {
           if (scope === 'all') return isDateInRange(e.spent_at, range.from, range.to);
-          if (scope === 'active') return e.project_id && projIds.has(e.project_id) && isDateInRange(e.spent_at, range.from, range.to);
-          return e.project_id === scope;
+          if (isSingle) return e.project_id === scope;
+          return e.project_id && projIds.has(e.project_id);
         })
         .reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
