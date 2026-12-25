@@ -200,7 +200,7 @@
     .page-title { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
     .page-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
 
-    /* Perfectly Fitted Period Bar (2 neat full-width rows on mobile) */
+    /* Perfectly Fitted Period Bar */
     .period-bar {
       width: 100%;
       background: var(--bg-card); border: 1px solid var(--border);
@@ -636,7 +636,7 @@
         <div class="page-header">
           <div>
             <h1 class="page-title">Сводка</h1>
-            <div class="page-subtitle" id="dash-period-subtitle">Расчёт по активным объектам</div>
+            <div class="page-subtitle" id="dash-period-subtitle">Активные объекты</div>
           </div>
           <div style="display: flex; gap: 6px;">
             <button type="button" class="btn btn-success-soft btn-sm" onclick="openCustomerPaymentModal()">+ Оплата</button>
@@ -644,7 +644,7 @@
           </div>
         </div>
 
-        <!-- Компактная 2-строчная панель выбора периода -->
+        <!-- Период: Месяц / Квартал / Всё время -->
         <div class="period-bar">
           <div class="period-segmented">
             <button type="button" class="period-seg-btn active" data-dmode="month" onclick="setDashboardMode('month')">Месяц</button>
@@ -658,10 +658,21 @@
           </div>
         </div>
 
+        <!-- Охват: Активные / Все объекты / Конкретный объект -->
+        <div class="period-bar" style="padding: 8px 10px; gap: 6px;">
+          <div class="period-segmented" style="grid-template-columns: 1fr 1fr;">
+            <button type="button" class="period-seg-btn active" id="dscope-active" onclick="setDashboardScope('active')">Активные</button>
+            <button type="button" class="period-seg-btn" id="dscope-all" onclick="setDashboardScope('all')">Все объекты</button>
+          </div>
+          <select id="dash-project-select" class="form-control" style="min-height: 38px; font-size: 14px; padding: 6px 32px 6px 10px;" onchange="setDashboardScope(this.value || 'active')">
+            <option value="">По конкретному объекту...</option>
+          </select>
+        </div>
+
         <!-- Чистая прибыль + маржа -->
         <div id="dashboard-hero"></div>
 
-        <!-- 4 главные цифры: Сумма договоров (активных) / Осталось забрать / Расходы / Долг рабочим -->
+        <!-- 4 главные цифры -->
         <div class="kpi-grid-2 kpi-grid-4-desktop" id="dashboard-kpis"></div>
 
         <!-- Долги рабочим -->
@@ -673,10 +684,10 @@
           <div id="dashboard-debts-list"></div>
         </div>
 
-        <!-- Активные объекты в периоде -->
+        <!-- Объекты по фильтру -->
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <div style="font-weight: 700; font-size: 15px;">Активные объекты в периоде</div>
+            <div style="font-weight: 700; font-size: 15px;" id="dash-projects-card-title">Объекты в выборке</div>
             <button type="button" class="btn btn-ghost btn-xs" onclick="navigateTo('projects')">Все →</button>
           </div>
           <div id="dashboard-period-projects"></div>
@@ -712,7 +723,7 @@
           <button type="button" class="btn btn-primary btn-sm" onclick="openWorkerModal()">+ Мастер</button>
         </div>
 
-        <div class="period-segmented" style="max-width: 240px; margin-bottom: 12px;">
+        <div class="period-segmented" style="max-width: 240px; margin-bottom: 12px; grid-template-columns: 1fr 1fr;">
           <button type="button" id="workers-tab-active" class="period-seg-btn active" onclick="setWorkersFilter('active')">Активные</button>
           <button type="button" id="workers-tab-archived" class="period-seg-btn" onclick="setWorkersFilter('archived')">Архив</button>
         </div>
@@ -887,6 +898,7 @@
         activeSection: 'dashboard',
         authMode: 'login',
         dashMode: 'month',
+        dashScope: 'active', // 'active' | 'all' | projectId
         dashYear: nowInit.getFullYear(),
         dashMonth: nowInit.getMonth(),
         projectStatusFilter: 'В работе',
@@ -896,7 +908,7 @@
       }
     };
 
-    /* FULL-SCREEN SWIPE TO CLOSE (right or down from anywhere) */
+    /* FULL-SCREEN SWIPE TO CLOSE */
     function attachSwipeToClose({ backdropEl, panelEl, scrollEl, onClose }) {
       let startX = 0, startY = 0, startTime = 0;
       let mode = null, lastDelta = 0, canDown = false;
@@ -1215,7 +1227,7 @@
       return hasPayment || hasExpense;
     }
 
-    // 1. DASHBOARD (ACTIVE CONTRACTS ONLY)
+    // 1. DASHBOARD
     function setDashboardMode(mode) {
       state.ui.dashMode = mode;
       document.querySelectorAll('[data-dmode]').forEach(b => b.classList.toggle('active', b.dataset.dmode === mode));
@@ -1227,23 +1239,54 @@
       while (state.ui.dashMonth < 0) { state.ui.dashMonth += 12; state.ui.dashYear--; }
       renderDashboard();
     }
+    function setDashboardScope(scope) {
+      state.ui.dashScope = scope;
+      document.getElementById('dscope-active')?.classList.toggle('active', scope === 'active');
+      document.getElementById('dscope-all')?.classList.toggle('active', scope === 'all');
+      const sel = document.getElementById('dash-project-select');
+      if (sel) sel.value = (scope !== 'active' && scope !== 'all') ? scope : '';
+      renderDashboard();
+    }
 
     function renderDashboard() {
       const range = getDashboardDateRange();
-      const stepper = document.getElementById('dash-month-stepper');
-      stepper.style.display = state.ui.dashMode === 'all' ? 'none' : 'flex';
-      document.getElementById('dash-period-label').textContent = range.label;
-      document.getElementById('dash-period-subtitle').textContent = state.ui.dashMode === 'all'
-        ? 'Активные объекты за всё время'
-        : `Активные объекты за ${range.label}`;
+      const scope = state.ui.dashScope;
 
-      // Только АКТИВНЫЕ объекты (статус "В работе") в выбранном периоде
-      const periodProjects = state.projects.filter(
-        p => p.status === 'В работе' && isProjectInPeriod(p, range.from, range.to)
-      );
-      let contractsSum = 0;
-      let leftToCollectSum = 0;
-      let agreedWorkersSum = 0;
+      const sel = document.getElementById('dash-project-select');
+      if (sel) {
+        const cur = (scope !== 'active' && scope !== 'all') ? scope : '';
+        sel.innerHTML = `<option value="">По конкретному объекту...</option>` +
+          state.projects.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === cur ? 'selected' : ''}>${escapeHtml(p.name)} (${escapeHtml(p.status)})</option>`).join('');
+      }
+
+      const isSingle = scope !== 'active' && scope !== 'all';
+      document.getElementById('dash-month-stepper').style.display = (state.ui.dashMode === 'all' || isSingle) ? 'none' : 'flex';
+      document.getElementById('dash-period-label').textContent = range.label;
+
+      let periodProjects = [];
+      let scopeLabel = '';
+      if (scope === 'active') {
+        periodProjects = state.projects.filter(p => p.status === 'В работе' && isProjectInPeriod(p, range.from, range.to));
+        scopeLabel = `Активные • ${range.label}`;
+      } else if (scope === 'all') {
+        periodProjects = state.projects.filter(p => isProjectInPeriod(p, range.from, range.to));
+        scopeLabel = `Все объекты • ${range.label}`;
+      } else {
+        const one = state.projects.find(p => p.id === scope);
+        if (one) {
+          periodProjects = [one];
+          scopeLabel = one.name;
+        } else {
+          state.ui.dashScope = 'active';
+          return renderDashboard();
+        }
+      }
+      document.getElementById('dash-period-subtitle').textContent = scopeLabel;
+      document.getElementById('dash-projects-card-title').textContent =
+        scope === 'active' ? 'Активные объекты в периоде' : (scope === 'all' ? 'Все объекты в периоде' : 'Выбранный объект');
+
+      const projIds = new Set(periodProjects.map(p => p.id));
+      let contractsSum = 0, leftToCollectSum = 0, agreedWorkersSum = 0;
 
       for (const p of periodProjects) {
         const m = getProjectMetrics(p);
@@ -1252,15 +1295,18 @@
         agreedWorkersSum += m.agreed;
       }
 
-      // Расходы за период (включая общие)
       const expensesSum = state.expenses
-        .filter(e => isDateInRange(e.spent_at, range.from, range.to))
+        .filter(e => {
+          if (scope === 'all') return isDateInRange(e.spent_at, range.from, range.to);
+          if (scope === 'active') return e.project_id && projIds.has(e.project_id) && isDateInRange(e.spent_at, range.from, range.to);
+          return e.project_id === scope;
+        })
         .reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
-      // Долг рабочим (невыплаченный остаток)
       const debts = [];
       for (const pw of state.projectWorkers) {
         if (pw.is_archived) continue;
+        if (scope !== 'all' && !projIds.has(pw.project_id)) continue;
         const rem = Math.max(0, (Number(pw.agreed_amount) || 0) - getAssignmentPaid(pw.id));
         if (rem > 0) {
           const w = state.workers.find(x => x.id === pw.worker_id);
@@ -1271,18 +1317,20 @@
       debts.sort((a, b) => b.rem - a.rem);
       const totalWorkersDebt = debts.reduce((s, d) => s + d.rem, 0);
 
-      // Чистая прибыль и маржа по активным договорам
       const netProfit = contractsSum - agreedWorkersSum - expensesSum;
       const marginPct = contractsSum > 0 ? Math.round((netProfit / contractsSum) * 100) : 0;
 
       document.getElementById('dashboard-hero').innerHTML = `
         <div class="hero-kpi">
           <div class="hero-top">
-            <div class="hero-kpi-label">Чистая прибыль (${escapeHtml(range.label)})</div>
+            <div class="hero-kpi-label">Чистая прибыль (${escapeHtml(scopeLabel)})</div>
             <span class="margin-pill ${netProfit < 0 ? 'neg' : ''}">Маржа ${marginPct}%</span>
           </div>
           <div class="hero-kpi-value ${netProfit >= 0 ? 'text-success' : 'text-danger'}">${formatMoney(netProfit)}</div>
-          <div class="hero-kpi-sub">Активные договоры − Работы мастерам − Расходы</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px;flex-wrap:wrap;">
+            <div class="hero-kpi-sub" style="margin:0;">Договоры − Работы мастерам − Расходы</div>
+            ${isSingle ? `<button type="button" class="btn btn-primary btn-xs" onclick="openProjectSheet('${scope}')">Подробнее →</button>` : ''}
+          </div>
         </div>
       `;
 
@@ -1290,7 +1338,7 @@
         <div class="kpi-card">
           <div class="kpi-label">Сумма договоров</div>
           <div class="kpi-value">${formatMoney(contractsSum)}</div>
-          <div class="kpi-hint">${periodProjects.length} активных за период</div>
+          <div class="kpi-hint">${periodProjects.length} объ.</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Осталось забрать</div>
@@ -1300,12 +1348,12 @@
         <div class="kpi-card">
           <div class="kpi-label">Расходы</div>
           <div class="kpi-value text-danger">${formatMoney(expensesSum)}</div>
-          <div class="kpi-hint">За период</div>
+          <div class="kpi-hint">${isSingle ? 'По объекту' : 'За период'}</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Долг рабочим</div>
           <div class="kpi-value text-accent">${formatMoney(totalWorkersDebt)}</div>
-          <div class="kpi-hint">К выплате сейчас</div>
+          <div class="kpi-hint">К выплате</div>
         </div>
       `;
 
@@ -1326,7 +1374,7 @@
         `).join('');
 
       document.getElementById('dashboard-period-projects').innerHTML = periodProjects.length === 0
-        ? `<div style="font-size:13px;color:var(--text-secondary);">Нет активных объектов за выбранный период.</div>`
+        ? `<div style="font-size:13px;color:var(--text-secondary);">Нет объектов по выбранному фильтру.</div>`
         : periodProjects.map(p => {
           const m = getProjectMetrics(p);
           return `
