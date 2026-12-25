@@ -636,7 +636,7 @@
         <div class="page-header">
           <div>
             <h1 class="page-title">Сводка</h1>
-            <div class="page-subtitle" id="dash-period-subtitle">Расчёт за выбранный период</div>
+            <div class="page-subtitle" id="dash-period-subtitle">Расчёт по активным объектам</div>
           </div>
           <div style="display: flex; gap: 6px;">
             <button type="button" class="btn btn-success-soft btn-sm" onclick="openCustomerPaymentModal()">+ Оплата</button>
@@ -644,7 +644,7 @@
           </div>
         </div>
 
-        <!-- Компактная 2-строчная панель выбора периода (не вылезает на iPhone) -->
+        <!-- Компактная 2-строчная панель выбора периода -->
         <div class="period-bar">
           <div class="period-segmented">
             <button type="button" class="period-seg-btn active" data-dmode="month" onclick="setDashboardMode('month')">Месяц</button>
@@ -661,7 +661,7 @@
         <!-- Чистая прибыль + маржа -->
         <div id="dashboard-hero"></div>
 
-        <!-- 4 главные цифры: Договоры / Осталось забрать / Расходы / Долг рабочим -->
+        <!-- 4 главные цифры: Сумма договоров (активных) / Осталось забрать / Расходы / Долг рабочим -->
         <div class="kpi-grid-2 kpi-grid-4-desktop" id="dashboard-kpis"></div>
 
         <!-- Долги рабочим -->
@@ -673,10 +673,10 @@
           <div id="dashboard-debts-list"></div>
         </div>
 
-        <!-- Объекты в периоде -->
+        <!-- Активные объекты в периоде -->
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <div style="font-weight: 700; font-size: 15px;">Объекты в периоде</div>
+            <div style="font-weight: 700; font-size: 15px;">Активные объекты в периоде</div>
             <button type="button" class="btn btn-ghost btn-xs" onclick="navigateTo('projects')">Все →</button>
           </div>
           <div id="dashboard-period-projects"></div>
@@ -1206,7 +1206,6 @@
       };
     }
 
-    // Check if project falls in selected period (by start_date / created_at or any activity in period)
     function isProjectInPeriod(proj, from, to) {
       if (!from && !to) return true;
       const dateRef = proj.start_date || (proj.created_at ? String(proj.created_at).split('T')[0] : '');
@@ -1216,7 +1215,7 @@
       return hasPayment || hasExpense;
     }
 
-    // 1. DASHBOARD (CLEAN EXECUTIVE CALCULATOR)
+    // 1. DASHBOARD (ACTIVE CONTRACTS ONLY)
     function setDashboardMode(mode) {
       state.ui.dashMode = mode;
       document.querySelectorAll('[data-dmode]').forEach(b => b.classList.toggle('active', b.dataset.dmode === mode));
@@ -1235,15 +1234,16 @@
       stepper.style.display = state.ui.dashMode === 'all' ? 'none' : 'flex';
       document.getElementById('dash-period-label').textContent = range.label;
       document.getElementById('dash-period-subtitle').textContent = state.ui.dashMode === 'all'
-        ? 'Сводка за всё время'
-        : `Период: ${range.label}`;
+        ? 'Активные объекты за всё время'
+        : `Активные объекты за ${range.label}`;
 
-      // Projects in period
-      const periodProjects = state.projects.filter(p => isProjectInPeriod(p, range.from, range.to));
+      // Только АКТИВНЫЕ объекты (статус "В работе") в выбранном периоде
+      const periodProjects = state.projects.filter(
+        p => p.status === 'В работе' && isProjectInPeriod(p, range.from, range.to)
+      );
       let contractsSum = 0;
       let leftToCollectSum = 0;
       let agreedWorkersSum = 0;
-      let expensesSum = 0;
 
       for (const p of periodProjects) {
         const m = getProjectMetrics(p);
@@ -1252,12 +1252,12 @@
         agreedWorkersSum += m.agreed;
       }
 
-      // Expenses in period (including general)
-      expensesSum = state.expenses
+      // Расходы за период (включая общие)
+      const expensesSum = state.expenses
         .filter(e => isDateInRange(e.spent_at, range.from, range.to))
         .reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
-      // Workers debt (total unpaid balance)
+      // Долг рабочим (невыплаченный остаток)
       const debts = [];
       for (const pw of state.projectWorkers) {
         if (pw.is_archived) continue;
@@ -1271,7 +1271,7 @@
       debts.sort((a, b) => b.rem - a.rem);
       const totalWorkersDebt = debts.reduce((s, d) => s + d.rem, 0);
 
-      // Net Profit & Margin
+      // Чистая прибыль и маржа по активным договорам
       const netProfit = contractsSum - agreedWorkersSum - expensesSum;
       const marginPct = contractsSum > 0 ? Math.round((netProfit / contractsSum) * 100) : 0;
 
@@ -1282,7 +1282,7 @@
             <span class="margin-pill ${netProfit < 0 ? 'neg' : ''}">Маржа ${marginPct}%</span>
           </div>
           <div class="hero-kpi-value ${netProfit >= 0 ? 'text-success' : 'text-danger'}">${formatMoney(netProfit)}</div>
-          <div class="hero-kpi-sub">Договоры − Работы мастерам − Расходы</div>
+          <div class="hero-kpi-sub">Активные договоры − Работы мастерам − Расходы</div>
         </div>
       `;
 
@@ -1290,7 +1290,7 @@
         <div class="kpi-card">
           <div class="kpi-label">Сумма договоров</div>
           <div class="kpi-value">${formatMoney(contractsSum)}</div>
-          <div class="kpi-hint">${periodProjects.length} объ. за период</div>
+          <div class="kpi-hint">${periodProjects.length} активных за период</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Осталось забрать</div>
@@ -1326,7 +1326,7 @@
         `).join('');
 
       document.getElementById('dashboard-period-projects').innerHTML = periodProjects.length === 0
-        ? `<div style="font-size:13px;color:var(--text-secondary);">Нет объектов за выбранный период.</div>`
+        ? `<div style="font-size:13px;color:var(--text-secondary);">Нет активных объектов за выбранный период.</div>`
         : periodProjects.map(p => {
           const m = getProjectMetrics(p);
           return `
@@ -1410,9 +1410,18 @@
       renderProjectSheetContent();
     }
     async function quickChangeProjectStatus(projectId, newStatus) {
-      const { error } = await sb.from('projects').update({ status: newStatus }).eq('id', projectId).eq('owner_id', state.user.id);
+      const updatePayload = { status: newStatus };
+      if (newStatus === 'Завершён') {
+        updatePayload.end_date = todayISO();
+      } else if (newStatus === 'В работе') {
+        updatePayload.end_date = null;
+      }
+      const { error } = await sb.from('projects').update(updatePayload).eq('id', projectId).eq('owner_id', state.user.id);
       if (error) return showToast(translateDbError(error), 'error');
-      showToast(`Статус: ${newStatus}`, 'success');
+      showToast(
+        newStatus === 'Завершён' ? `Завершён (${formatDate(updatePayload.end_date)})` : `Статус: ${newStatus}`,
+        'success'
+      );
       await refreshAllData(true);
     }
     function renderProjectSheetContent() {
@@ -1467,6 +1476,7 @@
             <div><span class="text-secondary">Заказчик:</span> <strong>${escapeHtml(proj.client_name || '—')}</strong></div>
             ${proj.client_phone ? `<div>${renderPhoneActions(proj.client_phone)}</div>` : ''}
             <div><span class="text-secondary">Дата старта:</span> ${formatDate(proj.start_date)}</div>
+            ${proj.end_date ? `<div><span class="text-secondary">Дата завершения:</span> <strong class="text-info">${formatDate(proj.end_date)}</strong></div>` : ''}
             <div><span class="text-secondary">Оплачено заказчиком:</span> <strong class="text-success">${formatMoney(m.received)}</strong></div>
             <div><span class="text-secondary">Долг рабочим по объекту:</span> <strong class="text-accent">${formatMoney(m.debt)}</strong></div>
             ${proj.notes ? `<div style="background:var(--bg-input);padding:10px;border-radius:8px;color:var(--text-secondary);">${escapeHtml(proj.notes)}</div>` : ''}
@@ -1660,6 +1670,15 @@
     }
     async function saveProject(e, projectId) {
       e.preventDefault();
+      const newStatus = document.getElementById('proj-status').value;
+      const existing = projectId ? state.projects.find(x => x.id === projectId) : null;
+      let endDate = existing?.end_date || null;
+      if (newStatus === 'Завершён' && (!existing || existing.status !== 'Завершён' || !endDate)) {
+        endDate = todayISO();
+      } else if (newStatus === 'В работе') {
+        endDate = null;
+      }
+
       const payload = {
         owner_id: state.user.id,
         name: document.getElementById('proj-name').value.trim(),
@@ -1668,7 +1687,8 @@
         client_phone: document.getElementById('proj-client-phone').value.trim() || null,
         contract_amount: Number(document.getElementById('proj-contract').value) || 0,
         start_date: document.getElementById('proj-start-date').value || null,
-        status: document.getElementById('proj-status').value,
+        end_date: endDate,
+        status: newStatus,
         notes: document.getElementById('proj-notes').value.trim() || null
       };
       const res = projectId
